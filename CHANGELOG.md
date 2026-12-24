@@ -1,14 +1,21 @@
 # Changelog
 
+## [0.2.0] – 2026-12-25
+- Added hero selection: Ignis, Frost and Noctis with different passive bonuses.
+- Expanded the procedural 3D forest arena and character presentation.
+- Added crawler, runner, brute and wisp enemies plus elite variants.
+- Added homing firebolts, chain lightning and frost nova with spell cooldown HUD.
+- Added XP shards, nine build upgrades, health progression and Noctis kill-heal passive.
+- Added a proper Riss-Titan boss encounter at five minutes with a boss health bar and victory condition tied to defeating the boss.
+- Added gold run rewards, best kill record, pause and revised result screens.
+- Reworked mobile HUD, joystick layout, responsive menus and PWA cache version.
+
 ## [0.1.0] – 2026-12-25
 - Initial Babylon.js + TypeScript + Vite foundation.
-- Stylized forest arena, follow camera and playable mage.
-- Keyboard and touch joystick movement.
-- Chasing enemies, automatic firebolt, XP crystals and level-up choices.
-- Health, timer, pause, result screen and first boss encounter schedule.
-- PWA manifest, SVG icon and service worker shell cache.
+- First forest arena, mage movement, basic enemy chase and firebolt prototype.
+- Initial PWA manifest and service worker.
 
 ### Known limitations
-- Procedural prototype meshes; final authored 3D assets are not included.
-- Initial gameplay balance and device performance still need real-device testing.
-- Online co-op, full meta progression and cloud saves are not implemented.
+- Procedural prototype meshes; final authored 3D assets, animation clips and sound are not included.
+- Online co-op, cloud saves and a full persistent upgrade shop are not implemented.
+- Final production build and iPhone/Android browser QA must pass before release.
