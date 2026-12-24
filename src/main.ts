@@ -280,7 +280,7 @@ const upgrades:Upgrade[]=[
   {id:'swift',name:'Windschritt',desc:'+12 % Bewegungsgeschwindigkeit.',icon:'➤',apply:()=>moveSpeed*=1.12},
   {id:'magnet',name:'Seelensog',desc:'Sammelt Kristalle aus größerer Entfernung.',icon:'◉',apply:()=>magnetRadius+=2.2},
   {id:'frost',name:'Tiefenfrost',desc:'+35 % Frostschaden und größere Reichweite.',icon:'❄',apply:()=>{frostDamage*=1.35;}},
-  {id:'storm',name:'Sturmleiter',desc+'':'+1 Ziel für Kettenblitz, +25 % Schaden.',icon:'ϟ',apply:()=>{lightningTargets=Math.min(7,lightningTargets+1);lightningDamage*=1.25;}},
+  {id:'storm',name:'Sturmleiter',desc:'+1 Ziel für Kettenblitz, +25 % Schaden.',icon:'ϟ',apply:()=>{lightningTargets=Math.min(7,lightningTargets+1);lightningDamage*=1.25;}},
   {id:'nova',name:'Runenabkürzung',desc:'Frostnova lädt 18 % schneller auf.',icon:'✧',apply:()=>frostCooldown=Math.max(3.2,frostCooldown*.82)}
 ];
 function chooseLevelUp() {
@@ -333,14 +333,14 @@ function resetRun() {
   fireTimer=0;frostTimer=3;lightningTimer=5;spawnTimer=0;eliteTimer=33;invulnerability=0;
   bossSpawned=false;boss=null;noctisHealCounter=0;paused=false;running=true;
   $('menu').classList.add('hidden');$('result').classList.add('hidden');$('pauseScreen').classList.add('hidden');$('levelup').classList.add('hidden');
-  $('hud').classList.remove('hidden');$('stats').classList.remove('hidden');$('joystick').classList.remove('hidden');$('bossHud').classList.add('hidden');
+  $('hud').classList.remove('hidden');$('stats').classList.remove('hidden');$('joystick').classList.remove('hidden');$('abilityBar').classList.remove('hidden');$('objective').classList.remove('hidden');$('bossHud').classList.add('hidden');
   $('objective').textContent='ÜBERLEBE 05:00 · DER RISS ERWACHT';
   updateHUD();
 }
 function endRun(won:boolean) {
   if(!running)return;
   running=false;paused=true;
-  $('hud').classList.add('hidden');$('stats').classList.add('hidden');$('joystick').classList.add('hidden');$('bossHud').classList.add('hidden');
+  $('hud').classList.add('hidden');$('stats').classList.add('hidden');$('joystick').classList.add('hidden');$('abilityBar').classList.add('hidden');$('objective').classList.add('hidden');$('bossHud').classList.add('hidden');
   goldBank+=runGold;safeSet('riftbound-gold',String(goldBank));
   killBest=Math.max(killBest,kills);bestTime=Math.max(bestTime,Math.floor(elapsed));
   safeSet('riftbound-best-kills',String(killBest));safeSet('riftbound-best-time',String(bestTime));
@@ -355,10 +355,9 @@ function togglePause() {
 }
 $('start').addEventListener('click',resetRun);
 $('again').addEventListener('click',resetRun);
-$('back').addEventListener('click',()=>{$('result').classList.add('hidden');$('menu').classList.remove('hidden');});
 $('pause').addEventListener('click',togglePause);
 $('resume').addEventListener('click',()=>{paused=false;$('pauseScreen').classList.add('hidden');});
-$('quit').addEventListener('click',()=>{running=false;paused=false;$('pauseScreen').classList.add('hidden');$('hud').classList.add('hidden');$('stats').classList.add('hidden');$('joystick').classList.add('hidden');$('menu').classList.remove('hidden');});
+$('quit').addEventListener('click',()=>{running=false;paused=false;$('pauseScreen').classList.add('hidden');$('hud').classList.add('hidden');$('stats').classList.add('hidden');$('joystick').classList.add('hidden');$('abilityBar').classList.add('hidden');$('objective').classList.add('hidden');$('menu').classList.remove('hidden');});
 $('heroGrid').querySelectorAll<HTMLButtonElement>('[data-hero]').forEach(button=>{
   button.addEventListener('click',()=>{
     const found=heroes.find(hero=>hero.id===button.dataset.hero);if(!found)return;
