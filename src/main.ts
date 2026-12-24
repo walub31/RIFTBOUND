@@ -1,48 +1,449 @@
-import { ArcRotateCamera, Color3, Color4, DirectionalLight, Engine, HemisphericLight, Mesh, MeshBuilder, Scene, StandardMaterial, TransformNode, Vector3 } from '@babylonjs/core';
+import {
+  ArcRotateCamera, Color3, Color4, DirectionalLight, Engine, HemisphericLight,
+  Mesh, MeshBuilder, Scene, StandardMaterial, TransformNode, Vector3
+} from '@babylonjs/core';
 import './style.css';
 
-type Foe={root:TransformNode;hp:number;speed:number;cool:number};
-const $=<T extends HTMLElement>(id:string)=>document.getElementById(id) as T;
-const canvas=$<HTMLCanvasElement>('renderCanvas');
-const engine=new Engine(canvas,true,{antialias:true,adaptToDeviceRatio:true});
-const scene=new Scene(engine); scene.clearColor=new Color4(.035,.065,.07,1);
-scene.fogMode=Scene.FOGMODE_EXP; scene.fogColor=new Color3(.035,.065,.07); scene.fogDensity=.012;
-const camera=new ArcRotateCamera('camera',-Math.PI/2,1.05,22,Vector3.Zero(),scene); camera.lowerRadiusLimit=17;camera.upperRadiusLimit=25;camera.inputs.clear();
-const hemi=new HemisphericLight('ambient',new Vector3(0,1,0),scene);hemi.intensity=.9;
-const sun=new DirectionalLight('sun',new Vector3(-.4,-1,.5),scene);sun.position.set(10,18,-8);sun.intensity=1;
-function mat(name:string,color:Color3,emissive=Color3.Black()){const m=new StandardMaterial(name,scene);m.diffuseColor=color;m.emissiveColor=emissive;return m;}
-const green=mat('moss',new Color3(.13,.23,.18)), bark=mat('bark',new Color3(.22,.14,.1)), leaf=mat('pine',new Color3(.08,.22,.17)), robe=mat('robe',new Color3(.2,.22,.52)), gold=mat('gold',new Color3(.8,.52,.2)), skin=mat('skin',new Color3(.78,.57,.4)), dark=mat('shadow',new Color3(.12,.12,.2)), eye=mat('eyes',new Color3(1,.35,.08),new Color3(.8,.12,.02)), fire=mat('fire',new Color3(1,.3,.06),new Color3(1,.12,.01)), crystal=mat('crystal',new Color3(.2,.9,.95),new Color3(.08,.45,.6));
-const floor=MeshBuilder.CreateGround('forest-floor',{width:100,height:100},scene);floor.material=green;
-for(let i=0;i<38;i++){const a=i*2.399,r=15+(i%7)*2.1,x=Math.cos(a)*r,z=Math.sin(a)*r;const trunk=MeshBuilder.CreateCylinder('tree-trunk',{height:2.4,diameter:.48},scene);trunk.position.set(x,1.2,z);trunk.material=bark;const crown=MeshBuilder.CreateSphere('tree-crown',{diameter:2.8,segments:5},scene);crown.position.set(x,3,z);crown.scaling.y=1.15;crown.material=leaf;}
-const player=new TransformNode('mage',scene);
-const body=MeshBuilder.CreateCylinder('robe-body',{height:1.35,diameterTop:.38,diameterBottom:.9,tessellation:8},scene);body.parent=player;body.position.y=.68;body.material=robe;
-const head=MeshBuilder.CreateSphere('head',{diameter:.52,segments:10},scene);head.parent=player;head.position.y=1.55;head.material=skin;
-const hat=MeshBuilder.CreateCylinder('hat',{height:.65,diameterTop:0,diameterBottom:.85,tessellation:8},scene);hat.parent=player;hat.position.y=2.05;hat.material=gold;
-const enemies:Foe[]=[],shots:{mesh:Mesh;target:Foe;life:number}[]=[],orbs:Mesh[]=[];
-let running=false,paused=false,elapsed=0,hp=100,level=1,xp=0,xpNeed=5,kills=0,shards=0,spawn=0,fireRate=1.25,damage=1,moveSpeed=6,invuln=0;
-const keys=new Set<string>();window.addEventListener('keydown',e=>{keys.add(e.key.toLowerCase());if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key))e.preventDefault();});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-let joyX=0,joyZ=0;const joy=$('joystick'),knob=$('knob');let pointer:number|null=null;
-joy.addEventListener('pointerdown',e=>{pointer=e.pointerId;joy.setPointerCapture(pointer);moveJoy(e);});joy.addEventListener('pointermove',e=>{if(pointer===e.pointerId)moveJoy(e);});const stopJoy=()=>{pointer=null;joyX=joyZ=0;knob.style.transform='translate(0,0)';};joy.addEventListener('pointerup',stopJoy);joy.addEventListener('pointercancel',stopJoy);
-function moveJoy(e:PointerEvent){const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.max(1,Math.hypot(dx,dy)),scale=Math.min(1,42/len);joyX=dx/42*scale;joyZ=dy/42*scale;knob.style.transform=`translate(${joyX*34}px,${joyZ*34}px)`;}
-function makeEnemy(boss=false){const root=new TransformNode('enemy',scene),b=MeshBuilder.CreateSphere('body',{diameter:boss?2.5:1.05,segments:8},scene);b.parent=root;b.position.y=boss?1.25:.55;b.material=dark;const e=MeshBuilder.CreateSphere('eye',{diameter:boss?.28:.14},scene);e.parent=root;e.position.set(0,boss?1.5:.68,-.38);e.material=eye;const a=Math.random()*Math.PI*2,r=18+Math.random()*5;root.position.set(player.position.x+Math.cos(a)*r,0,player.position.z+Math.sin(a)*r);enemies.push({root,hp:boss?65:3,speed:boss?1.55:2.1+Math.random()*.7,cool:0});}
-function fireAt(target:Foe){const m=MeshBuilder.CreateSphere('firebolt',{diameter:.38,segments:8},scene);m.material=fire;m.position=player.position.add(new Vector3(0,1.1,0));shots.push({mesh:m,target,life:3});}
-function dropXP(pos:Vector3){const m=MeshBuilder.CreatePolyhedron('xp',{type:1,size:.34},scene);m.position=pos.add(new Vector3(0,.35,0));m.material=crystal;orbs.push(m);}
-const choices=[{name:'Flammenkern',desc:'Dein Zauber verursacht mehr Schaden.',apply:()=>damage+=1},{name:'Schnellere Beschwörung',desc:'Feuerkugeln erscheinen häufiger.',apply:()=>fireRate=Math.max(.35,fireRate*.78)},{name:'Vitalität',desc:'Stellt 25 Lebenspunkte wieder her.',apply:()=>hp=Math.min(100,hp+25)},{name:'Leichtfüßig',desc:'Bewegungsgeschwindigkeit steigt.',apply:()=>moveSpeed+=.7}];
-function showLevel(){paused=true;$('levelup').classList.remove('hidden');const wrap=$('upgrades');wrap.innerHTML='';[...choices].sort(()=>Math.random()-.5).slice(0,3).forEach(c=>{const b=document.createElement('button');b.className='upgrade';b.innerHTML=`<strong>${c.name}</strong><small>${c.desc}</small>`;b.onclick=()=>{c.apply();$('levelup').classList.add('hidden');paused=false;};wrap.append(b);});}
-function updateHUD(){ $('health').textContent=`LEBEN ${Math.ceil(hp)} / 100`; $('healthFill').style.width=`${hp}%`; $('level').textContent=`LEVEL ${level}`; $('xpFill').style.width=`${xp/xpNeed*100}%`; $('time').textContent=`${String(Math.floor(elapsed/60)).padStart(2,'0')}:${String(Math.floor(elapsed%60)).padStart(2,'0')}`; $('kills').textContent=String(kills);$('shards').textContent=String(shards);}
-function reset(){enemies.splice(0).forEach(e=>e.root.dispose());shots.splice(0).forEach(s=>s.mesh.dispose());orbs.splice(0).forEach(o=>o.dispose());player.position.set(0,0,0);elapsed=0;hp=100;level=1;xp=0;xpNeed=5;kills=0;shards=0;spawn=0;fireRate=1.25;damage=1;moveSpeed=6;paused=false;running=true;$('menu').classList.add('hidden');$('result').classList.add('hidden');$('hud').classList.remove('hidden');$('stats').classList.remove('hidden');$('joystick').classList.remove('hidden');updateHUD();}
-function endRun(won=false){running=false;paused=true;$('hud').classList.add('hidden');$('stats').classList.add('hidden');$('joystick').classList.add('hidden');$('result').classList.remove('hidden');$('resultTitle').textContent=won?'Der Riss ist versiegelt!':'Der Wald hat gesiegt.';$('resultText').textContent=`Überlebt: ${$('time').textContent} · Besiegt: ${kills} · Kristalle: ${shards}`;localStorage.setItem('riftbound-best-kills',String(Math.max(kills,Number(localStorage.getItem('riftbound-best-kills')||0))));}
-$('start').onclick=reset;$('again').onclick=reset;$('back').onclick=()=>{$('result').classList.add('hidden');$('menu').classList.remove('hidden');};$('pause').onclick=()=>{if(running&&!paused){paused=true;$('pauseScreen').classList.remove('hidden');}};$('resume').onclick=()=>{paused=false;$('pauseScreen').classList.add('hidden');};$('quit').onclick=()=>{running=false;paused=false;$('pauseScreen').classList.add('hidden');$('hud').classList.add('hidden');$('stats').classList.add('hidden');$('joystick').classList.add('hidden');$('menu').classList.remove('hidden');};
-let shotTimer=0,bossSpawned=false;
-engine.runRenderLoop(()=>{const dt=Math.min(engine.getDeltaTime()/1000,.04);if(running&&!paused){elapsed+=dt;spawn+=dt;shotTimer+=dt;invuln=Math.max(0,invuln-dt);
-let x=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+joyX,z=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0)+joyZ;const dir=new Vector3(x,0,z);if(dir.length()>1)dir.normalize();player.position.addInPlace(dir.scale(moveSpeed*dt));player.position.x=Math.max(-42,Math.min(42,player.position.x));player.position.z=Math.max(-42,Math.min(42,player.position.z));camera.target=Vector3.Lerp(camera.target,player.position,.12);
-if(spawn>Math.max(.38,1.5-elapsed*.012)){spawn=0;makeEnemy();}
-if(elapsed>115&&!bossSpawned){bossSpawned=true;makeEnemy(true);}
-if(shotTimer>fireRate&&enemies.length){shotTimer=0;const target=enemies.reduce((a,b)=>Vector3.DistanceSquared(a.root.position,player.position)<Vector3.DistanceSquared(b.root.position,player.position)?a:b);fireAt(target);}
-for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],d=e.root.position.subtract(player.position);d.y=0;const dist=d.length();if(dist>1.25){d.normalize();e.root.position.addInPlace(d.scale(e.speed*dt));}else if(invuln<=0){hp-=e.speed>2.5?13:8;invuln=.65;if(hp<=0){updateHUD();endRun();break;}}}
-for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.life-=dt;if(s.target.root.isDisposed()||s.life<=0){s.mesh.dispose();shots.splice(i,1);continue;}const dest=s.target.root.position.add(new Vector3(0,.65,0)),d=dest.subtract(s.mesh.position);if(d.length()<.55){s.target.hp-=damage;s.mesh.dispose();shots.splice(i,1);if(s.target.hp<=0){const idx=enemies.indexOf(s.target);if(idx>=0){const pos=s.target.root.position.clone();s.target.root.dispose();enemies.splice(idx,1);dropXP(pos);kills++;shards++;}}}else s.mesh.position.addInPlace(d.normalize().scale(12*dt));}
-for(let i=orbs.length-1;i>=0;i--){const o=orbs[i],d=player.position.add(new Vector3(0,.6,0)).subtract(o.position);if(d.length()<1.25){o.dispose();orbs.splice(i,1);xp++;if(xp>=xpNeed){xp-=xpNeed;level++;xpNeed=Math.ceil(xpNeed*1.35);showLevel();}}else if(d.length()<4)o.position.addInPlace(d.normalize().scale(7*dt));}
-if(bossSpawned&&elapsed>145&&enemies.every(e=>e.hp<20)){endRun(true);}updateHUD();}
-scene.render();});
+type HeroId = 'ignis' | 'frost' | 'noctis';
+type EnemyKind = 'crawler' | 'runner' | 'brute' | 'wisp' | 'boss';
+type Hero = { id: HeroId; name: string; title: string; description: string; robe: Color3; trim: Color3; passive: string };
+type Foe = {
+  root: TransformNode; hp: number; maxHp: number; speed: number; touch: number;
+  xp: number; kind: EnemyKind; elite: boolean; alive: boolean; hitCooldown: number;
+};
+type Projectile = { mesh: Mesh; target: Foe; damage: number; speed: number; life: number };
+type Orb = { mesh: Mesh; value: number };
+type Effect = { mesh: Mesh; life: number; maxLife: number; growth?: number };
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const safeGet = (key: string, fallback: string) => { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } };
+const safeSet = (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* Storage can be unavailable in private mode. */ } };
+
+const heroes: Hero[] = [
+  { id: 'ignis', name: 'IGNIS', title: 'Flammenrufer', description: 'Mehr Feuerschaden. Brennt sich durch jede Horde.', robe: new Color3(.36,.14,.12), trim: new Color3(1,.43,.12), passive: '+25 % Feuerschaden' },
+  { id: 'frost', name: 'FROST', title: 'Runenwächterin', description: 'Stärkere Frostnova und sichere Kontrolle.', robe: new Color3(.12,.27,.43), trim: new Color3(.35,.9,1), passive: '+35 % Frostschaden' },
+  { id: 'noctis', name: 'NOCTIS', title: 'Schattenrufer', description: 'Nährt sich an besiegten Kreaturen.', robe: new Color3(.22,.15,.38), trim: new Color3(.72,.42,1), passive: 'Heilt alle 8 Kills' }
+];
+let selectedHero: Hero = heroes[0];
+
+const canvas = $<HTMLCanvasElement>('renderCanvas');
+const engine = new Engine(canvas, true, { antialias: true, adaptToDeviceRatio: true, powerPreference: 'high-performance' });
+const scene = new Scene(engine);
+scene.clearColor = new Color4(.025,.045,.055,1);
+scene.fogMode = Scene.FOGMODE_EXP;
+scene.fogColor = new Color3(.025,.045,.055);
+scene.fogDensity = .009;
+const camera = new ArcRotateCamera('camera', -Math.PI/2, 1.03, 23, Vector3.Zero(), scene);
+camera.lowerRadiusLimit = 19;
+camera.upperRadiusLimit = 27;
+camera.inputs.clear();
+const ambient = new HemisphericLight('forest-ambient', new Vector3(0,1,0), scene);
+ambient.intensity = .82;
+const moon = new DirectionalLight('moonlight', new Vector3(-.4,-1,.3), scene);
+moon.position.set(12,20,-9);
+moon.intensity = .85;
+
+function material(name: string, color: Color3, emissive = Color3.Black(), alpha = 1): StandardMaterial {
+  const m = new StandardMaterial(name, scene);
+  m.diffuseColor = color;
+  m.emissiveColor = emissive;
+  m.alpha = alpha;
+  return m;
+}
+const groundMat = material('deep moss', new Color3(.09,.17,.13));
+const barkMat = material('ancient bark', new Color3(.19,.12,.09));
+const leafMat = material('dark pine', new Color3(.045,.15,.105));
+const leafLightMat = material('pine highlights', new Color3(.08,.22,.14));
+const stoneMat = material('old stones', new Color3(.24,.29,.29));
+const shadowMat = material('shadow hide', new Color3(.12,.13,.19));
+const eyeMat = material('rift eyes', new Color3(1,.26,.09), new Color3(.9,.08,.015));
+const fireMat = material('ember', new Color3(1,.35,.08), new Color3(1,.16,.015));
+const iceMat = material('glacial light', new Color3(.28,.88,1), new Color3(.12,.55,.95));
+const goldMat = material('ancient gold', new Color3(.88,.64,.27), new Color3(.2,.12,.03));
+const xpMat = material('experience', new Color3(.28,.95,.9), new Color3(.08,.52,.56));
+const eliteMat = material('elite aura', new Color3(.86,.2,.13), new Color3(.35,.025,.01), .45);
+const floor = MeshBuilder.CreateGround('arena', { width: 120, height: 120, subdivisions: 2 }, scene);
+floor.material = groundMat;
+
+for (let i=0; i<54; i++) {
+  const angle = i * 2.399;
+  const radius = 16 + (i % 9) * 2.45;
+  const x = Math.cos(angle)*radius, z = Math.sin(angle)*radius;
+  const trunk = MeshBuilder.CreateCylinder('tree trunk', { height: 2.6, diameter: .55, tessellation: 7 }, scene);
+  trunk.position.set(x,1.3,z); trunk.material = barkMat;
+  const crown = MeshBuilder.CreateSphere('pine crown', { diameter: 3.2, segments: 5 }, scene);
+  crown.position.set(x,3.25,z); crown.scaling.y = 1.2; crown.material = i%3===0 ? leafLightMat : leafMat;
+  if (i%4===0) {
+    const stone = MeshBuilder.CreatePolyhedron('mossy stone', { type: 1, size: .9 }, scene);
+    stone.position.set(x+1.6,.38,z-1.2); stone.scaling.y=.65; stone.material=stoneMat;
+  }
+}
+for (let i=0;i<12;i++) {
+  const a=i*Math.PI/6, r=8.5;
+  const rune=MeshBuilder.CreateTorus('ancient rune', { diameter:.7, thickness:.07, tessellation:12 }, scene);
+  rune.position.set(Math.cos(a)*r,.08,Math.sin(a)*r); rune.rotation.x=Math.PI/2; rune.material=goldMat;
+}
+
+const player = new TransformNode('spellbound mage', scene);
+let playerBody: Mesh;
+let playerHead: Mesh;
+let playerTrim: StandardMaterial;
+function buildPlayer() {
+  player.getChildMeshes().forEach(m=>m.dispose());
+  const robeMat=material('hero robe',selectedHero.robe);
+  playerTrim=material('hero sigil',selectedHero.trim,selectedHero.trim.scale(.18));
+  playerBody=MeshBuilder.CreateCylinder('traveller robe',{height:1.35,diameterTop:.42,diameterBottom:.92,tessellation:9},scene);
+  playerBody.parent=player;playerBody.position.y=.69;playerBody.material=robeMat;
+  playerHead=MeshBuilder.CreateSphere('traveller face',{diameter:.5,segments:12},scene);
+  playerHead.parent=player;playerHead.position.y=1.54;playerHead.material=material('warm face',new Color3(.76,.56,.42));
+  const hat=MeshBuilder.CreateCylinder('traveller hat',{height:.72,diameterTop:0,diameterBottom:.9,tessellation:9},scene);
+  hat.parent=player;hat.position.y=2.08;hat.material=playerTrim;
+  const band=MeshBuilder.CreateTorus('hat band',{diameter:.73,thickness:.07,tessellation:16},scene);
+  band.parent=player;band.position.y=1.91;band.material=goldMat;
+  const staff=MeshBuilder.CreateCylinder('spell staff',{height:1.9,diameter:.09,tessellation:8},scene);
+  staff.parent=player;staff.position.set(.56,.86,.12);staff.rotation.z=-.12;staff.material=barkMat;
+  const gem=MeshBuilder.CreateSphere('staff gem',{diameter:.35,segments:10},scene);
+  gem.parent=player;gem.position.set(.56,1.85,.12);gem.material=playerTrim;
+}
+buildPlayer();
+
+const foes: Foe[] = [];
+const projectiles: Projectile[] = [];
+const orbs: Orb[] = [];
+const effects: Effect[] = [];
+let running=false,paused=false,elapsed=0,hp=100,maxHp=100,level=1,xp=0,xpNeed=7,kills=0,gold=0,runGold=0;
+let moveSpeed=6.2,fireDamage=12,fireRate=1.05,projectileCount=1,magnetRadius=5.5;
+let frostDamage=15,frostCooldown=8.5,lightningDamage=13,lightningTargets=3;
+let fireTimer=0,frostTimer=3,lightningTimer=5,spawnTimer=0,eliteTimer=33,invulnerability=0;
+let bossSpawned=false,boss: Foe|null=null,noctisHealCounter=0;
+let killBest=Number(safeGet('riftbound-best-kills','0'));
+let goldBank=Number(safeGet('riftbound-gold','0'));
+let bestTime=Number(safeGet('riftbound-best-time','0'));
+const keys=new Set<string>();
+
+window.addEventListener('keydown',e=>{
+  keys.add(e.key.toLowerCase());
+  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key)) e.preventDefault();
+  if(e.key==='Escape'||e.key.toLowerCase()==='p') togglePause();
+});
+window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+
+let joyX=0,joyZ=0,pointerId:number|null=null;
+const joystick=$('joystick'),knob=$('knob');
+function updateJoystick(e:PointerEvent) {
+  const r=joystick.getBoundingClientRect();
+  const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+  const length=Math.max(1,Math.hypot(dx,dy)),scale=Math.min(1,43/length);
+  joyX=dx/43*scale;joyZ=dy/43*scale;
+  knob.style.transform='translate('+joyX*34+'px,'+joyZ*34+'px)';
+}
+function stopJoystick(){pointerId=null;joyX=0;joyZ=0;knob.style.transform='translate(0,0)';}
+joystick.addEventListener('pointerdown',e=>{pointerId=e.pointerId;joystick.setPointerCapture(pointerId);updateJoystick(e);});
+joystick.addEventListener('pointermove',e=>{if(pointerId===e.pointerId)updateJoystick(e);});
+joystick.addEventListener('pointerup',stopJoystick);
+joystick.addEventListener('pointercancel',stopJoystick);
+
+function randomEnemyKind():EnemyKind {
+  const r=Math.random();
+  if(elapsed>145&&r<.2)return 'wisp';
+  if(elapsed>90&&r<.43)return 'brute';
+  if(elapsed>38&&r<.72)return 'runner';
+  return 'crawler';
+}
+function makeEnemy(kind:EnemyKind,elite=false):Foe {
+  const root=new TransformNode('rift creature',scene);
+  const stats={
+    crawler:{hp:30,speed:2.25,touch:8,xp:1,size:.95},
+    runner:{hp:21,speed:3.85,touch:7,xp:1,size:.75},
+    brute:{hp:82,speed:1.25,touch:17,xp:3,size:1.5},
+    wisp:{hp:42,speed:2.7,touch:11,xp:2,size:1.05},
+    boss:{hp:390,speed:1.65,touch:24,xp:14,size:3.4}
+  }[kind];
+  const hpScale=1+Math.max(0,elapsed-60)*.0015;
+  const maxHp=stats.hp*hpScale*(elite?2.35:1);
+  const body=kind==='brute'
+    ? MeshBuilder.CreateBox('brute shell',{size:stats.size},scene)
+    : kind==='boss'
+      ? MeshBuilder.CreatePolyhedron('rift titan',{type:1,size:stats.size},scene)
+      : MeshBuilder.CreateSphere('creature shell',{diameter:stats.size,segments:kind==='wisp'?10:8},scene);
+  body.parent=root;body.position.y=stats.size*.58;
+  body.scaling.y=kind==='boss'?1.25:kind==='wisp'?1.2:1;
+  body.material=kind==='wisp'?iceMat:kind==='boss'?eliteMat:shadowMat;
+  const eyes=MeshBuilder.CreateSphere('creature eyes',{diameter:kind==='boss'?.48:.2,segments:8},scene);
+  eyes.parent=root;eyes.position.set(0,stats.size*.72,-stats.size*.38);eyes.material=eyeMat;
+  if(kind==='boss'){
+    for(const side of [-1,1]){
+      const horn=MeshBuilder.CreateCylinder('titan horn',{height:1.4,diameterTop:0,diameterBottom:.5,tessellation:6},scene);
+      horn.parent=root;horn.position.set(side*1.05,2.4,.15);horn.rotation.z=side*-.5;horn.material=goldMat;
+    }
+  }
+  if(elite||kind==='boss'){
+    const aura=MeshBuilder.CreateTorus('rift aura',{diameter:stats.size*1.7,thickness:.12,tessellation:24},scene);
+    aura.parent=root;aura.position.y=.12;aura.rotation.x=Math.PI/2;aura.material=eliteMat;
+  }
+  const angle=Math.random()*Math.PI*2,r=18+Math.random()*5;
+  root.position.set(player.position.x+Math.cos(angle)*r,0,player.position.z+Math.sin(angle)*r);
+  const foe:Foe={root,hp:maxHp,maxHp,speed:stats.speed*(elite?1.12:1),touch:stats.touch*(elite?1.4:1),xp:stats.xp*(elite?4:1),kind,elite,alive:true,hitCooldown:0};
+  foes.push(foe);
+  return foe;
+}
+function makeOrb(position:Vector3,value=1) {
+  const mesh=MeshBuilder.CreatePolyhedron('mana shard',{type:1,size:value>1?.42:.27},scene);
+  mesh.position=position.add(new Vector3(0,.35,0));mesh.material=value>1?goldMat:xpMat;
+  orbs.push({mesh,value});
+}
+function burst(position:Vector3,mat:StandardMaterial,count=6) {
+  for(let i=0;i<count;i++){
+    const spark=MeshBuilder.CreateSphere('spell sparks',{diameter:.12+Math.random()*.15,segments:5},scene);
+    spark.position=position.clone();spark.material=mat;
+    const velocity=new Vector3((Math.random()-.5)*5,Math.random()*3,(Math.random()-.5)*5);
+    (spark as Mesh & {metadata?:unknown}).metadata={velocity};
+    effects.push({mesh:spark,life:.45,maxLife:.45});
+  }
+}
+function makeRing(position:Vector3,diameter:number,mat:StandardMaterial) {
+  const ring=MeshBuilder.CreateTorus('spell shockwave',{diameter,thickness:.16,tessellation:48},scene);
+  ring.position=position.clone();ring.position.y=.16;ring.rotation.x=Math.PI/2;ring.scaling.setAll(.15);
+  effects.push({mesh:ring,life:.52,maxLife:.52,growth:2.8});
+}
+function killEnemy(foe:Foe) {
+  if(!foe.alive)return;
+  foe.alive=false;
+  const index=foes.indexOf(foe);if(index>=0)foes.splice(index,1);
+  const pos=foe.root.position.clone();
+  burst(pos,foe.kind==='wisp'?iceMat:foe.kind==='boss'?goldMat:fireMat,foe.kind==='boss'?22:7);
+  foe.root.dispose();
+  makeOrb(pos,foe.xp);
+  const reward=foe.kind==='boss'?100:foe.elite?12:1;
+  runGold+=reward;
+  kills++;
+  if(foe.kind==='boss'){
+    boss=null;
+    endRun(true);
+  }
+  if(selectedHero.id==='noctis'){
+    noctisHealCounter++;
+    if(noctisHealCounter>=8){noctisHealCounter=0;hp=Math.min(maxHp,hp+8);showToast('Schattenraub: +8 Leben');}
+  }
+}
+function nearestEnemies(limit=1):Foe[] {
+  return foes.filter(f=>f.alive).sort((a,b)=>Vector3.DistanceSquared(a.root.position,player.position)-Vector3.DistanceSquared(b.root.position,player.position)).slice(0,limit);
+}
+function shoot(target:Foe) {
+  for(let n=0;n<projectileCount;n++){
+    const bolt=MeshBuilder.CreateSphere('emberbolt',{diameter:.34,segments:8},scene);
+    bolt.material=fireMat;
+    const spread=(n-(projectileCount-1)/2)*.13;
+    bolt.position=player.position.add(new Vector3(spread,1.1,.2));
+    projectiles.push({mesh:bolt,target,damage:fireDamage*(n===0?1:.72),speed:13,life:3.5});
+  }
+}
+function chainLightning() {
+  const targets=nearestEnemies(lightningTargets);
+  if(!targets.length)return;
+  let previous=player.position.add(new Vector3(0,1.2,0));
+  targets.forEach((foe,index)=>{
+    const end=foe.root.position.add(new Vector3(0,.65,0));
+    const points=[previous.clone(),Vector3.Lerp(previous,end,.28).add(new Vector3((Math.random()-.5)*1.2,.3,(Math.random()-.5)*1.2)),end.clone()];
+    const line=MeshBuilder.CreateLines('chain lightning',{points},scene);
+    line.color=new Color3(.38,.78,1);line.alpha=.95;
+    effects.push({mesh:line,life:.2,maxLife:.2});
+    foe.hp-=lightningDamage*(index===0?1:.72);
+    burst(end,iceMat,4);
+    if(foe.hp<=0)killEnemy(foe);
+    previous=end;
+  });
+}
+function frostNova() {
+  const radius=5.5;
+  makeRing(player.position,radius*2,iceMat);
+  foes.slice().forEach(foe=>{
+    if(Vector3.Distance(foe.root.position,player.position)<radius){
+      foe.hp-=frostDamage*(selectedHero.id==='frost'?1.35:1);
+      foe.speed*=.68;
+      if(foe.hp<=0)killEnemy(foe);
+    }
+  });
+  showToast('FROSTNOVA');
+}
+function showToast(message:string) {
+  const node=$('toast');node.textContent=message;node.classList.add('visible');
+  window.clearTimeout(Number(node.dataset.timer||0));
+  node.dataset.timer=String(window.setTimeout(()=>node.classList.remove('visible'),1300));
+}
+type Upgrade={id:string;name:string;desc:string;icon:string;apply:()=>void};
+const upgrades:Upgrade[]=[
+  {id:'ember',name:'Überhitzter Kern',desc:'+28 % Schaden für Feuerkugeln.',icon:'✹',apply:()=>fireDamage*=1.28},
+  {id:'haste',name:'Arkane Hast',desc:'Feuerkugeln 16 % schneller wirken.',icon:'⌁',apply:()=>fireRate=Math.max(.38,fireRate*.84)},
+  {id:'volley',name:'Doppelter Funke',desc:'Eine zusätzliche Feuerkugel pro Salve.',icon:'✦',apply:()=>projectileCount=Math.min(5,projectileCount+1)},
+  {id:'vitality',name:'Lebensrune',desc:'+20 maximales Leben und heilt 20.',icon:'♥',apply:()=>{maxHp+=20;hp=Math.min(maxHp,hp+20);}},
+  {id:'swift',name:'Windschritt',desc:'+12 % Bewegungsgeschwindigkeit.',icon:'➤',apply:()=>moveSpeed*=1.12},
+  {id:'magnet',name:'Seelensog',desc:'Sammelt Kristalle aus größerer Entfernung.',icon:'◉',apply:()=>magnetRadius+=2.2},
+  {id:'frost',name:'Tiefenfrost',desc:'+35 % Frostschaden und größere Reichweite.',icon:'❄',apply:()=>{frostDamage*=1.35;}},
+  {id:'storm',name:'Sturmleiter',desc+'':'+1 Ziel für Kettenblitz, +25 % Schaden.',icon:'ϟ',apply:()=>{lightningTargets=Math.min(7,lightningTargets+1);lightningDamage*=1.25;}},
+  {id:'nova',name:'Runenabkürzung',desc:'Frostnova lädt 18 % schneller auf.',icon:'✧',apply:()=>frostCooldown=Math.max(3.2,frostCooldown*.82)}
+];
+function chooseLevelUp() {
+  paused=true;
+  $('levelup').classList.remove('hidden');
+  const wrap=$('upgrades');wrap.innerHTML='';
+  const pool=upgrades.slice().sort(()=>Math.random()-.5).slice(0,3);
+  pool.forEach(up=>{
+    const button=document.createElement('button');button.className='upgrade';
+    button.innerHTML='<span class="upgrade-icon">'+up.icon+'</span><strong>'+up.name+'</strong><small>'+up.desc+'</small>';
+    button.addEventListener('click',()=>{up.apply();$('levelup').classList.add('hidden');paused=false;showToast(up.name);updateHUD();});
+    wrap.append(button);
+  });
+}
+function gainExperience(value:number) {
+  xp+=value;
+  if(xp>=xpNeed){
+    xp-=xpNeed;level++;xpNeed=Math.ceil(xpNeed*1.27+1);
+    chooseLevelUp();
+  }
+}
+function updateHUD() {
+  $('health').textContent='LEBEN '+Math.ceil(hp)+' / '+maxHp;
+  $('healthFill').style.width=Math.max(0,hp/maxHp*100)+'%';
+  $('level').textContent='LEVEL '+level;
+  $('xpFill').style.width=Math.min(100,xp/xpNeed*100)+'%';
+  $('time').textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(Math.floor(elapsed%60)).padStart(2,'0');
+  $('kills').textContent=String(kills);$('runGold').textContent=String(runGold);
+  $('goldBank').textContent=String(goldBank);
+  $('fireCooldown').textContent='✹ '+Math.max(0,fireRate-fireTimer).toFixed(1)+'s';
+  $('lightningCooldown').textContent='ϟ '+Math.max(0,5.8-lightningTimer).toFixed(1)+'s';
+  $('frostCooldown').textContent='❄ '+Math.max(0,frostCooldown-frostTimer).toFixed(1)+'s';
+  if(boss&&boss.alive){
+    $('bossHud').classList.remove('hidden');
+    $('bossHealth').style.width=Math.max(0,boss.hp/boss.maxHp*100)+'%';
+    $('bossLabel').textContent='RISS-TITAN · '+Math.ceil(boss.hp)+' HP';
+  } else $('bossHud').classList.add('hidden');
+}
+function clearRunObjects() {
+  foes.splice(0).forEach(f=>{f.alive=false;f.root.dispose();});
+  projectiles.splice(0).forEach(p=>p.mesh.dispose());
+  orbs.splice(0).forEach(o=>o.mesh.dispose());
+  effects.splice(0).forEach(e=>e.mesh.dispose());
+}
+function resetRun() {
+  clearRunObjects();player.position.set(0,0,0);camera.setTarget(Vector3.Zero());
+  elapsed=0;hp=100;maxHp=100;level=1;xp=0;xpNeed=7;kills=0;runGold=0;
+  moveSpeed=6.2;fireDamage=selectedHero.id==='ignis'?15:12;fireRate=1.05;projectileCount=1;magnetRadius=5.5;
+  frostDamage=selectedHero.id==='frost'?20:15;frostCooldown=8.5;lightningDamage=13;lightningTargets=3;
+  fireTimer=0;frostTimer=3;lightningTimer=5;spawnTimer=0;eliteTimer=33;invulnerability=0;
+  bossSpawned=false;boss=null;noctisHealCounter=0;paused=false;running=true;
+  $('menu').classList.add('hidden');$('result').classList.add('hidden');$('pauseScreen').classList.add('hidden');$('levelup').classList.add('hidden');
+  $('hud').classList.remove('hidden');$('stats').classList.remove('hidden');$('joystick').classList.remove('hidden');$('bossHud').classList.add('hidden');
+  $('objective').textContent='ÜBERLEBE 05:00 · DER RISS ERWACHT';
+  updateHUD();
+}
+function endRun(won:boolean) {
+  if(!running)return;
+  running=false;paused=true;
+  $('hud').classList.add('hidden');$('stats').classList.add('hidden');$('joystick').classList.add('hidden');$('bossHud').classList.add('hidden');
+  goldBank+=runGold;safeSet('riftbound-gold',String(goldBank));
+  killBest=Math.max(killBest,kills);bestTime=Math.max(bestTime,Math.floor(elapsed));
+  safeSet('riftbound-best-kills',String(killBest));safeSet('riftbound-best-time',String(bestTime));
+  $('resultTitle').textContent=won?'DER RISS IST VERSIEGELT':'DIE NACHT HAT GEWONNEN';
+  $('resultText').textContent='Zeit '+$('time').textContent+' · Besiegt '+kills+' · Runen-Gold +'+runGold;
+  $('resultBest').textContent='BESTLEISTUNG · '+killBest+' KILLS · '+goldBank+' GOLD';
+  $('result').classList.remove('hidden');
+}
+function togglePause() {
+  if(!running||$('levelup').classList.contains('hidden')===false)return;
+  paused=!paused;$('pauseScreen').classList.toggle('hidden',!paused);
+}
+$('start').addEventListener('click',resetRun);
+$('again').addEventListener('click',resetRun);
+$('back').addEventListener('click',()=>{$('result').classList.add('hidden');$('menu').classList.remove('hidden');});
+$('pause').addEventListener('click',togglePause);
+$('resume').addEventListener('click',()=>{paused=false;$('pauseScreen').classList.add('hidden');});
+$('quit').addEventListener('click',()=>{running=false;paused=false;$('pauseScreen').classList.add('hidden');$('hud').classList.add('hidden');$('stats').classList.add('hidden');$('joystick').classList.add('hidden');$('menu').classList.remove('hidden');});
+$('heroGrid').querySelectorAll<HTMLButtonElement>('[data-hero]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    const found=heroes.find(hero=>hero.id===button.dataset.hero);if(!found)return;
+    selectedHero=found;buildPlayer();
+    $('heroGrid').querySelectorAll('[data-hero]').forEach(b=>b.classList.toggle('selected',b===button));
+    $('heroPassive').textContent=selectedHero.name+' · '+selectedHero.passive;
+  });
+});
+$('heroPassive').textContent=selectedHero.name+' · '+selectedHero.passive;
+$('goldMenu').textContent=String(goldBank);
+$('bestMenu').textContent=String(killBest);
+$('resultBack').addEventListener('click',()=>{ $('result').classList.add('hidden');$('menu').classList.remove('hidden');$('goldMenu').textContent=String(goldBank);$('bestMenu').textContent=String(killBest); });
+
+engine.runRenderLoop(()=>{
+  const dt=Math.min(engine.getDeltaTime()/1000,.04);
+  if(running&&!paused){
+    elapsed+=dt;spawnTimer+=dt;fireTimer+=dt;frostTimer+=dt;lightningTimer+=dt;invulnerability=Math.max(0,invulnerability-dt);eliteTimer-=dt;
+    const x=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+joyX;
+    const z=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0)+joyZ;
+    const move=new Vector3(x,0,z);if(move.length()>1)move.normalize();
+    player.position.addInPlace(move.scale(moveSpeed*dt));
+    player.position.x=Math.max(-48,Math.min(48,player.position.x));player.position.z=Math.max(-48,Math.min(48,player.position.z));
+    if(move.lengthSquared()>.01)player.rotation.y=Math.atan2(move.x,move.z);
+    camera.setTarget(Vector3.Lerp(camera.getTarget(),player.position,Math.min(1,dt*4)));
+
+    const normalInterval=Math.max(.48,1.28-elapsed*.0012);
+    if(elapsed<300&&spawnTimer>=normalInterval&&foes.length<58){
+      spawnTimer=0;makeEnemy(randomEnemyKind());
+    }
+    if(eliteTimer<=0&&elapsed<300&&foes.length<55){eliteTimer=36;makeEnemy(randomEnemyKind(),true);}
+    if(elapsed>=300&&!bossSpawned){
+      bossSpawned=true;boss=makeEnemy('boss');$('objective').textContent='BESIEGE DEN RISS-TITAN';showToast('DER RISS-TITAN ERWACHT');
+    }
+    if(bossSpawned&&elapsed>=480&&boss?.alive){endRun(false);}
+
+    if(fireTimer>=fireRate&&foes.length){
+      fireTimer=0;const target=nearestEnemies(1)[0];if(target)shoot(target);
+    }
+    if(lightningTimer>=5.8){lightningTimer=0;chainLightning();}
+    if(frostTimer>=frostCooldown){frostTimer=0;frostNova();}
+
+    for(const foe of foes.slice()){
+      if(!foe.alive)continue;
+      foe.hitCooldown=Math.max(0,foe.hitCooldown-dt);
+      const delta=player.position.subtract(foe.root.position);delta.y=0;
+      const distance=delta.length();
+      if(distance>1.45){delta.normalize();foe.root.position.addInPlace(delta.scale(foe.speed*dt));foe.root.rotation.y=Math.atan2(delta.x,delta.z);}
+      else if(foe.hitCooldown<=0&&invulnerability<=0){
+        hp-=foe.touch;foe.hitCooldown=.9;invulnerability=.68;
+        burst(player.position.add(new Vector3(0,1,0)),eyeMat,5);
+        if(hp<=0){hp=0;updateHUD();endRun(false);break;}
+      }
+    }
+    for(let i=projectiles.length-1;i>=0;i--){
+      const p=projectiles[i];p.life-=dt;
+      if(!p.target.alive||p.life<=0){p.mesh.dispose();projectiles.splice(i,1);continue;}
+      const destination=p.target.root.position.add(new Vector3(0,.65,0));
+      const direction=destination.subtract(p.mesh.position);
+      if(direction.length()<.58){
+        p.target.hp-=p.damage;burst(destination,fireMat,3);p.mesh.dispose();projectiles.splice(i,1);
+        if(p.target.hp<=0)killEnemy(p.target);
+      }else p.mesh.position.addInPlace(direction.normalize().scale(p.speed*dt));
+    }
+    for(let i=orbs.length-1;i>=0;i--){
+      const orb=orbs[i],target=player.position.add(new Vector3(0,.65,0));
+      const delta=target.subtract(orb.mesh.position),distance=delta.length();
+      if(distance<1.2){
+        gainExperience(orb.value);orb.mesh.dispose();orbs.splice(i,1);
+      }else if(distance<magnetRadius){
+        delta.normalize();orb.mesh.position.addInPlace(delta.scale(9*dt));
+      }else orb.mesh.rotation.y+=dt*1.8;
+    }
+    for(let i=effects.length-1;i>=0;i--){
+      const effect=effects[i];effect.life-=dt;
+      const metadata=(effect.mesh as Mesh & {metadata?:{velocity:Vector3}}).metadata;
+      if(metadata?.velocity){effect.mesh.position.addInPlace(metadata.velocity.scale(dt));metadata.velocity.y-=7*dt;}
+      if(effect.growth)effect.mesh.scaling.addInPlace(new Vector3(dt*effect.growth,dt*effect.growth,dt*effect.growth));
+      if(effect.life<=0){effect.mesh.dispose();effects.splice(i,1);}
+    }
+    if(playerBody&&invulnerability>0)playerBody.visibility=.55;else if(playerBody)playerBody.visibility=1;
+    updateHUD();
+  }
+  scene.render();
+});
 window.addEventListener('resize',()=>engine.resize());
-if('serviceWorker' in navigator&&import.meta.env.PROD)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&import.meta.env.PROD){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(error=>console.warn('Service worker registration failed',error)));
+}
