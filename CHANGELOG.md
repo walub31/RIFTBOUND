@@ -1,28 +1,17 @@
 # Changelog
 
+## [0.2.2] – 2026-12-25
+- Added inline critical styling so the page remains dark and correctly layered if the stylesheet bundle fails.
+- Added a visible startup error panel if the Babylon.js app does not initialize.
+- Changed PWA navigation requests to network-first with no-store to prevent stale HTML shells.
+- Disabled service worker script update caching and trigger update checks when the app returns to the foreground.
+- Bumped PWA cache, manifest start URL and visible game version to 0.2.2.
+
 ## [0.2.1] – 2026-12-25
 - Fixed host-relative asset paths for GitHub Pages and Netlify.
 - Added GitHub Pages production deployment after a successful build.
 - Made service worker registration and cache scope-aware for subpath hosting.
-- Aligned the PWA version and cache identifier.
-
 
 ## [0.2.0] – 2026-12-25
-- Added hero selection: Ignis, Frost and Noctis with different passive bonuses.
-- Expanded the procedural 3D forest arena and character presentation.
-- Added crawler, runner, brute and wisp enemies plus elite variants.
-- Added homing firebolts, chain lightning and frost nova with spell cooldown HUD.
-- Added XP shards, nine build upgrades, health progression and Noctis kill-heal passive.
-- Added a proper Riss-Titan boss encounter at five minutes with a boss health bar and victory condition tied to defeating the boss.
-- Added gold run rewards, best kill record, pause and revised result screens.
-- Reworked mobile HUD, joystick layout, responsive menus and PWA cache version.
-
-## [0.1.0] – 2026-12-25
-- Initial Babylon.js + TypeScript + Vite foundation.
-- First forest arena, mage movement, basic enemy chase and firebolt prototype.
-- Initial PWA manifest and service worker.
-
-### Known limitations
-- Procedural prototype meshes; final authored 3D assets, animation clips and sound are not included.
-- Online co-op, cloud saves and a full persistent upgrade shop are not implemented.
-- Final production build and iPhone/Android browser QA must pass before release.
+- Added three selectable mages, expanded arena and enemies, elemental attacks, upgrade choices and a boss encounter.
+- Added rewards, responsive HUD and pause/result screens.
