@@ -444,5 +444,5 @@ engine.runRenderLoop(()=>{
 });
 window.addEventListener('resize',()=>engine.resize());
 if('serviceWorker' in navigator&&import.meta.env.PROD){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(error=>console.warn('Service worker registration failed',error)));
+  window.addEventListener('load',()=>navigator.serviceWorker.register(new URL('sw.js', document.baseURI), { scope: new URL('.', document.baseURI).pathname }).catch(error=>console.warn('Service worker registration failed',error)));
 }
