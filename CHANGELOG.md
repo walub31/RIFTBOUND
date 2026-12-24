@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1] – 2026-12-25
+- Fixed host-relative asset paths for GitHub Pages and Netlify.
+- Added GitHub Pages production deployment after a successful build.
+- Made service worker registration and cache scope-aware for subpath hosting.
+- Aligned the PWA version and cache identifier.
+
+
 ## [0.2.0] – 2026-12-25
 - Added hero selection: Ignis, Frost and Noctis with different passive bonuses.
 - Expanded the procedural 3D forest arena and character presentation.
