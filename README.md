@@ -1,14 +1,17 @@
 # RIFTBOUND — Spell Survivors
 
-Version: 0.1.0
+**Version: 0.2.0**
 
-A stylized 3D survivors-like game built for the browser as a Progressive Web App.
+A stylized 3D survivors-like browser game built with Babylon.js, TypeScript and Vite. PWA-ready, mobile-first, single-player prototype with a future co-op direction.
 
-## Development
+## Gameplay in 0.2.0
 
-- Babylon.js + TypeScript + Vite
-- Mobile touch joystick and keyboard controls
-- Single-player prototype first; architecture reserved for future online co-op
+- Three selectable mages: Ignis, Frost and Noctis, each with a distinct passive.
+- 3D forest arena, follow camera, touch joystick and keyboard movement (WASD / arrows).
+- Automatic homing firebolts, chain lightning and periodic frost nova.
+- Five enemy types including elite variants and the Riss-Titan boss.
+- XP shards, level-up choices, build upgrades, run rewards and local best records.
+- Pause, victory/defeat screens, responsive HUD and PWA shell caching.
 
 ## Run locally
 
@@ -17,11 +20,13 @@ npm install
 npm run dev
 ```
 
-## Build
+## Production build
 
 ```bash
 npm run build
 npm run preview
 ```
 
-See CHANGELOG.md for the version history. The current prototype is an early development build; browser/device QA is still required.
+## Notes
+
+The current models are procedural prototypes made from Babylon.js meshes. Final authored models, sound, online co-op, cloud saves and full meta progression are not implemented yet. Performance and gameplay still require real-device testing.
