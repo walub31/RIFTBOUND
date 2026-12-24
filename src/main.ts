@@ -443,6 +443,19 @@ engine.runRenderLoop(()=>{
   scene.render();
 });
 window.addEventListener('resize',()=>engine.resize());
+(window as Window & { __RIFTBOUND_BOOTED__?: boolean }).__RIFTBOUND_BOOTED__ = true;
+
 if('serviceWorker' in navigator&&import.meta.env.PROD){
-  window.addEventListener('load',()=>navigator.serviceWorker.register(new URL('sw.js', document.baseURI), { scope: new URL('.', document.baseURI).pathname }).catch(error=>console.warn('Service worker registration failed',error)));
+  const registerWorker = () => {
+    const scriptUrl = new URL('sw.js', document.baseURI);
+    const scopePath = new URL('.', document.baseURI).pathname;
+    navigator.serviceWorker.register(scriptUrl, { scope: scopePath, updateViaCache: 'none' })
+      .then(registration => registration.update().catch(() => undefined))
+      .catch(error => console.warn('Service worker registration failed', error));
+  };
+  if(document.readyState === 'complete') registerWorker();
+  else window.addEventListener('load', registerWorker, { once: true });
+  document.addEventListener('visibilitychange', () => {
+    if(!document.hidden) navigator.serviceWorker.getRegistration().then(registration => registration?.update()).catch(() => undefined);
+  });
 }
