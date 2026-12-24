@@ -1,4 +1,4 @@
 {
- "name":"RIFTBOUND – Spell Survivors","short_name":"RIFTBOUND","description":"Ein magisches 3D-Survivor-Abenteuer.","lang":"de-DE","start_url":"/","scope":"/","display":"standalone","orientation":"any","background_color":"#101524","theme_color":"#101524",
- "icons":[{"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+ "name":"RIFTBOUND – Spell Survivors","short_name":"RIFTBOUND","description":"Ein magisches 3D-Survivor-Abenteuer.","lang":"de-DE","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#101524","theme_color":"#101524",
+ "icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
 }
