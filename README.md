@@ -1,10 +1,10 @@
 # RIFTBOUND — Spell Survivors
 
-**Version: 0.2.0**
+**Version: 0.2.1**
 
 A stylized 3D survivors-like browser game built with Babylon.js, TypeScript and Vite. PWA-ready, mobile-first, single-player prototype with a future co-op direction.
 
-## Gameplay in 0.2.0
+## Gameplay in 0.2.1
 
 - Three selectable mages: Ignis, Frost and Noctis, each with a distinct passive.
 - 3D forest arena, follow camera, touch joystick and keyboard movement (WASD / arrows).
