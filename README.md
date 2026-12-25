@@ -2,6 +2,8 @@
 
 **Version: 0.3.0**
 
+Production builds and GitHub Pages deployments run through `.github/workflows/build.yml`.
+
 A stylized 3D survivors-like browser game built with Babylon.js, TypeScript and Vite. PWA-ready, mobile-first, single-player prototype with a future co-op direction.
 
 ## Gameplay in 0.3.0
