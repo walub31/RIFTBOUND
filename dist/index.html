@@ -24,9 +24,9 @@ window.__RIFTBOUND_BOOTED__ = false;
 })();
 </script>
 <title>RIFTBOUND – Spell Survivors</title>
-  <script type="module" crossorigin src="./assets/app-W-VlRob1.js"></script>
+  <script type="module" crossorigin src="./assets/app-TKZEJJBc.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-P3Pd_6ND.js">
-  <link rel="stylesheet" crossorigin href="./assets/app-LiDPQO6Z.css">
+  <link rel="stylesheet" crossorigin href="./assets/app-j2oZEKNO.css">
 </head>
 <body>
 <main id="game">
@@ -61,8 +61,12 @@ window.__RIFTBOUND_BOOTED__ = false;
     <p id="heroPassive" class="hero-passive">IGNIS · +25 % Feuerschaden</p>
     <button id="start">EXPEDITION BEGINNEN →</button>
         <button id="openShop" class="secondary shop-open">✦ MAGIER-ARSENAL · DAUERHAFTE UPGRADES</button>
+    <button id="openSettings" class="secondary">⚙ EINSTELLUNGEN</button>
     <div class="map-stamp">✦ VERFLUCHTER WALD · EINZIGE ARENA ✦</div><div class="menu-meta"><span>BESTE RUNDE <b id="bestMenu">0</b> KILLS</span><span>GOLD <b id="goldMenu">0</b></span></div>
-    <small>VERFLUCHTER WALD · VERSION 0.4.1</small>
+    <footer class="game-copyright">
+      <span>© 2026 RIFTBOUND · ALLE RECHTE VORBEHALTEN</span>
+      <strong>VERSION 0.4.2</strong>
+    </footer>
   </div>
 </section>
 <section id="shopScreen" class="screen hidden">
@@ -80,8 +84,42 @@ window.__RIFTBOUND_BOOTED__ = false;
   </div>
 </section>
 <section id="levelup" class="screen hidden"><div class="panel card-panel"><small>MAGISCHE ERKENNTNIS</small><h2>Wähle deine Zauberkarte</h2><p>Jede Karte verändert deinen Build. Deine Wahl gilt für diesen Durchlauf.</p><div id="upgrades"></div></div></section>
-<section id="pauseScreen" class="screen hidden"><div class="panel"><small>EXPEDITION UNTERBROCHEN</small><h2>Eine kurze Rast.</h2><button id="resume">WEITERKÄMPFEN</button><button id="quit" class="secondary">ZURÜCK ZUM HAUPTMENÜ</button></div></section>
+<section id="pauseScreen" class="screen hidden">
+  <div class="panel">
+    <small>EXPEDITION UNTERBROCHEN</small><h2>Eine kurze Rast.</h2>
+    <button id="resume">WEITERKÄMPFEN</button>
+    <button id="pauseSettings" class="secondary">⚙ EINSTELLUNGEN</button>
+    <button id="quit" class="secondary">ZURÜCK ZUM HAUPTMENÜ</button>
+    <footer class="game-copyright"><span>© 2026 RIFTBOUND · ALLE RECHTE VORBEHALTEN</span><strong>VERSION 0.4.2</strong></footer>
+  </div>
+</section>
+<section id="settingsScreen" class="screen hidden">
+  <div class="panel settings-panel">
+    <small>RIFTBOUND SETTINGS</small><div class="sigil">⚙</div>
+    <h2>Einstellungen</h2>
+    <p>RIFTBOUND sucht beim Öffnen, bei der Rückkehr in die App und regelmäßig nach neuen Versionen.</p>
+    <div class="settings-update">
+      <span class="settings-kicker">APP-VERSION</span>
+      <strong id="settingsVersion">VERSION 0.4.2</strong>
+      <p id="updateStatus" role="status" aria-live="polite">Automatische Update-Prüfung ist aktiv.</p>
+      <button id="checkUpdates">AUF UPDATES PRÜFEN</button>
+      <button id="reloadApp" class="secondary">APP NEU LADEN</button>
+    </div>
+    <div class="settings-credits">
+      <strong>COPYRIGHT & LIZENZEN</strong>
+      <p>Spielcode, Spiellogik und prozedural erzeugte Spielgrafiken: © 2026 RIFTBOUND. Alle Rechte vorbehalten.</p>
+      <p>3D-Engine: Babylon.js (Apache License 2.0). Schriftarten: DM Sans und Marcellus (SIL Open Font License 1.1).</p>
+      <p>RIFTBOUND ist ein eigenständiges Projekt. Es besteht keine Verbindung zu The Spell Brigade, Spellbreak oder deren Rechteinhabern. Deren Originalgrafiken, Modelle, Musik und Logos werden nicht verwendet.</p>
+      <a href="./THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener noreferrer">DRITTHINWEISE & LIZENZTEXTE ÖFFNEN</a>
+    </div>
+    <button id="settingsBack" class="secondary">ZURÜCK</button>
+    <footer class="game-copyright">
+      <span id="settingsCopyright">© 2026 RIFTBOUND · ALLE RECHTE VORBEHALTEN</span>
+      <strong id="settingsVersionFooter">VERSION 0.4.2</strong>
+    </footer>
+  </div>
+</section>
 <section id="result" class="screen hidden"><div class="panel"><small>EXPEDITION BEENDET</small><div class="sigil">✦</div><h2 id="resultTitle">DIE NACHT HAT GEWONNEN</h2><p id="resultText"></p><p id="resultBest" class="hero-passive"></p><button id="again">NOCH EINE RUNDE →</button><button id="resultBack" class="secondary">HAUPTMENÜ</button></div></section>
-<div id="build">RIFTBOUND · 0.4.1</div>
+<div id="build">RIFTBOUND · 0.4.2</div>
 </main>
 </body></html>
