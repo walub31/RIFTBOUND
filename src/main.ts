@@ -380,7 +380,7 @@ function resetRun() {
   bossSpawned=false;boss=null;bossPhase=0;bossAttackTimer=7;bossTelegraphTimer=0;bossAttackPosition=null;bossSummonTimer=10;currentWave=0;noctisHealCounter=0;paused=false;running=true;
   $('menu').classList.add('hidden');$('result').classList.add('hidden');$('pauseScreen').classList.add('hidden');$('levelup').classList.add('hidden');
   $('hud').classList.remove('hidden');$('stats').classList.remove('hidden');$('joystick').classList.remove('hidden');$('abilityBar').classList.remove('hidden');$('objective').classList.remove('hidden');$('bossHud').classList.add('hidden');
-  $('objective').textContent='ÜBERLEBE 05:00 · DER RISS ERWACHT';
+  $('objective').textContent='VERFLUCHTER WALD · WELLE 1';
   updateHUD();
 }
 function endRun(won:boolean) {
@@ -561,7 +561,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 if('serviceWorker' in navigator&&import.meta.env.PROD){
   const registerWorker = () => {
-    const scriptUrl = new URL('sw.js?v=0.3.1', document.baseURI);
+    const scriptUrl = new URL('sw.js?v=0.4.0', document.baseURI);
     const scopePath = new URL('.', document.baseURI).pathname;
     navigator.serviceWorker.register(scriptUrl, { scope: scopePath, updateViaCache: 'none' })
       .then(registration => registration.update().catch(() => undefined))

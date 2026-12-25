@@ -38,3 +38,36 @@ h1{font:clamp(42px,8vw,60px)/.95 Marcellus,serif;letter-spacing:.04em;margin:8px
 #shopItems .shop-upgrade em{grid-column:2;grid-row:1/3;font-size:10px;color:#e5c27e;font-style:normal;text-align:right}
 #shopItems .shop-upgrade:disabled{opacity:.42;filter:grayscale(.45)}
 #shopItems .shop-upgrade:not(:disabled):active{border-color:#e6be79!important;background:#d3a85e18!important}
+
+/* RIFTBOUND 0.4.0 – single forest map and centered analog control */
+#game{background:#10211d}
+#renderCanvas{background:radial-gradient(ellipse at center,#40533b,#142b25)}
+#joystick{width:142px;height:142px;left:max(18px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));display:grid;place-items:center;border:1px solid rgba(221,232,203,.38);background:radial-gradient(circle at center,rgba(230,239,215,.12) 0 27%,rgba(9,22,18,.46) 28% 100%);box-shadow:inset 0 0 0 9px rgba(255,255,255,.025),0 12px 30px rgba(0,0,0,.38);touch-action:none;user-select:none;-webkit-user-select:none}
+#joystick::before{content:"";position:absolute;inset:18px;border:1px dashed rgba(225,237,204,.16);border-radius:50%;pointer-events:none}
+#knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:0;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(255,238,204,.68);background:radial-gradient(circle at 34% 26%,#f4dfaa,#c58b4a 62%,#77502f);box-shadow:inset 0 3px 8px #fff5,0 6px 16px #0008;will-change:transform;pointer-events:none}
+.stick-label{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:7px;letter-spacing:.18em;color:#d9d4b8aa;pointer-events:none}
+.map-stamp{margin:12px auto 4px;color:#d4bd85;font-size:9px;font-weight:900;letter-spacing:.18em}
+.card-panel{width:min(720px,100%)}
+#upgrades{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+#upgrades .upgrade-card{position:relative;min-height:224px;padding:18px 15px 14px;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;border-radius:17px;border:1px solid rgba(212,188,135,.4);background:linear-gradient(155deg,rgba(56,73,62,.98),rgba(17,30,31,.99));box-shadow:0 12px 32px #0005,inset 0 1px 0 #ffffff17;text-align:left;color:#f7f0dd;letter-spacing:0;transition:transform .16s,border-color .16s}
+#upgrades .upgrade-card:active{transform:translateY(-3px) scale(.99)}
+#upgrades .upgrade-card .card-rarity{font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:#b8c5b0}
+#upgrades .upgrade-card .upgrade-icon{display:grid;place-items:center;width:52px;height:52px;margin:4px 0 6px;border-radius:15px;font-size:29px;background:radial-gradient(circle,#e6bd7744,#e6bd770b);border:1px solid #e6bd7744}
+#upgrades .upgrade-card strong{font:20px Marcellus,Georgia,serif;line-height:1.16;color:#fff4d9}
+#upgrades .upgrade-card small{font-size:11px;line-height:1.5;color:#c0c9bd;margin-top:3px}
+#upgrades .upgrade-card em{margin-top:auto;font-size:8px;letter-spacing:.16em;font-style:normal;color:#a6b0a4}
+#upgrades .rarity-selten{border-color:#6ebbc8;background:linear-gradient(155deg,#24505a,#122a33)}
+#upgrades .rarity-selten .card-rarity{color:#8ce4ef}
+#upgrades .rarity-episch{border-color:#b78be2;background:linear-gradient(155deg,#4c3168,#21172f);box-shadow:0 0 24px #a675e02a,inset 0 1px 0 #ffffff20}
+#upgrades .rarity-episch .card-rarity{color:#e1b5ff}
+@media(max-width:620px){
+#joystick{width:136px;height:136px;left:max(16px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom))}#knob{width:56px;height:56px}
+#upgrades{grid-template-columns:1fr;gap:8px}
+#upgrades .upgrade-card{min-height:88px;padding:10px 12px;display:grid;grid-template-columns:54px 1fr;grid-template-rows:auto auto 1fr;column-gap:10px;align-items:center}
+#upgrades .upgrade-card .card-rarity{grid-column:2;grid-row:1}
+#upgrades .upgrade-card .upgrade-icon{grid-column:1;grid-row:1/4;width:48px;height:48px;margin:0}
+#upgrades .upgrade-card strong{grid-column:2;grid-row:2;font-size:17px}
+#upgrades .upgrade-card small{grid-column:2;grid-row:3;margin:0}
+#upgrades .upgrade-card em{display:none}
+}
+@media(max-height:650px) and (orientation:landscape){#joystick{width:110px;height:110px}#knob{width:48px;height:48px}}
