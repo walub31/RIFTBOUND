@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.1] – 2026-12-26
+- Corrected player and enemy facing direction so models turn toward movement and target.
+- Reduced background foliage density and active enemy cap to improve mobile frame pacing.
+- Added mobile render scaling to reduce GPU load on phone screens.
+
+
 ## [0.4.0] – 2026-12-26
 - Focused the project on one playable map: Verfluchter Wald.
 - Rebuilt the map with procedural ground texture, worn path, rune-stone glade, ancient portal, layered trees, ferns, boulders and glowing mushrooms.

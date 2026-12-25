@@ -1,6 +1,6 @@
 # RIFTBOUND — Spell Survivors
 
-**Version: 0.4.0**
+**Version: 0.4.1**
 
 Single-map 3D survivors game for browser/PWA. Current focus: the Verfluchter Wald. No additional maps are part of this release.
 

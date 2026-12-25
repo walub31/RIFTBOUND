@@ -28,6 +28,7 @@ let selectedHero: Hero = heroes[0];
 
 const canvas = $<HTMLCanvasElement>('renderCanvas');
 const engine = new Engine(canvas, true, { antialias: true, adaptToDeviceRatio: true, powerPreference: 'high-performance' });
+engine.setHardwareScalingLevel(window.matchMedia('(max-width: 760px)').matches ? 1.15 : 1);
 const scene = new Scene(engine);
 scene.clearColor = new Color4(.035,.065,.067,1);
 scene.fogMode = Scene.FOGMODE_EXP;
@@ -85,10 +86,10 @@ function createTree(x:number,z:number,scale:number,variant:number){
  for(let layer=0;layer<3;layer++){const crown=MeshBuilder.CreateCylinder('layered canopy',{height:2.8-layer*.25,diameterTop:.05,diameterBottom:4.5-layer*.45,tessellation:7},scene);crown.parent=tree;crown.position.y=4.2+layer*1.42;crown.material=variant===0?leafMat:variant===1?leafLightMat:leafDarkMat;}
  const knot=MeshBuilder.CreateSphere('tree knot',{diameter:.28,segments:7},scene);knot.parent=tree;knot.position.set(0,2.1,-.49);knot.material=variant===2?violetMat:flowerMat;
 }
-for(let i=0;i<42;i++){const a=i*2.399+(Math.random()-.5)*.24,r=25+Math.random()*7;createTree(Math.cos(a)*r,Math.sin(a)*r,.82+Math.random()*.55,i%3);}
+for(let i=0;i<28;i++){const a=i*2.399+(Math.random()-.5)*.24,r=25+Math.random()*7;createTree(Math.cos(a)*r,Math.sin(a)*r,.82+Math.random()*.55,i%3);}
 function createFern(x:number,z:number,scale=1){const fern=new TransformNode('fern cluster',scene);fern.position.set(x,.04,z);fern.scaling.setAll(scale);for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const leaf=MeshBuilder.CreateCylinder('fern frond',{height:1.35,diameterTop:.015,diameterBottom:.22,tessellation:5},scene);leaf.parent=fern;leaf.position.set(Math.cos(a)*.42,.42,Math.sin(a)*.42);leaf.rotation.z=-Math.cos(a)*.7;leaf.rotation.x=Math.sin(a)*.7;leaf.material=fernMat;}}
-for(let i=0;i<26;i++){const a=i*2.4,r=18+Math.random()*5;createFern(Math.cos(a)*r,Math.sin(a)*r,.7+Math.random()*.5);}
-for(let i=0;i<15;i++){const a=i*2.1,r=12+Math.random()*8,x=Math.cos(a)*r,z=Math.sin(a)*r;const rock=MeshBuilder.CreatePolyhedron('forest boulder',{type:1,size:.8+Math.random()*.8},scene);rock.position.set(x,.45,z);rock.scaling.y=.65;rock.rotation.set(Math.random()*.4,Math.random()*Math.PI,Math.random()*.3);rock.material=stoneMat;if(i%3===0){const stem=MeshBuilder.CreateCylinder('glow mushroom stem',{height:.45,diameter:.12},scene);stem.position.set(x+.8,.22,z+.45);stem.material=stoneLightMat;const cap=MeshBuilder.CreateSphere('glow mushroom cap',{diameter:.5,segments:8},scene);cap.position.set(x+.8,.48,z+.45);cap.scaling.y=.48;cap.material=violetMat;}}
+for(let i=0;i<14;i++){const a=i*2.4,r=18+Math.random()*5;createFern(Math.cos(a)*r,Math.sin(a)*r,.7+Math.random()*.5);}
+for(let i=0;i<10;i++){const a=i*2.1,r=12+Math.random()*8,x=Math.cos(a)*r,z=Math.sin(a)*r;const rock=MeshBuilder.CreatePolyhedron('forest boulder',{type:1,size:.8+Math.random()*.8},scene);rock.position.set(x,.45,z);rock.scaling.y=.65;rock.rotation.set(Math.random()*.4,Math.random()*Math.PI,Math.random()*.3);rock.material=stoneMat;if(i%3===0){const stem=MeshBuilder.CreateCylinder('glow mushroom stem',{height:.45,diameter:.12},scene);stem.position.set(x+.8,.22,z+.45);stem.material=stoneLightMat;const cap=MeshBuilder.CreateSphere('glow mushroom cap',{diameter:.5,segments:8},scene);cap.position.set(x+.8,.48,z+.45);cap.scaling.y=.48;cap.material=violetMat;}}
 for(let i=0;i<22;i++){const a=i*Math.PI*2/22,r=7.1+(i%3)*.18;const stone=MeshBuilder.CreateBox('broken circle stone',{width:.95+Math.random()*.45,height:.28,depth:.7},scene);stone.position.set(Math.cos(a)*r,.13,Math.sin(a)*r);stone.rotation.y=-a;stone.rotation.z=(Math.random()-.5)*.12;stone.material=i%4===0?stoneLightMat:stoneMat;}
 for(let i=0;i<10;i++){const a=i*Math.PI/5,r=5.1;const rune=MeshBuilder.CreateTorus('ancient ground rune',{diameter:.9,thickness:.075,tessellation:16},scene);rune.position.set(Math.cos(a)*r,.12,Math.sin(a)*r);rune.rotation.x=Math.PI/2;rune.material=i%2===0?goldMat:flowerMat;}
 const portalRing=MeshBuilder.CreateTorus('ancient rift portal',{diameter:4.8,thickness:.24,tessellation:48},scene);portalRing.position.set(0,3.1,17.4);portalRing.material=violetMat;
@@ -460,14 +461,14 @@ engine.runRenderLoop(()=>{
     const radial=Math.hypot(player.position.x,player.position.z);
     if(radial>ARENA_RADIUS-1.2){const edge=player.position.normalize().scale(ARENA_RADIUS-1.2);player.position.x=edge.x;player.position.z=edge.z;}
     player.position.y=Math.sin(elapsed*3.1)*.045;
-    if(move.lengthSquared()>.01)player.rotation.y=Math.atan2(move.x,move.z);
+    if(move.lengthSquared()>.01)player.rotation.y=Math.atan2(-move.x,-move.z);
     camera.setTarget(Vector3.Lerp(camera.getTarget(),player.position,Math.min(1,dt*4)));
 
     const normalInterval=Math.max(.48,1.28-elapsed*.0012);
-    if(elapsed<300&&spawnTimer>=normalInterval&&foes.length<58){
+    if(elapsed<300&&spawnTimer>=normalInterval&&foes.length<34){
       spawnTimer=0;makeEnemy(randomEnemyKind());
     }
-    if(eliteTimer<=0&&elapsed<300&&foes.length<55){eliteTimer=36;makeEnemy(randomEnemyKind(),true);}
+    if(eliteTimer<=0&&elapsed<300&&foes.length<32){eliteTimer=36;makeEnemy(randomEnemyKind(),true);}
     const wave=Math.min(5,Math.floor(elapsed/60)+1);
     if(wave!==currentWave&&elapsed<300){currentWave=wave;$('objective').textContent='WELLE '+wave+' / 5 · ÜBERLEBE BIS 05:00';if(wave>1)showToast('WELLE '+wave);}
     if(elapsed>=300&&!bossSpawned){
@@ -495,7 +496,7 @@ engine.runRenderLoop(()=>{
       }
       if(bossPhase>0){
         bossSummonTimer-=dt;
-        if(bossSummonTimer<=0&&foes.length<54){
+        if(bossSummonTimer<=0&&foes.length<32){
           bossSummonTimer=bossPhase>=2?8:12;makeEnemy('runner');makeEnemy('wisp');
           showToast('DER TITAN BESCHWÖRT DIENER');
         }
@@ -515,7 +516,7 @@ engine.runRenderLoop(()=>{
       foe.hitCooldown=Math.max(0,foe.hitCooldown-dt);
       const delta=player.position.subtract(foe.root.position);delta.y=0;
       const distance=delta.length();
-      if(distance>1.45){delta.normalize();foe.root.position.addInPlace(delta.scale(foe.speed*dt));foe.root.rotation.y=Math.atan2(delta.x,delta.z);}
+      if(distance>1.45){delta.normalize();foe.root.position.addInPlace(delta.scale(foe.speed*dt));foe.root.rotation.y=Math.atan2(-delta.x,-delta.z);}
       else if(foe.hitCooldown<=0&&invulnerability<=0){
         hp-=Math.max(3,foe.touch*(1-damageReduction));foe.hitCooldown=.9;invulnerability=.68;
         burst(player.position.add(new Vector3(0,1,0)),eyeMat,5);
@@ -561,7 +562,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 if('serviceWorker' in navigator&&import.meta.env.PROD){
   const registerWorker = () => {
-    const scriptUrl = new URL('sw.js?v=0.4.0', document.baseURI);
+    const scriptUrl = new URL('sw.js?v=0.4.1', document.baseURI);
     const scopePath = new URL('.', document.baseURI).pathname;
     navigator.serviceWorker.register(scriptUrl, { scope: scopePath, updateViaCache: 'none' })
       .then(registration => registration.update().catch(() => undefined))
