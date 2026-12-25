@@ -1,4 +1,4 @@
-const CACHE='riftbound-shell-v0.3.0';
+const CACHE='riftbound-shell-v0.3.1';
 const BASE=self.registration.scope;
 const SHELL=[new URL('index.html',BASE).toString(),new URL('manifest.webmanifest',BASE).toString(),new URL('icon.svg',BASE).toString()];
 self.addEventListener('install',event=>{
@@ -14,7 +14,6 @@ self.addEventListener('fetch',event=>{
   if(request.method!=='GET')return;
   const url=new URL(request.url);
   if(url.origin!==self.location.origin)return;
-  // Always refresh navigation and HTML; hashed build assets remain cacheable.
   if(request.mode==='navigate'||url.pathname.endsWith('/index.html')){
     event.respondWith(fetch(new Request(request,{cache:'no-store'}))
       .then(response=>response)

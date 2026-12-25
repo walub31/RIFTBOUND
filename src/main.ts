@@ -553,7 +553,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 if('serviceWorker' in navigator&&import.meta.env.PROD){
   const registerWorker = () => {
-    const scriptUrl = new URL('sw.js?v=0.3.0', document.baseURI);
+    const scriptUrl = new URL('sw.js?v=0.3.1', document.baseURI);
     const scopePath = new URL('.', document.baseURI).pathname;
     navigator.serviceWorker.register(scriptUrl, { scope: scopePath, updateViaCache: 'none' })
       .then(registration => registration.update().catch(() => undefined))
