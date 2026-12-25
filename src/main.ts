@@ -94,6 +94,18 @@ function buildPlayer() {
   playerTrim=material('hero sigil',selectedHero.trim,selectedHero.trim.scale(.18));
   playerBody=MeshBuilder.CreateCylinder('traveller robe',{height:1.35,diameterTop:.42,diameterBottom:.92,tessellation:9},scene);
   playerBody.parent=player;playerBody.position.y=.69;playerBody.material=robeMat;
+  const hem=MeshBuilder.CreateTorus('robe hem',{diameter:.72,thickness:.075,tessellation:16},scene);
+  hem.parent=player;hem.position.y=.16;hem.material=playerTrim;
+  const belt=MeshBuilder.CreateTorus('mage belt',{diameter:.66,thickness:.065,tessellation:16},scene);
+  belt.parent=player;belt.position.y=.54;belt.material=goldMat;
+  for(const side of [-1,1]){
+    const sleeve=MeshBuilder.CreateCylinder('mage sleeve',{height:.72,diameterTop:.2,diameterBottom:.25,tessellation:8},scene);
+    sleeve.parent=player;sleeve.position.set(side*.38,1.02,.08);sleeve.rotation.z=side*-.38;sleeve.material=robeMat;
+    const hand=MeshBuilder.CreateSphere('mage hand',{diameter:.2,segments:8},scene);
+    hand.parent=player;hand.position.set(side*.51,.69,.1);hand.material=material('hand skin',new Color3(.76,.56,.42));
+    const boot=MeshBuilder.CreateCylinder('mage boot',{height:.38,diameter:.23,tessellation:8},scene);
+    boot.parent=player;boot.position.set(side*.2,.12,.08);boot.material=barkMat;
+  }
   playerHead=MeshBuilder.CreateSphere('traveller face',{diameter:.5,segments:12},scene);
   playerHead.parent=player;playerHead.position.y=1.54;playerHead.material=material('warm face',new Color3(.76,.56,.42));
   const hat=MeshBuilder.CreateCylinder('traveller hat',{height:.72,diameterTop:0,diameterBottom:.9,tessellation:9},scene);
@@ -111,11 +123,24 @@ const foes: Foe[] = [];
 const projectiles: Projectile[] = [];
 const orbs: Orb[] = [];
 const effects: Effect[] = [];
-let running=false,paused=false,elapsed=0,hp=100,maxHp=100,level=1,xp=0,xpNeed=7,kills=0,gold=0,runGold=0;
+type MetaKey='power'|'vitality'|'haste';
+type MetaLevels={power:number;vitality:number;haste:number};
+function loadMeta():MetaLevels {
+  try {
+    const value=JSON.parse(safeGet('riftbound-meta','{}')) as Partial<MetaLevels>;
+    return {power:Math.max(0,Math.min(10,Number(value.power)||0)),vitality:Math.max(0,Math.min(10,Number(value.vitality)||0)),haste:Math.max(0,Math.min(10,Number(value.haste)||0))};
+  } catch { return {power:0,vitality:0,haste:0}; }
+}
+let metaLevels:MetaLevels=loadMeta();
+const metaBaseCost:Record<MetaKey,number>={power:45,vitality:55,haste:60};
+let pendingLevelUps=0;
+let running=false,paused=false,elapsed=0,hp=100,maxHp=100,level=1,xp=0,xpNeed=7,kills=0,runGold=0;
 let moveSpeed=6.2,fireDamage=12,fireRate=1.05,projectileCount=1,magnetRadius=5.5;
-let frostDamage=15,frostCooldown=8.5,lightningDamage=13,lightningTargets=3;
+let frostDamage=15,frostCooldown=8.5,frostRadius=5.5,lightningDamage=13,lightningTargets=3;
+let critChance=.08,damageReduction=0;
 let fireTimer=0,frostTimer=3,lightningTimer=5,spawnTimer=0,eliteTimer=33,invulnerability=0;
-let bossSpawned=false,boss: Foe|null=null,noctisHealCounter=0;
+let bossSpawned=false,boss:Foe|null=null,noctisHealCounter=0,bossPhase=0,bossAttackTimer=7,bossTelegraphTimer=0,bossAttackPosition:Vector3|null=null,bossSummonTimer=10;
+let currentWave=0;
 let killBest=Number(safeGet('riftbound-best-kills','0'));
 let goldBank=Number(safeGet('riftbound-gold','0'));
 let bestTime=Number(safeGet('riftbound-best-time','0'));
@@ -206,6 +231,12 @@ function makeRing(position:Vector3,diameter:number,mat:StandardMaterial) {
   ring.position=position.clone();ring.position.y=.16;ring.rotation.x=Math.PI/2;ring.scaling.setAll(.15);
   effects.push({mesh:ring,life:.52,maxLife:.52,growth:2.8});
 }
+function makeBossTelegraph(position:Vector3) {
+  const ring=MeshBuilder.CreateTorus('titan ground warning',{diameter:8.2,thickness:.2,tessellation:48},scene);
+  ring.position=position.clone();ring.position.y=.13;ring.rotation.x=Math.PI/2;ring.material=eyeMat;
+  ring.scaling.setAll(.94);
+  effects.push({mesh:ring,life:1.05,maxLife:1.05,growth:.08});
+}
 function killEnemy(foe:Foe) {
   if(!foe.alive)return;
   foe.alive=false;
@@ -235,7 +266,8 @@ function shoot(target:Foe) {
     bolt.material=fireMat;
     const spread=(n-(projectileCount-1)/2)*.13;
     bolt.position=player.position.add(new Vector3(spread,1.1,.2));
-    projectiles.push({mesh:bolt,target,damage:fireDamage*(n===0?1:.72),speed:13,life:3.5});
+    const critical=Math.random()<critChance?1.85:1;
+    projectiles.push({mesh:bolt,target,damage:fireDamage*(n===0?1:.72)*critical,speed:13,life:3.5});
   }
 }
 function chainLightning() {
@@ -255,7 +287,7 @@ function chainLightning() {
   });
 }
 function frostNova() {
-  const radius=5.5;
+  const radius=frostRadius;
   makeRing(player.position,radius*2,iceMat);
   foes.slice().forEach(foe=>{
     if(Vector3.Distance(foe.root.position,player.position)<radius){
@@ -279,11 +311,15 @@ const upgrades:Upgrade[]=[
   {id:'vitality',name:'Lebensrune',desc:'+20 maximales Leben und heilt 20.',icon:'♥',apply:()=>{maxHp+=20;hp=Math.min(maxHp,hp+20);}},
   {id:'swift',name:'Windschritt',desc:'+12 % Bewegungsgeschwindigkeit.',icon:'➤',apply:()=>moveSpeed*=1.12},
   {id:'magnet',name:'Seelensog',desc:'Sammelt Kristalle aus größerer Entfernung.',icon:'◉',apply:()=>magnetRadius+=2.2},
-  {id:'frost',name:'Tiefenfrost',desc:'+35 % Frostschaden und größere Reichweite.',icon:'❄',apply:()=>{frostDamage*=1.35;}},
+  {id:'frost',name:'Tiefenfrost',desc:'+35 % Frostschaden.',icon:'❄',apply:()=>frostDamage*=1.35},
   {id:'storm',name:'Sturmleiter',desc:'+1 Ziel für Kettenblitz, +25 % Schaden.',icon:'ϟ',apply:()=>{lightningTargets=Math.min(7,lightningTargets+1);lightningDamage*=1.25;}},
-  {id:'nova',name:'Runenabkürzung',desc:'Frostnova lädt 18 % schneller auf.',icon:'✧',apply:()=>frostCooldown=Math.max(3.2,frostCooldown*.82)}
+  {id:'nova',name:'Runenabkürzung',desc:'Frostnova lädt 18 % schneller auf.',icon:'✧',apply:()=>frostCooldown=Math.max(3.2,frostCooldown*.82)},
+  {id:'ward',name:'Runenpanzer',desc:'Reduziert erlittenen Kontaktschaden um 12 %.',icon:'◈',apply:()=>damageReduction=Math.min(.48,damageReduction+.12)},
+  {id:'focus',name:'Arkaner Fokus',desc:'+6 % kritische Trefferchance für Zauber.',icon:'✧',apply:()=>critChance=Math.min(.48,critChance+.06)},
+  {id:'novaRadius',name:'Frostkreis',desc:'Frostnova trifft einen größeren Bereich.',icon:'❄',apply:()=>frostRadius+=1.1}
 ];
 function chooseLevelUp() {
+  if(pendingLevelUps>0)pendingLevelUps--;
   paused=true;
   $('levelup').classList.remove('hidden');
   const wrap=$('upgrades');wrap.innerHTML='';
@@ -291,16 +327,20 @@ function chooseLevelUp() {
   pool.forEach(up=>{
     const button=document.createElement('button');button.className='upgrade';
     button.innerHTML='<span class="upgrade-icon">'+up.icon+'</span><strong>'+up.name+'</strong><small>'+up.desc+'</small>';
-    button.addEventListener('click',()=>{up.apply();$('levelup').classList.add('hidden');paused=false;showToast(up.name);updateHUD();});
+    button.addEventListener('click',()=>{
+      up.apply();showToast(up.name);updateHUD();
+      if(pendingLevelUps>0)chooseLevelUp();
+      else{$('levelup').classList.add('hidden');paused=false;}
+    });
     wrap.append(button);
   });
 }
 function gainExperience(value:number) {
   xp+=value;
-  if(xp>=xpNeed){
-    xp-=xpNeed;level++;xpNeed=Math.ceil(xpNeed*1.27+1);
-    chooseLevelUp();
-  }
+  let levelsGained=0;
+  while(xp>=xpNeed){xp-=xpNeed;level++;xpNeed=Math.ceil(xpNeed*1.27+1);levelsGained++;}
+  pendingLevelUps+=levelsGained;
+  if(!paused&&pendingLevelUps>0)chooseLevelUp();
 }
 function updateHUD() {
   $('health').textContent='LEBEN '+Math.ceil(hp)+' / '+maxHp;
@@ -327,11 +367,12 @@ function clearRunObjects() {
 }
 function resetRun() {
   clearRunObjects();player.position.set(0,0,0);camera.setTarget(Vector3.Zero());
-  elapsed=0;hp=100;maxHp=100;level=1;xp=0;xpNeed=7;kills=0;runGold=0;
-  moveSpeed=6.2;fireDamage=selectedHero.id==='ignis'?15:12;fireRate=1.05;projectileCount=1;magnetRadius=5.5;
-  frostDamage=selectedHero.id==='frost'?20:15;frostCooldown=8.5;lightningDamage=13;lightningTargets=3;
+  elapsed=0;maxHp=100+metaLevels.vitality*12;hp=maxHp;level=1;xp=0;xpNeed=7;kills=0;runGold=0;pendingLevelUps=0;
+  moveSpeed=6.2;fireDamage=(selectedHero.id==='ignis'?15:12)*(1+metaLevels.power*.075);fireRate=Math.max(.55,1.05-metaLevels.haste*.035);projectileCount=1;magnetRadius=5.5;
+  frostDamage=(selectedHero.id==='frost'?20:15)*(1+metaLevels.power*.075);frostCooldown=8.5;frostRadius=5.5;lightningDamage=13*(1+metaLevels.power*.075);lightningTargets=3;
+  critChance=.08;damageReduction=0;
   fireTimer=0;frostTimer=3;lightningTimer=5;spawnTimer=0;eliteTimer=33;invulnerability=0;
-  bossSpawned=false;boss=null;noctisHealCounter=0;paused=false;running=true;
+  bossSpawned=false;boss=null;bossPhase=0;bossAttackTimer=7;bossTelegraphTimer=0;bossAttackPosition=null;bossSummonTimer=10;currentWave=0;noctisHealCounter=0;paused=false;running=true;
   $('menu').classList.add('hidden');$('result').classList.add('hidden');$('pauseScreen').classList.add('hidden');$('levelup').classList.add('hidden');
   $('hud').classList.remove('hidden');$('stats').classList.remove('hidden');$('joystick').classList.remove('hidden');$('abilityBar').classList.remove('hidden');$('objective').classList.remove('hidden');$('bossHud').classList.add('hidden');
   $('objective').textContent='ÜBERLEBE 05:00 · DER RISS ERWACHT';
@@ -342,6 +383,7 @@ function endRun(won:boolean) {
   running=false;paused=true;
   $('hud').classList.add('hidden');$('stats').classList.add('hidden');$('joystick').classList.add('hidden');$('abilityBar').classList.add('hidden');$('objective').classList.add('hidden');$('bossHud').classList.add('hidden');
   goldBank+=runGold;safeSet('riftbound-gold',String(goldBank));
+  $('goldMenu').textContent=String(goldBank);$('bestMenu').textContent=String(Math.max(killBest,kills));updateShopUI();
   killBest=Math.max(killBest,kills);bestTime=Math.max(bestTime,Math.floor(elapsed));
   safeSet('riftbound-best-kills',String(killBest));safeSet('riftbound-best-time',String(bestTime));
   $('resultTitle').textContent=won?'DER RISS IST VERSIEGELT':'DIE NACHT HAT GEWONNEN';
@@ -369,7 +411,36 @@ $('heroGrid').querySelectorAll<HTMLButtonElement>('[data-hero]').forEach(button=
 $('heroPassive').textContent=selectedHero.name+' · '+selectedHero.passive;
 $('goldMenu').textContent=String(goldBank);
 $('bestMenu').textContent=String(killBest);
-$('resultBack').addEventListener('click',()=>{ $('result').classList.add('hidden');$('menu').classList.remove('hidden');$('goldMenu').textContent=String(goldBank);$('bestMenu').textContent=String(killBest); });
+function metaCost(key:MetaKey){return Math.round(metaBaseCost[key]*Math.pow(1.65,metaLevels[key]));}
+function updateShopUI(){
+  $('shopGold').textContent='DEIN GOLD · '+goldBank;
+  const items:[MetaKey,string,string][]=[
+    ['power','Arkane Macht','+7,5 % Zauberschaden pro Stufe'],
+    ['vitality','Lebenssegen','+12 maximale Lebenspunkte pro Stufe'],
+    ['haste','Schnellere Runen','Zauber wirken etwas häufiger']
+  ];
+  items.forEach(([key,name,desc])=>{
+    const button=$('buy-'+key) as HTMLButtonElement;
+    const cost=metaCost(key);
+    button.innerHTML='<strong>'+name+'</strong><small>'+desc+'</small><em>STUFE '+metaLevels[key]+' · '+cost+' GOLD</em>';
+    button.disabled=goldBank<cost||metaLevels[key]>=10;
+  });
+  $('goldMenu').textContent=String(goldBank);$('bestMenu').textContent=String(killBest);
+}
+function buyMeta(key:MetaKey){
+  const cost=metaCost(key);
+  if(metaLevels[key]>=10||goldBank<cost){showToast('NICHT GENUG GOLD');return;}
+  goldBank-=cost;metaLevels[key]++;
+  safeSet('riftbound-gold',String(goldBank));safeSet('riftbound-meta',JSON.stringify(metaLevels));
+  updateShopUI();showToast('VERBESSERUNG FREIGESCHALTET');
+}
+$('openShop').addEventListener('click',()=>{$('shopScreen').classList.remove('hidden');updateShopUI();});
+$('closeShop').addEventListener('click',()=>$('shopScreen').classList.add('hidden'));
+$('buy-power').addEventListener('click',()=>buyMeta('power'));
+$('buy-vitality').addEventListener('click',()=>buyMeta('vitality'));
+$('buy-haste').addEventListener('click',()=>buyMeta('haste'));
+updateShopUI();
+$('resultBack').addEventListener('click',()=>{ $('result').classList.add('hidden');$('menu').classList.remove('hidden');updateShopUI(); });
 
 engine.runRenderLoop(()=>{
   const dt=Math.min(engine.getDeltaTime()/1000,.04);
@@ -380,6 +451,7 @@ engine.runRenderLoop(()=>{
     const move=new Vector3(x,0,z);if(move.length()>1)move.normalize();
     player.position.addInPlace(move.scale(moveSpeed*dt));
     player.position.x=Math.max(-48,Math.min(48,player.position.x));player.position.z=Math.max(-48,Math.min(48,player.position.z));
+    player.position.y=Math.sin(elapsed*3.1)*.045;
     if(move.lengthSquared()>.01)player.rotation.y=Math.atan2(move.x,move.z);
     camera.setTarget(Vector3.Lerp(camera.getTarget(),player.position,Math.min(1,dt*4)));
 
@@ -388,10 +460,40 @@ engine.runRenderLoop(()=>{
       spawnTimer=0;makeEnemy(randomEnemyKind());
     }
     if(eliteTimer<=0&&elapsed<300&&foes.length<55){eliteTimer=36;makeEnemy(randomEnemyKind(),true);}
+    const wave=Math.min(5,Math.floor(elapsed/60)+1);
+    if(wave!==currentWave&&elapsed<300){currentWave=wave;$('objective').textContent='WELLE '+wave+' / 5 · ÜBERLEBE BIS 05:00';if(wave>1)showToast('WELLE '+wave);}
     if(elapsed>=300&&!bossSpawned){
       bossSpawned=true;boss=makeEnemy('boss');$('objective').textContent='BESIEGE DEN RISS-TITAN';showToast('DER RISS-TITAN ERWACHT');
     }
-    if(bossSpawned&&elapsed>=480&&boss?.alive){endRun(false);}
+    if(boss&&boss.alive){
+      if(bossPhase===0&&boss.hp<=boss.maxHp*.55){bossPhase=1;boss.speed*=1.22;bossAttackTimer=2;showToast('RISS-TITAN · PHASE II');}
+      if(bossPhase===1&&boss.hp<=boss.maxHp*.25){bossPhase=2;boss.speed*=1.22;bossAttackTimer=1;showToast('RISS-TITAN · LETZTE PHASE');}
+      bossAttackTimer-=dt;
+      if(bossAttackTimer<=0&&bossTelegraphTimer<=0){
+        bossAttackPosition=player.position.clone();bossTelegraphTimer=.95;
+        bossAttackTimer=bossPhase>=2?3.8:bossPhase===1?5.2:7.6;
+        makeBossTelegraph(bossAttackPosition);showToast('VORSICHT · RISS-SCHLAG');
+      }
+      if(bossTelegraphTimer>0){
+        bossTelegraphTimer-=dt;
+        if(bossTelegraphTimer<=0&&bossAttackPosition){
+          if(Vector3.Distance(player.position,bossAttackPosition)<3.9){
+            hp-=bossPhase>=2?42:bossPhase===1?34:26;invulnerability=1.05;
+            burst(player.position.add(new Vector3(0,1,0)),eyeMat,14);showToast('RISS-SCHLAG GETROFFEN');
+            if(hp<=0){hp=0;updateHUD();endRun(false);}
+          }
+          bossAttackPosition=null;
+        }
+      }
+      if(bossPhase>0){
+        bossSummonTimer-=dt;
+        if(bossSummonTimer<=0&&foes.length<54){
+          bossSummonTimer=bossPhase>=2?8:12;makeEnemy('runner');makeEnemy('wisp');
+          showToast('DER TITAN BESCHWÖRT DIENER');
+        }
+      }
+    }
+    if(bossSpawned&&elapsed>=540&&boss?.alive){endRun(false);}
 
     if(fireTimer>=fireRate&&foes.length){
       fireTimer=0;const target=nearestEnemies(1)[0];if(target)shoot(target);
@@ -401,12 +503,13 @@ engine.runRenderLoop(()=>{
 
     for(const foe of foes.slice()){
       if(!foe.alive)continue;
+      foe.root.position.y=Math.sin(elapsed*2.4+foe.root.position.x)*.055;
       foe.hitCooldown=Math.max(0,foe.hitCooldown-dt);
       const delta=player.position.subtract(foe.root.position);delta.y=0;
       const distance=delta.length();
       if(distance>1.45){delta.normalize();foe.root.position.addInPlace(delta.scale(foe.speed*dt));foe.root.rotation.y=Math.atan2(delta.x,delta.z);}
       else if(foe.hitCooldown<=0&&invulnerability<=0){
-        hp-=foe.touch;foe.hitCooldown=.9;invulnerability=.68;
+        hp-=Math.max(3,foe.touch*(1-damageReduction));foe.hitCooldown=.9;invulnerability=.68;
         burst(player.position.add(new Vector3(0,1,0)),eyeMat,5);
         if(hp<=0){hp=0;updateHUD();endRun(false);break;}
       }
@@ -445,9 +548,12 @@ engine.runRenderLoop(()=>{
 window.addEventListener('resize',()=>engine.resize());
 (window as Window & { __RIFTBOUND_BOOTED__?: boolean }).__RIFTBOUND_BOOTED__ = true;
 
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&running&&!paused)togglePause();
+});
 if('serviceWorker' in navigator&&import.meta.env.PROD){
   const registerWorker = () => {
-    const scriptUrl = new URL('sw.js', document.baseURI);
+    const scriptUrl = new URL('sw.js?v=0.3.0', document.baseURI);
     const scopePath = new URL('.', document.baseURI).pathname;
     navigator.serviceWorker.register(scriptUrl, { scope: scopePath, updateViaCache: 'none' })
       .then(registration => registration.update().catch(() => undefined))
