@@ -71,3 +71,20 @@ h1{font:clamp(42px,8vw,60px)/.95 Marcellus,serif;letter-spacing:.04em;margin:8px
 #upgrades .upgrade-card em{display:none}
 }
 @media(max-height:650px) and (orientation:landscape){#joystick{width:110px;height:110px}#knob{width:48px;height:48px}}
+
+/* RIFTBOUND 0.4.2 – update settings, centered copyright and version */
+#build{display:none}
+.game-copyright{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;margin:16px auto 0;padding-top:12px;border-top:1px solid #ffffff17;text-align:center;color:#95a19f;font-size:8px;line-height:1.55;letter-spacing:.13em}
+.game-copyright strong{color:#d8bd8a;font-size:9px;letter-spacing:.2em}
+.settings-panel{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+.settings-update{margin:8px 0 17px;padding:15px;border:1px solid #d5b87944;border-radius:16px;background:linear-gradient(145deg,#ffffff0b,#d1ad6b08);text-align:center}
+.settings-kicker{display:block;color:#aab7bf;font-size:8px;font-weight:900;letter-spacing:.2em}
+#settingsVersion{display:block;color:#edcf93;margin:7px 0 8px;font:18px Marcellus,Georgia,serif;letter-spacing:.12em}
+#updateStatus{min-height:42px;margin:6px 0 10px;color:#c5d0ca;font-size:11px;line-height:1.5}
+#checkUpdates:disabled{opacity:.55;cursor:progress}
+.settings-credits{padding:14px 4px 2px;border-top:1px solid #ffffff17;text-align:center}
+.settings-credits>strong{color:#d8bd8a;font-size:9px;letter-spacing:.2em}
+.settings-credits p{margin:9px 0;font-size:10px;line-height:1.55;color:#aeb9bb}
+.settings-credits a{display:inline-block;margin:7px 0 3px;color:#edcf93;font-size:9px;font-weight:800;letter-spacing:.12em;text-decoration:underline;text-underline-offset:3px}
+#settingsBack{margin-top:14px}
+@media(max-height:720px){.settings-panel{padding:18px 16px}.settings-panel .sigil{font-size:30px;margin:4px 0}.settings-panel h2{margin:6px 0}.settings-panel>p{margin-bottom:10px}.settings-credits p{margin:6px 0}}

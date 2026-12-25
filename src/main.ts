@@ -406,6 +406,11 @@ $('again').addEventListener('click',resetRun);
 $('pause').addEventListener('click',togglePause);
 $('resume').addEventListener('click',()=>{paused=false;$('pauseScreen').classList.add('hidden');});
 $('quit').addEventListener('click',()=>{running=false;paused=false;$('pauseScreen').classList.add('hidden');$('hud').classList.add('hidden');$('stats').classList.add('hidden');$('joystick').classList.add('hidden');$('abilityBar').classList.add('hidden');$('objective').classList.add('hidden');$('menu').classList.remove('hidden');});
+$('openSettings').addEventListener('click',()=>openSettings('menu'));
+$('pauseSettings').addEventListener('click',()=>openSettings('pause'));
+$('settingsBack').addEventListener('click',closeSettings);
+$('checkUpdates').addEventListener('click',()=>{void checkForUpdates(true);});
+$('reloadApp').addEventListener('click',reloadAppNow);
 $('heroGrid').querySelectorAll<HTMLButtonElement>('[data-hero]').forEach(button=>{
   button.addEventListener('click',()=>{
     const found=heroes.find(hero=>hero.id===button.dataset.hero);if(!found)return;
@@ -557,20 +562,128 @@ engine.runRenderLoop(()=>{
 window.addEventListener('resize',()=>engine.resize());
 (window as Window & { __RIFTBOUND_BOOTED__?: boolean }).__RIFTBOUND_BOOTED__ = true;
 
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden&&running&&!paused)togglePause();
-});
-if('serviceWorker' in navigator&&import.meta.env.PROD){
-  const registerWorker = () => {
-    const scriptUrl = new URL('sw.js?v=0.4.1', document.baseURI);
-    const scopePath = new URL('.', document.baseURI).pathname;
-    navigator.serviceWorker.register(scriptUrl, { scope: scopePath, updateViaCache: 'none' })
-      .then(registration => registration.update().catch(() => undefined))
-      .catch(error => console.warn('Service worker registration failed', error));
-  };
-  if(document.readyState === 'complete') registerWorker();
-  else window.addEventListener('load', registerWorker, { once: true });
-  document.addEventListener('visibilitychange', () => {
-    if(!document.hidden) navigator.serviceWorker.getRegistration().then(registration => registration?.update()).catch(() => undefined);
+const BUILD_VERSION='0.4.2';
+type SettingsOrigin='menu'|'pause';
+let settingsOrigin:SettingsOrigin='menu';
+let updateAvailable=false;
+let updateCheckRunning=false;
+let updateReloadScheduled=false;
+
+function setUpdateStatus(message:string){
+  const status=$('updateStatus');
+  if(status)status.textContent=message;
+  const button=$('checkUpdates') as HTMLButtonElement;
+  if(button)button.textContent=updateAvailable?'UPDATE GEFUNDEN · NEU LADEN':'AUF UPDATES PRÜFEN';
+}
+function openSettings(origin:SettingsOrigin){
+  settingsOrigin=origin;
+  $('menu').classList.add('hidden');
+  $('pauseScreen').classList.add('hidden');
+  $('settingsScreen').classList.remove('hidden');
+  $('settingsVersion').textContent='VERSION '+BUILD_VERSION;
+  $('settingsCopyright').textContent='© 2026 RIFTBOUND · ALLE RECHTE VORBEHALTEN';
+  setUpdateStatus(updateAvailable?'Ein neues Update ist bereit. Du kannst es jetzt laden.':'Automatische Update-Prüfung ist aktiv.');
+  void checkForUpdates(false);
+}
+function closeSettings(){
+  $('settingsScreen').classList.add('hidden');
+  if(settingsOrigin==='pause')$('pauseScreen').classList.remove('hidden');
+  else $('menu').classList.remove('hidden');
+}
+function reloadAppNow(){
+  if(running&&!window.confirm('Das aktuelle Spiel wird beendet. Möchtest du RIFTBOUND jetzt neu laden?'))return;
+  window.location.reload();
+}
+function waitForWorkerInstall(worker:ServiceWorker,timeoutMs=4500):Promise<boolean>{
+  if(worker.state==='installed'||worker.state==='activated')return Promise.resolve(true);
+  if(worker.state==='redundant')return Promise.resolve(false);
+  return new Promise(resolve=>{
+    let finished=false;
+    const finish=(installed:boolean)=>{
+      if(finished)return;
+      finished=true;window.clearTimeout(timer);worker.removeEventListener('statechange',onState);resolve(installed);
+    };
+    const onState=()=>{
+      if(worker.state==='installed'||worker.state==='activated')finish(true);
+      else if(worker.state==='redundant')finish(false);
+    };
+    const timer=window.setTimeout(()=>finish(worker.state==='installed'||worker.state==='activated'),timeoutMs);
+    worker.addEventListener('statechange',onState);
+    onState();
   });
 }
+async function checkForUpdates(manual=false){
+  if(updateCheckRunning)return;
+  if(!('serviceWorker' in navigator)){
+    setUpdateStatus('Automatische Updates werden von diesem Browser nicht unterstützt.');
+    return;
+  }
+  updateCheckRunning=true;
+  const checkButton=$('checkUpdates') as HTMLButtonElement;
+  if(checkButton){checkButton.disabled=true;checkButton.textContent='SUCHE NACH UPDATES …';}
+  setUpdateStatus('Verbindung zu GitHub Pages wird geprüft …');
+  try{
+    if(!navigator.onLine)throw new Error('offline');
+    const scopePath=new URL('.',document.baseURI).pathname;
+    const scriptUrl=new URL('sw.js?v='+BUILD_VERSION,document.baseURI);
+    const previousController=navigator.serviceWorker.controller;
+    const registration=await navigator.serviceWorker.register(scriptUrl,{scope:scopePath,updateViaCache:'none'});
+    const installingAtStart=registration.installing;
+    let found=Boolean(registration.waiting);
+    if(installingAtStart)found=(await waitForWorkerInstall(installingAtStart))||found;
+    await registration.update();
+    if(registration.waiting)found=true;
+    if(registration.installing)found=(await waitForWorkerInstall(registration.installing))||found;
+    if(previousController&&previousController!==navigator.serviceWorker.controller)found=true;
+    if(updateAvailable)found=true;
+    if(found){
+      updateAvailable=true;
+      setUpdateStatus('Ein neues RIFTBOUND-Update wurde gefunden und vorbereitet.');
+      if(manual){
+        if(!running||window.confirm('Ein Update ist bereit. Deine laufende Runde wird beendet. Jetzt aktualisieren?'))window.location.reload();
+      }
+    }else{
+      setUpdateStatus('Du verwendest Version '+BUILD_VERSION+'. Es ist derzeit kein neueres Update verfügbar.');
+    }
+  }catch(error){
+    const reason=error instanceof Error&&error.message==='offline'?'Keine Internetverbindung. Die installierte Version kann weitergespielt werden.':'Update-Prüfung gerade nicht möglich. Prüfe deine Internetverbindung und versuche es erneut.';
+    setUpdateStatus(reason);
+    if(!manual)console.warn('RIFTBOUND update check failed',error);
+  }finally{
+    updateCheckRunning=false;
+    if(checkButton){
+      checkButton.disabled=false;
+      checkButton.textContent=updateAvailable?'UPDATE GEFUNDEN · NEU LADEN':'AUF UPDATES PRÜFEN';
+    }
+  }
+}
+
+if('serviceWorker' in navigator&&import.meta.env.PROD){
+  let hadController=Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!hadController){hadController=true;return;}
+    updateAvailable=true;
+    setUpdateStatus('Ein neues Update ist installiert und kann geladen werden.');
+    if(running){
+      showToast('UPDATE BEREIT · IN EINSTELLUNGEN LADEN');
+      return;
+    }
+    if(!updateReloadScheduled&&document.visibilityState==='visible'){
+      updateReloadScheduled=true;
+      window.setTimeout(()=>window.location.reload(),450);
+    }
+  });
+  const startUpdateChecks=()=>{
+    void checkForUpdates(false);
+    window.setInterval(()=>{
+      if(document.visibilityState==='visible')void checkForUpdates(false);
+    },15*60*1000);
+  };
+  if(document.readyState==='complete')startUpdateChecks();
+  else window.addEventListener('load',startUpdateChecks,{once:true});
+  window.addEventListener('focus',()=>{void checkForUpdates(false);});
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&running&&!paused)togglePause();
+  if(!document.hidden)void checkForUpdates(false);
+});

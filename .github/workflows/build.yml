@@ -38,7 +38,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "Production dist is already current."
           else
-            git commit -m "build: publish RIFTBOUND 0.3.1 static files [skip ci]"
+            git commit -m "build: publish RIFTBOUND static files [skip ci]"
             git push origin HEAD:main
           fi
       - name: Upload GitHub Pages artifact

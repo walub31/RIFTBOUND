@@ -1,21 +1,22 @@
 # Changelog
 
-## [0.4.1] – 2026-12-26
-- Corrected player and enemy facing direction so models turn toward movement and target.
-- Reduced background foliage density and active enemy cap to improve mobile frame pacing.
-- Added mobile render scaling to reduce GPU load on phone screens.
+## [0.4.2] – 2026-12-26
+- Added automatic PWA update checks on app launch, when returning to the foreground, on focus and every 15 minutes.
+- Added a Settings screen reachable from the main menu and pause menu.
+- Added visible update status, manual update check and manual app reload controls.
+- Defers automatic reload while a run is active so updates do not silently interrupt gameplay.
+- Added centered copyright and version footer to the main menu, pause screen and Settings.
+- Added third-party notices and license texts for Babylon.js, DM Sans, Marcellus and meshoptimizer.
+- Added an independent-project/non-affiliation notice for The Spell Brigade and Spellbreak.
+- Updated PWA cache and manifest version to 0.4.2.
 
+## [0.4.1] – 2026-12-26
+- Corrected player and enemy facing direction.
+- Reduced foliage density and active enemy cap for mobile performance.
+- Added mobile render scaling.
 
 ## [0.4.0] – 2026-12-26
 - Focused the project on one playable map: Verfluchter Wald.
-- Rebuilt the map with procedural ground texture, worn path, rune-stone glade, ancient portal, layered trees, ferns, boulders and glowing mushrooms.
-- Reworked Ignis, Frost and Noctis silhouettes with cloaks, armor, masks, elemental eyes, unique head adornments and crystal staffs.
-- Replaced generic foes with distinct crawler, runner, brute, wisp and titan silhouettes assembled from 3D parts.
-- Fixed analog joystick centering, pointer capture, dead zone and camera-relative screen direction mapping.
-- Added a circular arena boundary around the clearing.
+- Rebuilt the map, mage silhouettes and enemy models.
+- Improved touch joystick centering and camera-relative movement.
 - Redesigned level-up choices as rarity-styled upgrade cards.
-- Updated PWA version/cache and visible version labels.
-
-## [0.3.1] – 2026-12-25
-- Added a dedicated Vite entry and committed production build fallback for GitHub Pages branch hosting.
-- Added production preparation script and nojekyll marker.
