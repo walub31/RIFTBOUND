@@ -24,9 +24,9 @@ window.__RIFTBOUND_BOOTED__ = false;
 })();
 </script>
 <title>RIFTBOUND – Spell Survivors</title>
-  <script type="module" crossorigin src="./assets/app-Cs9YFZ0n.js"></script>
+  <script type="module" crossorigin src="./assets/app-Dy26Itaa.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-P3Pd_6ND.js">
-  <link rel="stylesheet" crossorigin href="./assets/app-ex-3Qw-C.css">
+  <link rel="stylesheet" crossorigin href="./assets/app-LiDPQO6Z.css">
 </head>
 <body>
 <main id="game">
@@ -40,7 +40,7 @@ window.__RIFTBOUND_BOOTED__ = false;
 <div id="stats" class="hidden"><div class="stats-card">☠ <b id="kills">0</b></div><div class="stats-card">✦ <b id="runGold">0</b></div><div class="stats-card">◈ <b id="goldBank">0</b></div></div>
 <div id="objective" class="hidden">ÜBERLEBE 05:00 · DER RISS ERWACHT</div>
 <div id="bossHud" class="hidden"><div id="bossLabel">RISS-TITAN</div><div class="bar"><i id="bossHealth"></i></div></div>
-<div id="joystick" class="hidden" aria-label="Bewegungssteuerung"><div id="knob"></div></div>
+<div id="joystick" class="hidden" aria-label="Bewegungssteuerung"><div id="knob"></div><span class="stick-label">BEWEGEN</span></div>
 <div id="abilityBar" class="hidden">
   <div class="ability">🔥<b id="fireCooldown">✹ 1.0s</b></div>
   <div class="ability">⚡<b id="lightningCooldown">ϟ 5.8s</b></div>
@@ -51,8 +51,8 @@ window.__RIFTBOUND_BOOTED__ = false;
   <div class="panel">
     <small>A RIFTBOUND EXPEDITION</small><div class="sigil">✦</div>
     <h1>RIFT<span>BOUND</span></h1><h2>SPELL SURVIVORS</h2>
-    <p>Die Risse öffnen sich. Wähle deinen Magier, entfessle drei Schulen der Magie und überlebe fünf Minuten – bis der Riss-Titan aus der Dunkelheit steigt.</p>
-    <div class="eyebrow">WÄHLE DEINEN MAGIER</div>
+    <p>Die Risse öffnen sich. Eine Arena. Drei Magier. Wähle deine Zauberkarten, kombiniere deine Kräfte und überlebe die Monsterhorden bis zum Riss-Titan.</p>
+    <div class="eyebrow">EINE WELT · DEIN MAGIER · DEIN BUILD</div>
     <div id="heroGrid">
       <button class="hero-card selected" data-hero="ignis"><span class="hero-mark">🔥</span><b>IGNIS</b><small>Flammenrufer<br>Feuer-Passiv</small></button>
       <button class="hero-card" data-hero="frost"><span class="hero-mark">❄</span><b>FROST</b><small>Runenwächterin<br>Frost-Passiv</small></button>
@@ -61,8 +61,8 @@ window.__RIFTBOUND_BOOTED__ = false;
     <p id="heroPassive" class="hero-passive">IGNIS · +25 % Feuerschaden</p>
     <button id="start">EXPEDITION BEGINNEN →</button>
         <button id="openShop" class="secondary shop-open">✦ MAGIER-ARSENAL · DAUERHAFTE UPGRADES</button>
-    <div class="menu-meta"><span>BESTE RUNDE <b id="bestMenu">0</b> KILLS</span><span>GOLD <b id="goldMenu">0</b></span></div>
-    <small>VERFLUCHTER WALD · VERSION 0.3.1</small>
+    <div class="map-stamp">✦ VERFLUCHTER WALD · EINZIGE ARENA ✦</div><div class="menu-meta"><span>BESTE RUNDE <b id="bestMenu">0</b> KILLS</span><span>GOLD <b id="goldMenu">0</b></span></div>
+    <small>VERFLUCHTER WALD · VERSION 0.4.0</small>
   </div>
 </section>
 <section id="shopScreen" class="screen hidden">
@@ -79,9 +79,9 @@ window.__RIFTBOUND_BOOTED__ = false;
     <button id="closeShop" class="secondary">ZURÜCK ZUR EXPEDITION</button>
   </div>
 </section>
-<section id="levelup" class="screen hidden"><div class="panel"><small>MAGISCHE ERKENNTNIS</small><h2>Deine Macht wächst.</h2><p>Wähle eine Verbesserung für deinen Build.</p><div id="upgrades"></div></div></section>
+<section id="levelup" class="screen hidden"><div class="panel card-panel"><small>MAGISCHE ERKENNTNIS</small><h2>Wähle deine Zauberkarte</h2><p>Jede Karte verändert deinen Build. Deine Wahl gilt für diesen Durchlauf.</p><div id="upgrades"></div></div></section>
 <section id="pauseScreen" class="screen hidden"><div class="panel"><small>EXPEDITION UNTERBROCHEN</small><h2>Eine kurze Rast.</h2><button id="resume">WEITERKÄMPFEN</button><button id="quit" class="secondary">ZURÜCK ZUM HAUPTMENÜ</button></div></section>
 <section id="result" class="screen hidden"><div class="panel"><small>EXPEDITION BEENDET</small><div class="sigil">✦</div><h2 id="resultTitle">DIE NACHT HAT GEWONNEN</h2><p id="resultText"></p><p id="resultBest" class="hero-passive"></p><button id="again">NOCH EINE RUNDE →</button><button id="resultBack" class="secondary">HAUPTMENÜ</button></div></section>
-<div id="build">RIFTBOUND · 0.3.1</div>
+<div id="build">RIFTBOUND · 0.4.0</div>
 </main>
 </body></html>

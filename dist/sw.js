@@ -1,4 +1,4 @@
-const CACHE='riftbound-shell-v0.3.1';
+const CACHE='riftbound-shell-v0.4.0';
 const BASE=self.registration.scope;
 const SHELL=[new URL('index.html',BASE).toString(),new URL('manifest.webmanifest',BASE).toString(),new URL('icon.svg',BASE).toString()];
 self.addEventListener('install',event=>{
