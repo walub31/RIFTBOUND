@@ -486,7 +486,7 @@ engine.runRenderLoop(()=>{
       if(bossAttackTimer<=0&&bossTelegraphTimer<=0){
         bossAttackPosition=player.position.clone();bossTelegraphTimer=.95;
         bossAttackTimer=bossPhase>=2?3.8:bossPhase===1?5.2:7.6;
-        makeBossTelegraph(bossAttackPosition);showToast('DANGER · RISS-SCHLAG');
+        makeBossTelegraph(bossAttackPosition);showToast('DANGER · RIFT STRIKE');
       }
       if(bossTelegraphTimer>0){
         bossTelegraphTimer-=dt;
@@ -640,7 +640,7 @@ async function checkForUpdates(manual=false){
       updateAvailable=true;
       setUpdateStatus('Ein neues RIFTBOUND-Update wurde gefunden und vorbereitet.');
       if(manual){
-        if(!running||window.confirm('Ein Update ist bereit. Deine laufende Runde wird beendet. Jetzt aktualisieren?'))window.location.reload();
+        if(!running||window.confirm('An update is ready. Your current run will end. Install it now?'))window.location.reload();
       }
     }else{
       setUpdateStatus('You are running version '+BUILD_VERSION+'. No newer update is available.');
@@ -663,7 +663,7 @@ if('serviceWorker' in navigator&&import.meta.env.PROD){
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(!hadController){hadController=true;return;}
     updateAvailable=true;
-    setUpdateStatus('Ein neues Update ist installiert und kann geladen werden.');
+    setUpdateStatus('A new update has been installed and is ready to load.');
     if(running){
       showToast('UPDATE READY · INSTALL IN SETTINGS');
       return;
