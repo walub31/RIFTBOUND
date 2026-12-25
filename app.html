@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#101524">
-<meta name="description" content="RIFTBOUND – Spell Survivors. Überlebe den Verfluchten Wald und besiege den Riss-Titan.">
+<meta name="description" content="RIFTBOUND – Spell Survivors. Survive the Cursed Forest and defeat the Rift Titan.">
 <link rel="manifest" href="%BASE_URL%manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="%BASE_URL%icon.svg">
 <style id="rift-critical-fallback">
 html,body,#game{width:100%;height:100%;margin:0;overflow:hidden}
@@ -30,26 +30,26 @@ window.__RIFTBOUND_BOOTED__ = false;
     if(box){ if(detail && reason) detail.textContent=String(reason).slice(0,220); box.classList.remove('hidden'); }
   }
   window.addEventListener('error',function(event){
-    if(event.error || (event.target && event.target.tagName==='SCRIPT')) showBootError(event.message || 'Die Spieldateien konnten nicht geladen werden.');
+    if(event.error || (event.target && event.target.tagName==='SCRIPT')) showBootError(event.message || 'The game files could not be loaded.');
   },true);
   window.addEventListener('unhandledrejection',function(event){showBootError(event.reason && (event.reason.message || event.reason));});
-  window.setTimeout(function(){if(!window.__RIFTBOUND_BOOTED__)showBootError('Die 3D-Engine hat nicht gestartet. Bitte neu laden.');},10000);
+  window.setTimeout(function(){if(!window.__RIFTBOUND_BOOTED__)showBootError('The 3D engine failed to start. Please reload the game.');},10000);
 })();
 </script>
 <title>RIFTBOUND – Spell Survivors</title>
 </head>
 <body>
 <main id="game">
-<canvas id="renderCanvas" aria-label="RIFTBOUND 3D-Spielfeld"></canvas>
-<div id="bootError" class="hidden"><strong>RIFTBOUND konnte nicht vollständig starten.</strong><div id="bootErrorDetail">Bitte lade die Seite erneut.</div><button type="button" onclick="location.replace(location.pathname+'?refresh='+Date.now())">SPIEL NEU LADEN</button></div>
+<canvas id="renderCanvas" aria-label="RIFTBOUND 3D game field"></canvas>
+<div id="bootError" class="hidden"><strong>RIFTBOUND could not start correctly.</strong><div id="bootErrorDetail">Please reload the page.</div><button type="button" onclick="location.replace(location.pathname+'?refresh='+Date.now())">RELOAD GAME</button></div>
 <header id="hud" class="hidden">
-  <div class="vitals"><b id="health">LEBEN 100 / 100</b><div class="bar"><i id="healthFill"></i></div><b id="level">LEVEL 1</b><div class="bar xp"><i id="xpFill"></i></div></div>
-  <div class="timer"><b id="time">00:00</b><small>VERFLUCHTER WALD</small></div>
+  <div class="vitals"><b id="health">HEALTH 100 / 100</b><div class="bar"><i id="healthFill"></i></div><b id="level">LEVEL 1</b><div class="bar xp"><i id="xpFill"></i></div></div>
+  <div class="timer"><b id="time">00:00</b><small>THE CURSED FOREST</small></div>
   <button id="pause" aria-label="Spiel pausieren">Ⅱ</button>
 </header>
 <div id="stats" class="hidden"><div class="stats-card">☠ <b id="kills">0</b></div><div class="stats-card">✦ <b id="runGold">0</b></div><div class="stats-card">◈ <b id="goldBank">0</b></div></div>
-<div id="objective" class="hidden">ÜBERLEBE 05:00 · DER RISS ERWACHT</div>
-<div id="bossHud" class="hidden"><div id="bossLabel">RISS-TITAN</div><div class="bar"><i id="bossHealth"></i></div></div>
+<div id="objective" class="hidden">SURVIVE 05:00 · THE RIFT AWAKENS</div>
+<div id="bossHud" class="hidden"><div id="bossLabel">RIFT TITAN</div><div class="bar"><i id="bossHealth"></i></div></div>
 <div id="joystick" class="hidden" aria-label="Bewegungssteuerung"><div id="knob"></div><span class="stick-label">BEWEGEN</span></div>
 <div id="abilityBar" class="hidden">
   <div class="ability">🔥<b id="fireCooldown">✹ 1.0s</b></div>
@@ -61,76 +61,76 @@ window.__RIFTBOUND_BOOTED__ = false;
   <div class="panel">
     <small>A RIFTBOUND EXPEDITION</small><div class="sigil">✦</div>
     <h1>RIFT<span>BOUND</span></h1><h2>SPELL SURVIVORS</h2>
-    <p>Die Risse öffnen sich. Eine Arena. Drei Magier. Wähle deine Zauberkarten, kombiniere deine Kräfte und überlebe die Monsterhorden bis zum Riss-Titan.</p>
-    <div class="eyebrow">EINE WELT · DEIN MAGIER · DEIN BUILD</div>
+    <p>The rifts are opening. One arena. Three mages. Choose your spell cards, combine your powers, and survive the monster hordes until the Rift Titan emerges.</p>
+    <div class="eyebrow">ONE WORLD · YOUR MAGE · YOUR BUILD</div>
     <div id="heroGrid">
-      <button class="hero-card selected" data-hero="ignis"><span class="hero-mark">🔥</span><b>IGNIS</b><small>Flammenrufer<br>Feuer-Passiv</small></button>
-      <button class="hero-card" data-hero="frost"><span class="hero-mark">❄</span><b>FROST</b><small>Runenwächterin<br>Frost-Passiv</small></button>
-      <button class="hero-card" data-hero="noctis"><span class="hero-mark">🌑</span><b>NOCTIS</b><small>Schattenrufer<br>Lebensraub</small></button>
+      <button class="hero-card selected" data-hero="ignis"><span class="hero-mark">🔥</span><b>IGNIS</b><small>Flamecaller<br>Fire Passive</small></button>
+      <button class="hero-card" data-hero="frost"><span class="hero-mark">❄</span><b>FROST</b><small>Runekeeper<br>Frost Passive</small></button>
+      <button class="hero-card" data-hero="noctis"><span class="hero-mark">🌑</span><b>NOCTIS</b><small>Shadowcaller<br>Life Leech</small></button>
     </div>
-    <p id="heroPassive" class="hero-passive">IGNIS · +25 % Feuerschaden</p>
-    <button id="start">EXPEDITION BEGINNEN →</button>
-        <button id="openShop" class="secondary shop-open">✦ MAGIER-ARSENAL · DAUERHAFTE UPGRADES</button>
-    <button id="openSettings" class="secondary">⚙ EINSTELLUNGEN</button>
-    <div class="map-stamp">✦ VERFLUCHTER WALD · EINZIGE ARENA ✦</div><div class="menu-meta"><span>BESTE RUNDE <b id="bestMenu">0</b> KILLS</span><span>GOLD <b id="goldMenu">0</b></span></div>
+    <p id="heroPassive" class="hero-passive">IGNIS · +25% Fire Damage</p>
+    <button id="start">START EXPEDITION →</button>
+        <button id="openShop" class="secondary shop-open">✦ MAGE ARSENAL · PERMANENT UPGRADES</button>
+    <button id="openSettings" class="secondary">⚙ SETTINGS</button>
+    <div class="map-stamp">✦ THE CURSED FOREST · EINZIGE ARENA ✦</div><div class="menu-meta"><span>BEST RUN <b id="bestMenu">0</b> KILLS</span><span>GOLD <b id="goldMenu">0</b></span></div>
     <footer class="game-copyright">
       <span>© 2026 RIFTBOUND · ALLE RECHTE VORBEHALTEN</span>
-      <strong>VERSION 0.4.3</strong>
+      <strong>VERSION 0.4.4</strong>
     </footer>
   </div>
 </section>
 <section id="shopScreen" class="screen hidden">
   <div class="panel shop-panel">
-    <small>RÜCKKEHR DES MAGIERS</small><div class="sigil">✦</div>
-    <h2>Magier-Arsenal</h2>
-    <p>Investiere dein Runen-Gold in dauerhafte Verbesserungen. Sie bleiben auch nach einer Niederlage erhalten.</p>
-    <div id="shopGold" class="shop-gold">DEIN GOLD · 0</div>
+    <small>THE MAGE RETURNS</small><div class="sigil">✦</div>
+    <h2>Mage Arsenal</h2>
+    <p>Spend your Runegold on permanent upgrades. They remain yours even after a defeat.</p>
+    <div id="shopGold" class="shop-gold">YOUR GOLD · 0</div>
     <div id="shopItems">
       <button id="buy-power" class="shop-upgrade"></button>
       <button id="buy-vitality" class="shop-upgrade"></button>
       <button id="buy-haste" class="shop-upgrade"></button>
     </div>
-    <button id="closeShop" class="secondary">ZURÜCK ZUR EXPEDITION</button>
+    <button id="closeShop" class="secondary">BACK TO THE EXPEDITION</button>
   </div>
 </section>
-<section id="levelup" class="screen hidden"><div class="panel card-panel"><small>MAGISCHE ERKENNTNIS</small><h2>Wähle deine Zauberkarte</h2><p>Jede Karte verändert deinen Build. Deine Wahl gilt für diesen Durchlauf.</p><div id="upgrades"></div></div></section>
+<section id="levelup" class="screen hidden"><div class="panel card-panel"><small>ARCANE INSIGHT</small><h2>Choose Your Spell Card</h2><p>Each card changes your build. Your choice lasts for this run.</p><div id="upgrades"></div></div></section>
 <section id="pauseScreen" class="screen hidden">
   <div class="panel">
-    <small>EXPEDITION UNTERBROCHEN</small><h2>Eine kurze Rast.</h2>
-    <button id="resume">WEITERKÄMPFEN</button>
-    <button id="pauseSettings" class="secondary">⚙ EINSTELLUNGEN</button>
-    <button id="quit" class="secondary">ZURÜCK ZUM HAUPTMENÜ</button>
-    <footer class="game-copyright"><span>© 2026 RIFTBOUND · ALLE RECHTE VORBEHALTEN</span><strong>VERSION 0.4.3</strong></footer>
+    <small>EXPEDITION PAUSED</small><h2>Take a short breather.</h2>
+    <button id="resume">RESUME RUN</button>
+    <button id="pauseSettings" class="secondary">⚙ SETTINGS</button>
+    <button id="quit" class="secondary">BACK TO MAIN MENU</button>
+    <footer class="game-copyright"><span>© 2026 RIFTBOUND · ALLE RECHTE VORBEHALTEN</span><strong>VERSION 0.4.4</strong></footer>
   </div>
 </section>
 <section id="settingsScreen" class="screen hidden">
   <div class="panel settings-panel">
     <small>RIFTBOUND SETTINGS</small><div class="sigil">⚙</div>
-    <h2>Einstellungen</h2>
-    <p>RIFTBOUND sucht beim Öffnen, bei der Rückkehr in die App und regelmäßig nach neuen Versionen.</p>
+    <h2>Settings</h2>
+    <p>RIFTBOUND checks for updates on launch, whenever you return to the app, and at regular intervals.</p>
     <div class="settings-update">
-      <span class="settings-kicker">APP-VERSION</span>
-      <strong id="settingsVersion">VERSION 0.4.3</strong>
-      <p id="updateStatus" role="status" aria-live="polite">Automatische Update-Prüfung ist aktiv.</p>
-      <button id="checkUpdates">AUF UPDATES PRÜFEN</button>
-      <button id="reloadApp" class="secondary">APP NEU LADEN</button>
+      <span class="settings-kicker">APP VERSION</span>
+      <strong id="settingsVersion">VERSION 0.4.4</strong>
+      <p id="updateStatus" role="status" aria-live="polite">Automatic update checks are enabled.</p>
+      <button id="checkUpdates">CHECK FOR UPDATES</button>
+      <button id="reloadApp" class="secondary">RELOAD APP</button>
     </div>
     <div class="settings-credits">
-      <strong>COPYRIGHT & LIZENZEN</strong>
-      <p>Spielcode, Spiellogik und prozedural erzeugte Spielgrafiken: © 2026 RIFTBOUND. Alle Rechte vorbehalten.</p>
-      <p>3D-Engine: Babylon.js (Apache License 2.0). Schriftarten: DM Sans und Marcellus (SIL Open Font License 1.1).</p>
-      <p>RIFTBOUND ist ein eigenständiges Projekt. Es besteht keine Verbindung zu The Spell Brigade, Spellbreak oder deren Rechteinhabern. Deren Originalgrafiken, Modelle, Musik und Logos werden nicht verwendet.</p>
-      <a href="./THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener noreferrer">DRITTHINWEISE & LIZENZTEXTE ÖFFNEN</a>
+      <strong>COPYRIGHT & LICENSES</strong>
+      <p>Game code, gameplay logic, and procedurally generated visuals: © 2026 RIFTBOUND. All rights reserved.</p>
+      <p>3D engine: Babylon.js (Apache License 2.0). Fonts: DM Sans and Marcellus (SIL Open Font License 1.1).</p>
+      <p>RIFTBOUND is an independent project. It is not affiliated with The Spell Brigade, Spellbreak, or their respective rights holders. No original artwork, models, music, or logos from those games are used.</p>
+      <a href="./THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener noreferrer">VIEW THIRD-PARTY NOTICES & LICENSES</a>
     </div>
-    <button id="settingsBack" class="secondary">ZURÜCK</button>
+    <button id="settingsBack" class="secondary">BACK</button>
     <footer class="game-copyright">
       <span id="settingsCopyright">© 2026 RIFTBOUND · ALLE RECHTE VORBEHALTEN</span>
-      <strong id="settingsVersionFooter">VERSION 0.4.3</strong>
+      <strong id="settingsVersionFooter">VERSION 0.4.4</strong>
     </footer>
   </div>
 </section>
-<section id="result" class="screen hidden"><div class="panel"><small>EXPEDITION BEENDET</small><div class="sigil">✦</div><h2 id="resultTitle">DIE NACHT HAT GEWONNEN</h2><p id="resultText"></p><p id="resultBest" class="hero-passive"></p><button id="again">NOCH EINE RUNDE →</button><button id="resultBack" class="secondary">HAUPTMENÜ</button></div></section>
-<div id="build">RIFTBOUND · 0.4.3</div>
+<section id="result" class="screen hidden"><div class="panel"><small>EXPEDITION BEENDET</small><div class="sigil">✦</div><h2 id="resultTitle">THE NIGHT PREVAILS</h2><p id="resultText"></p><p id="resultBest" class="hero-passive"></p><button id="again">PLAY AGAIN →</button><button id="resultBack" class="secondary">MAIN MENU</button></div></section>
+<div id="build">RIFTBOUND · 0.4.4</div>
 </main>
 <script type="module" src="./src/main.ts"></script>
 </body></html>

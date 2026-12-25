@@ -20,9 +20,9 @@ const safeGet = (key: string, fallback: string) => { try { return localStorage.g
 const safeSet = (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* Storage can be unavailable in private mode. */ } };
 
 const heroes: Hero[] = [
-  { id: 'ignis', name: 'IGNIS', title: 'Flammenrufer', description: 'Mehr Feuerschaden. Brennt sich durch jede Horde.', robe: new Color3(.36,.14,.12), trim: new Color3(1,.43,.12), passive: '+25 % Feuerschaden' },
-  { id: 'frost', name: 'FROST', title: 'Runenwächterin', description: 'Stärkere Frostnova und sichere Kontrolle.', robe: new Color3(.12,.27,.43), trim: new Color3(.35,.9,1), passive: '+35 % Frostschaden' },
-  { id: 'noctis', name: 'NOCTIS', title: 'Schattenrufer', description: 'Nährt sich an besiegten Kreaturen.', robe: new Color3(.22,.15,.38), trim: new Color3(.72,.42,1), passive: 'Heilt alle 8 Kills' }
+  { id: 'ignis', name: 'IGNIS', title: 'Flamecaller', description: 'Unleashes fire to burn through enemy hordes.', robe: new Color3(.36,.14,.12), trim: new Color3(1,.43,.12), passive: '+25% Fire Damage' },
+  { id: 'frost', name: 'FROST', title: 'Runekeeper', description: 'A stronger Frost Nova and reliable crowd control.', robe: new Color3(.12,.27,.43), trim: new Color3(.35,.9,1), passive: '+35% Frost Damage' },
+  { id: 'noctis', name: 'NOCTIS', title: 'Shadowcaller', description: 'Draws strength from fallen creatures.', robe: new Color3(.22,.15,.38), trim: new Color3(.72,.42,1), passive: 'Restores 8 Health every 8 kills' }
 ];
 let selectedHero: Hero = heroes[0];
 
@@ -75,7 +75,7 @@ ctx.fillStyle=grad;ctx.fillRect(0,0,1024,1024);
 for(let i=0;i<1800;i++){const x=Math.random()*1024,y=Math.random()*1024,r=1+Math.random()*9;ctx.fillStyle=Math.random()>.5?'rgba(130,145,86,.12)':'rgba(9,24,18,.18)';ctx.beginPath();ctx.ellipse(x,y,r*1.7,r,Math.random()*Math.PI,0,Math.PI*2);ctx.fill();}
 ctx.strokeStyle='rgba(104,83,54,.36)';ctx.lineWidth=86;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(500,1040);ctx.bezierCurveTo(435,800,600,710,510,520);ctx.bezierCurveTo(420,340,585,240,540,-30);ctx.stroke();
 groundTexture.update(false);groundMat.diffuseTexture=groundTexture;groundMat.diffuseColor=Color3.White();groundMat.specularColor=new Color3(.045,.06,.035);
-const floor=MeshBuilder.CreateGround('verfluchter-wald',{width:76,height:76,subdivisions:2},scene);floor.material=groundMat;
+const floor=MeshBuilder.CreateGround('cursed-forest',{width:76,height:76,subdivisions:2},scene);floor.material=groundMat;
 function createTree(x:number,z:number,scale:number,variant:number){
  const tree=new TransformNode('old forest tree',scene);tree.position.set(x,0,z);tree.scaling.setAll(scale);
  const trunk=MeshBuilder.CreateCylinder('twisted trunk',{height:4.7,diameterTop:.42,diameterBottom:1.05,tessellation:7},scene);trunk.parent=tree;trunk.position.y=2.35;trunk.material=barkMat;
@@ -264,7 +264,7 @@ function killEnemy(foe:Foe) {
   }
   if(selectedHero.id==='noctis'){
     noctisHealCounter++;
-    if(noctisHealCounter>=8){noctisHealCounter=0;hp=Math.min(maxHp,hp+8);showToast('Schattenraub: +8 Leben');}
+    if(noctisHealCounter>=8){noctisHealCounter=0;hp=Math.min(maxHp,hp+8);showToast('Shadow Leech: +8 Health');}
   }
 }
 function nearestEnemies(limit=1):Foe[] {
@@ -315,18 +315,18 @@ function showToast(message:string) {
 }
 type Upgrade={id:string;name:string;desc:string;icon:string;apply:()=>void};
 const upgrades:Upgrade[]=[
-  {id:'ember',name:'Überhitzter Kern',desc:'+28 % Schaden für Feuerkugeln.',icon:'✹',apply:()=>fireDamage*=1.28},
-  {id:'haste',name:'Arkane Hast',desc:'Feuerkugeln 16 % schneller wirken.',icon:'⌁',apply:()=>fireRate=Math.max(.38,fireRate*.84)},
-  {id:'volley',name:'Doppelter Funke',desc:'Eine zusätzliche Feuerkugel pro Salve.',icon:'✦',apply:()=>projectileCount=Math.min(5,projectileCount+1)},
-  {id:'vitality',name:'Lebensrune',desc:'+20 maximales Leben und heilt 20.',icon:'♥',apply:()=>{maxHp+=20;hp=Math.min(maxHp,hp+20);}},
-  {id:'swift',name:'Windschritt',desc:'+12 % Bewegungsgeschwindigkeit.',icon:'➤',apply:()=>moveSpeed*=1.12},
-  {id:'magnet',name:'Seelensog',desc:'Sammelt Kristalle aus größerer Entfernung.',icon:'◉',apply:()=>magnetRadius+=2.2},
-  {id:'frost',name:'Tiefenfrost',desc:'+35 % Frostschaden.',icon:'❄',apply:()=>frostDamage*=1.35},
-  {id:'storm',name:'Sturmleiter',desc:'+1 Ziel für Kettenblitz, +25 % Schaden.',icon:'ϟ',apply:()=>{lightningTargets=Math.min(7,lightningTargets+1);lightningDamage*=1.25;}},
-  {id:'nova',name:'Runenabkürzung',desc:'Frostnova lädt 18 % schneller auf.',icon:'✧',apply:()=>frostCooldown=Math.max(3.2,frostCooldown*.82)},
-  {id:'ward',name:'Runenpanzer',desc:'Reduziert erlittenen Kontaktschaden um 12 %.',icon:'◈',apply:()=>damageReduction=Math.min(.48,damageReduction+.12)},
-  {id:'focus',name:'Arkaner Fokus',desc:'+6 % kritische Trefferchance für Zauber.',icon:'✧',apply:()=>critChance=Math.min(.48,critChance+.06)},
-  {id:'novaRadius',name:'Frostkreis',desc:'Frostnova trifft einen größeren Bereich.',icon:'❄',apply:()=>frostRadius+=1.1}
+  {id:'ember',name:'Overcharged Core',desc:'+28% Firebolt damage.',icon:'✹',apply:()=>fireDamage*=1.28},
+  {id:'haste',name:'Arcane Haste',desc:'Firebolts cast 16% faster.',icon:'⌁',apply:()=>fireRate=Math.max(.38,fireRate*.84)},
+  {id:'volley',name:'Twin Spark',desc:'Fire an additional Firebolt with each volley.',icon:'✦',apply:()=>projectileCount=Math.min(5,projectileCount+1)},
+  {id:'vitality',name:'Vitality Rune',desc:'+20 maximum Health and restore 20 Health.',icon:'♥',apply:()=>{maxHp+=20;hp=Math.min(maxHp,hp+20);}},
+  {id:'swift',name:'Windstep',desc:'+12% movement speed.',icon:'➤',apply:()=>moveSpeed*=1.12},
+  {id:'magnet',name:'Soul Magnet',desc:'Collect crystals from a greater distance.',icon:'◉',apply:()=>magnetRadius+=2.2},
+  {id:'frost',name:'Deep Freeze',desc:'+35% Frost Damage.',icon:'❄',apply:()=>frostDamage*=1.35},
+  {id:'storm',name:'Storm Conductor',desc:'+1 Chain Lightning target and +25% damage.',icon:'ϟ',apply:()=>{lightningTargets=Math.min(7,lightningTargets+1);lightningDamage*=1.25;}},
+  {id:'nova',name:'Runic Shortcut',desc:'Frost Nova cooldown reduced by 18%.',icon:'✧',apply:()=>frostCooldown=Math.max(3.2,frostCooldown*.82)},
+  {id:'ward',name:'Runic Armor',desc:'Reduce contact damage taken by 12%.',icon:'◈',apply:()=>damageReduction=Math.min(.48,damageReduction+.12)},
+  {id:'focus',name:'Arcane Focus',desc:'+6% spell critical chance.',icon:'✧',apply:()=>critChance=Math.min(.48,critChance+.06)},
+  {id:'novaRadius',name:'Frost Circle',desc:'Frost Nova affects a larger area.',icon:'❄',apply:()=>frostRadius+=1.1}
 ];
 function chooseLevelUp() {
   if(pendingLevelUps>0)pendingLevelUps--;
@@ -334,9 +334,9 @@ function chooseLevelUp() {
   const wrap=$('upgrades');wrap.innerHTML='';
   const pool=upgrades.slice().sort(()=>Math.random()-.5).slice(0,3);
   pool.forEach((up,index)=>{
-    const roll=Math.random(),rarity=roll>.9?'episch':roll>.62?'selten':'gewöhnlich';
+    const roll=Math.random(),rarity=roll>.9?'epic':roll>.62?'rare':'common';
     const button=document.createElement('button');button.className='upgrade upgrade-card rarity-'+rarity;
-    button.innerHTML='<span class="card-rarity">'+rarity+'</span><span class="upgrade-icon">'+up.icon+'</span><strong>'+up.name+'</strong><small>'+up.desc+'</small><em>KARTE '+(index+1)+'</em>';
+    button.innerHTML='<span class="card-rarity">'+rarity+'</span><span class="upgrade-icon">'+up.icon+'</span><strong>'+up.name+'</strong><small>'+up.desc+'</small><em>CARD '+(index+1)+'</em>';
     button.addEventListener('click',()=>{up.apply();showToast(up.name);updateHUD();if(pendingLevelUps>0)chooseLevelUp();else{$('levelup').classList.add('hidden');paused=false;}});
     wrap.append(button);
   });
@@ -349,7 +349,7 @@ function gainExperience(value:number) {
   if(!paused&&pendingLevelUps>0)chooseLevelUp();
 }
 function updateHUD() {
-  $('health').textContent='LEBEN '+Math.ceil(hp)+' / '+maxHp;
+  $('health').textContent='HEALTH '+Math.ceil(hp)+' / '+maxHp;
   $('healthFill').style.width=Math.max(0,hp/maxHp*100)+'%';
   $('level').textContent='LEVEL '+level;
   $('xpFill').style.width=Math.min(100,xp/xpNeed*100)+'%';
@@ -362,7 +362,7 @@ function updateHUD() {
   if(boss&&boss.alive){
     $('bossHud').classList.remove('hidden');
     $('bossHealth').style.width=Math.max(0,boss.hp/boss.maxHp*100)+'%';
-    $('bossLabel').textContent='RISS-TITAN · '+Math.ceil(boss.hp)+' HP';
+    $('bossLabel').textContent='RIFT TITAN · '+Math.ceil(boss.hp)+' HP';
   } else $('bossHud').classList.add('hidden');
 }
 function clearRunObjects() {
@@ -381,7 +381,7 @@ function resetRun() {
   bossSpawned=false;boss=null;bossPhase=0;bossAttackTimer=7;bossTelegraphTimer=0;bossAttackPosition=null;bossSummonTimer=10;currentWave=0;noctisHealCounter=0;paused=false;running=true;
   $('menu').classList.add('hidden');$('result').classList.add('hidden');$('pauseScreen').classList.add('hidden');$('levelup').classList.add('hidden');
   $('hud').classList.remove('hidden');$('stats').classList.remove('hidden');$('joystick').classList.remove('hidden');$('abilityBar').classList.remove('hidden');$('objective').classList.remove('hidden');$('bossHud').classList.add('hidden');
-  $('objective').textContent='VERFLUCHTER WALD · WELLE 1';
+  $('objective').textContent='THE CURSED FOREST · WAVE 1';
   updateHUD();
 }
 function endRun(won:boolean) {
@@ -392,9 +392,9 @@ function endRun(won:boolean) {
   $('goldMenu').textContent=String(goldBank);$('bestMenu').textContent=String(Math.max(killBest,kills));updateShopUI();
   killBest=Math.max(killBest,kills);bestTime=Math.max(bestTime,Math.floor(elapsed));
   safeSet('riftbound-best-kills',String(killBest));safeSet('riftbound-best-time',String(bestTime));
-  $('resultTitle').textContent=won?'DER RISS IST VERSIEGELT':'DIE NACHT HAT GEWONNEN';
-  $('resultText').textContent='Zeit '+$('time').textContent+' · Besiegt '+kills+' · Runen-Gold +'+runGold;
-  $('resultBest').textContent='BESTLEISTUNG · '+killBest+' KILLS · '+goldBank+' GOLD';
+  $('resultTitle').textContent=won?'THE RIFT IS SEALED':'THE NIGHT PREVAILS';
+  $('resultText').textContent='Time '+$('time').textContent+' · Defeated '+kills+' · Runegold +'+runGold;
+  $('resultBest').textContent='PERSONAL BEST · '+killBest+' KILLS · '+goldBank+' GOLD';
   $('result').classList.remove('hidden');
 }
 function togglePause() {
@@ -424,26 +424,26 @@ $('goldMenu').textContent=String(goldBank);
 $('bestMenu').textContent=String(killBest);
 function metaCost(key:MetaKey){return Math.round(metaBaseCost[key]*Math.pow(1.65,metaLevels[key]));}
 function updateShopUI(){
-  $('shopGold').textContent='DEIN GOLD · '+goldBank;
+  $('shopGold').textContent='YOUR GOLD · '+goldBank;
   const items:[MetaKey,string,string][]=[
-    ['power','Arkane Macht','+7,5 % Zauberschaden pro Stufe'],
-    ['vitality','Lebenssegen','+12 maximale Lebenspunkte pro Stufe'],
-    ['haste','Schnellere Runen','Zauber wirken etwas häufiger']
+    ['power','Arcane Power','+7.5% spell damage per level'],
+    ['vitality','Vitality Blessing','+12 maximum Health per level'],
+    ['haste','Faster Runes','Cast spells more frequently']
   ];
   items.forEach(([key,name,desc])=>{
     const button=$('buy-'+key) as HTMLButtonElement;
     const cost=metaCost(key);
-    button.innerHTML='<strong>'+name+'</strong><small>'+desc+'</small><em>STUFE '+metaLevels[key]+' · '+cost+' GOLD</em>';
+    button.innerHTML='<strong>'+name+'</strong><small>'+desc+'</small><em>LEVEL '+metaLevels[key]+' · '+cost+' GOLD</em>';
     button.disabled=goldBank<cost||metaLevels[key]>=10;
   });
   $('goldMenu').textContent=String(goldBank);$('bestMenu').textContent=String(killBest);
 }
 function buyMeta(key:MetaKey){
   const cost=metaCost(key);
-  if(metaLevels[key]>=10||goldBank<cost){showToast('NICHT GENUG GOLD');return;}
+  if(metaLevels[key]>=10||goldBank<cost){showToast('NOT ENOUGH GOLD');return;}
   goldBank-=cost;metaLevels[key]++;
   safeSet('riftbound-gold',String(goldBank));safeSet('riftbound-meta',JSON.stringify(metaLevels));
-  updateShopUI();showToast('VERBESSERUNG FREIGESCHALTET');
+  updateShopUI();showToast('UPGRADE UNLOCKED');
 }
 $('openShop').addEventListener('click',()=>{$('shopScreen').classList.remove('hidden');updateShopUI();});
 $('closeShop').addEventListener('click',()=>$('shopScreen').classList.add('hidden'));
@@ -475,25 +475,25 @@ engine.runRenderLoop(()=>{
     }
     if(eliteTimer<=0&&elapsed<300&&foes.length<32){eliteTimer=36;makeEnemy(randomEnemyKind(),true);}
     const wave=Math.min(5,Math.floor(elapsed/60)+1);
-    if(wave!==currentWave&&elapsed<300){currentWave=wave;$('objective').textContent='WELLE '+wave+' / 5 · ÜBERLEBE BIS 05:00';if(wave>1)showToast('WELLE '+wave);}
+    if(wave!==currentWave&&elapsed<300){currentWave=wave;$('objective').textContent='WAVE '+wave+' / 5 · SURVIVE UNTIL 05:00';if(wave>1)showToast('WAVE '+wave);}
     if(elapsed>=300&&!bossSpawned){
-      bossSpawned=true;boss=makeEnemy('boss');$('objective').textContent='BESIEGE DEN RISS-TITAN';showToast('DER RISS-TITAN ERWACHT');
+      bossSpawned=true;boss=makeEnemy('boss');$('objective').textContent='DEFEAT THE RIFT TITAN';showToast('THE RIFT TITAN AWAKENS');
     }
     if(boss&&boss.alive){
-      if(bossPhase===0&&boss.hp<=boss.maxHp*.55){bossPhase=1;boss.speed*=1.22;bossAttackTimer=2;showToast('RISS-TITAN · PHASE II');}
-      if(bossPhase===1&&boss.hp<=boss.maxHp*.25){bossPhase=2;boss.speed*=1.22;bossAttackTimer=1;showToast('RISS-TITAN · LETZTE PHASE');}
+      if(bossPhase===0&&boss.hp<=boss.maxHp*.55){bossPhase=1;boss.speed*=1.22;bossAttackTimer=2;showToast('RIFT TITAN · PHASE II');}
+      if(bossPhase===1&&boss.hp<=boss.maxHp*.25){bossPhase=2;boss.speed*=1.22;bossAttackTimer=1;showToast('RIFT TITAN · FINAL PHASE');}
       bossAttackTimer-=dt;
       if(bossAttackTimer<=0&&bossTelegraphTimer<=0){
         bossAttackPosition=player.position.clone();bossTelegraphTimer=.95;
         bossAttackTimer=bossPhase>=2?3.8:bossPhase===1?5.2:7.6;
-        makeBossTelegraph(bossAttackPosition);showToast('VORSICHT · RISS-SCHLAG');
+        makeBossTelegraph(bossAttackPosition);showToast('DANGER · RISS-SCHLAG');
       }
       if(bossTelegraphTimer>0){
         bossTelegraphTimer-=dt;
         if(bossTelegraphTimer<=0&&bossAttackPosition){
           if(Vector3.Distance(player.position,bossAttackPosition)<3.9){
             hp-=bossPhase>=2?42:bossPhase===1?34:26;invulnerability=1.05;
-            burst(player.position.add(new Vector3(0,1,0)),eyeMat,14);showToast('RISS-SCHLAG GETROFFEN');
+            burst(player.position.add(new Vector3(0,1,0)),eyeMat,14);showToast('HIT BY RIFT STRIKE');
             if(hp<=0){hp=0;updateHUD();endRun(false);}
           }
           bossAttackPosition=null;
@@ -503,7 +503,7 @@ engine.runRenderLoop(()=>{
         bossSummonTimer-=dt;
         if(bossSummonTimer<=0&&foes.length<32){
           bossSummonTimer=bossPhase>=2?8:12;makeEnemy('runner');makeEnemy('wisp');
-          showToast('DER TITAN BESCHWÖRT DIENER');
+          showToast('THE TITAN SUMMONS MINIONS');
         }
       }
     }
@@ -562,7 +562,7 @@ engine.runRenderLoop(()=>{
 window.addEventListener('resize',()=>engine.resize());
 (window as Window & { __RIFTBOUND_BOOTED__?: boolean }).__RIFTBOUND_BOOTED__ = true;
 
-const BUILD_VERSION='0.4.3';
+const BUILD_VERSION='0.4.4';
 type SettingsOrigin='menu'|'pause';
 let settingsOrigin:SettingsOrigin='menu';
 let updateAvailable=false;
@@ -573,7 +573,7 @@ function setUpdateStatus(message:string){
   const status=$('updateStatus');
   if(status)status.textContent=message;
   const button=$('checkUpdates') as HTMLButtonElement;
-  if(button)button.textContent=updateAvailable?'UPDATE GEFUNDEN · NEU LADEN':'AUF UPDATES PRÜFEN';
+  if(button)button.textContent=updateAvailable?'UPDATE FOUND · RELOAD':'CHECK FOR UPDATES';
 }
 function openSettings(origin:SettingsOrigin){
   settingsOrigin=origin;
@@ -581,8 +581,8 @@ function openSettings(origin:SettingsOrigin){
   $('pauseScreen').classList.add('hidden');
   $('settingsScreen').classList.remove('hidden');
   $('settingsVersion').textContent='VERSION '+BUILD_VERSION;
-  $('settingsCopyright').textContent='© 2026 RIFTBOUND · ALLE RECHTE VORBEHALTEN';
-  setUpdateStatus(updateAvailable?'Ein neues Update ist bereit. Du kannst es jetzt laden.':'Automatische Update-Prüfung ist aktiv.');
+  $('settingsCopyright').textContent='© 2026 RIFTBOUND · ALL RIGHTS RESERVED';
+  setUpdateStatus(updateAvailable?'A new update is ready to install.':'Automatic update checks are enabled.');
   void checkForUpdates(false);
 }
 function closeSettings(){
@@ -591,7 +591,7 @@ function closeSettings(){
   else $('menu').classList.remove('hidden');
 }
 function reloadAppNow(){
-  if(running&&!window.confirm('Das aktuelle Spiel wird beendet. Möchtest du RIFTBOUND jetzt neu laden?'))return;
+  if(running&&!window.confirm('Your current run will end. Do you want to reload RIFTBOUND now?'))return;
   window.location.reload();
 }
 function waitForWorkerInstall(worker:ServiceWorker,timeoutMs=4500):Promise<boolean>{
@@ -615,13 +615,13 @@ function waitForWorkerInstall(worker:ServiceWorker,timeoutMs=4500):Promise<boole
 async function checkForUpdates(manual=false){
   if(updateCheckRunning)return;
   if(!('serviceWorker' in navigator)){
-    setUpdateStatus('Automatische Updates werden von diesem Browser nicht unterstützt.');
+    setUpdateStatus('Automatic updates are not supported by this browser.');
     return;
   }
   updateCheckRunning=true;
   const checkButton=$('checkUpdates') as HTMLButtonElement;
-  if(checkButton){checkButton.disabled=true;checkButton.textContent='SUCHE NACH UPDATES …';}
-  setUpdateStatus('Verbindung zu GitHub Pages wird geprüft …');
+  if(checkButton){checkButton.disabled=true;checkButton.textContent='CHECKING FOR UPDATES…';}
+  setUpdateStatus('Checking the connection to GitHub Pages…');
   try{
     if(!navigator.onLine)throw new Error('offline');
     const scopePath=new URL('.',document.baseURI).pathname;
@@ -643,17 +643,17 @@ async function checkForUpdates(manual=false){
         if(!running||window.confirm('Ein Update ist bereit. Deine laufende Runde wird beendet. Jetzt aktualisieren?'))window.location.reload();
       }
     }else{
-      setUpdateStatus('Du verwendest Version '+BUILD_VERSION+'. Es ist derzeit kein neueres Update verfügbar.');
+      setUpdateStatus('You are running version '+BUILD_VERSION+'. No newer update is available.');
     }
   }catch(error){
-    const reason=error instanceof Error&&error.message==='offline'?'Keine Internetverbindung. Die installierte Version kann weitergespielt werden.':'Update-Prüfung gerade nicht möglich. Prüfe deine Internetverbindung und versuche es erneut.';
+    const reason=error instanceof Error&&error.message==='offline'?'No internet connection. You can keep playing the installed version.':'The update check is unavailable right now. Check your internet connection and try again.';
     setUpdateStatus(reason);
     if(!manual)console.warn('RIFTBOUND update check failed',error);
   }finally{
     updateCheckRunning=false;
     if(checkButton){
       checkButton.disabled=false;
-      checkButton.textContent=updateAvailable?'UPDATE GEFUNDEN · NEU LADEN':'AUF UPDATES PRÜFEN';
+      checkButton.textContent=updateAvailable?'UPDATE FOUND · RELOAD':'CHECK FOR UPDATES';
     }
   }
 }
@@ -665,7 +665,7 @@ if('serviceWorker' in navigator&&import.meta.env.PROD){
     updateAvailable=true;
     setUpdateStatus('Ein neues Update ist installiert und kann geladen werden.');
     if(running){
-      showToast('UPDATE BEREIT · IN EINSTELLUNGEN LADEN');
+      showToast('UPDATE READY · INSTALL IN SETTINGS');
       return;
     }
     if(!updateReloadScheduled&&document.visibilityState==='visible'){

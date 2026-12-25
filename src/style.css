@@ -56,10 +56,10 @@ h1{font:clamp(42px,8vw,60px)/.95 Marcellus,serif;letter-spacing:.04em;margin:8px
 #upgrades .upgrade-card strong{font:20px Marcellus,Georgia,serif;line-height:1.16;color:#fff4d9}
 #upgrades .upgrade-card small{font-size:11px;line-height:1.5;color:#c0c9bd;margin-top:3px}
 #upgrades .upgrade-card em{margin-top:auto;font-size:8px;letter-spacing:.16em;font-style:normal;color:#a6b0a4}
-#upgrades .rarity-selten{border-color:#6ebbc8;background:linear-gradient(155deg,#24505a,#122a33)}
-#upgrades .rarity-selten .card-rarity{color:#8ce4ef}
-#upgrades .rarity-episch{border-color:#b78be2;background:linear-gradient(155deg,#4c3168,#21172f);box-shadow:0 0 24px #a675e02a,inset 0 1px 0 #ffffff20}
-#upgrades .rarity-episch .card-rarity{color:#e1b5ff}
+#upgrades .rarity-rare{border-color:#6ebbc8;background:linear-gradient(155deg,#24505a,#122a33)}
+#upgrades .rarity-rare .card-rarity{color:#8ce4ef}
+#upgrades .rarity-epic{border-color:#b78be2;background:linear-gradient(155deg,#4c3168,#21172f);box-shadow:0 0 24px #a675e02a,inset 0 1px 0 #ffffff20}
+#upgrades .rarity-epic .card-rarity{color:#e1b5ff}
 @media(max-width:620px){
 #joystick{width:136px;height:136px;left:max(16px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom))}#knob{width:56px;height:56px}
 #upgrades{grid-template-columns:1fr;gap:8px}
