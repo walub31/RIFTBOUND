@@ -72,7 +72,7 @@ h1{font:clamp(42px,8vw,60px)/.95 Marcellus,serif;letter-spacing:.04em;margin:8px
 }
 @media(max-height:650px) and (orientation:landscape){#joystick{width:110px;height:110px}#knob{width:48px;height:48px}}
 
-/* RIFTBOUND 0.4.2 – update settings, centered copyright and version */
+/* RIFTBOUND 0.4.3 – update settings, centered copyright and version */
 #build{display:none}
 .game-copyright{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;margin:16px auto 0;padding-top:12px;border-top:1px solid #ffffff17;text-align:center;color:#95a19f;font-size:8px;line-height:1.55;letter-spacing:.13em}
 .game-copyright strong{color:#d8bd8a;font-size:9px;letter-spacing:.2em}

@@ -1,7 +1,10 @@
-import { existsSync, renameSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
-const builtEntry = 'dist/app.html';
-const finalEntry = 'dist/index.html';
+const outputDir = 'dist';
+const builtEntry = join(outputDir, 'app.html');
+const finalEntry = join(outputDir, 'index.html');
+const legacyMirror = join(outputDir, 'dist');
 
 if (!existsSync(builtEntry)) {
   throw new Error('Vite did not emit dist/app.html; refusing to publish an incomplete game.');
@@ -11,5 +14,17 @@ if (existsSync(finalEntry)) {
 }
 
 renameSync(builtEntry, finalEntry);
-writeFileSync('dist/.nojekyll', '', 'utf8');
-console.log('RIFTBOUND production entry prepared at dist/index.html');
+writeFileSync(join(outputDir, '.nojekyll'), '', 'utf8');
+
+// Keep the former /RIFTBOUND/dist/ Home Screen installation working.
+// The GitHub Pages Actions deployment serves the contents of outputDir at
+// /RIFTBOUND/, so mirror the complete app at outputDir/dist for legacy URLs.
+const entries = readdirSync(outputDir, { withFileTypes: true })
+  .filter(entry => entry.name !== 'dist');
+mkdirSync(legacyMirror, { recursive: true });
+for (const entry of entries) {
+  cpSync(join(outputDir, entry.name), join(legacyMirror, entry.name), { recursive: true, force: true });
+}
+writeFileSync(join(legacyMirror, '.nojekyll'), '', 'utf8');
+
+console.log('RIFTBOUND production app prepared at / and mirrored to /dist/ for existing PWA installs.');

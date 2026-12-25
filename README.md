@@ -1,6 +1,6 @@
 # RIFTBOUND — Spell Survivors
 
-**Version: 0.4.2**
+**Version: 0.4.3**
 
 Single-map 3D survivors game for browser/PWA. Current focus: the Verfluchter Wald.
 
@@ -9,7 +9,7 @@ Single-map 3D survivors game for browser/PWA. Current focus: the Verfluchter Wal
 - Camera-relative mobile joystick and keyboard controls.
 - Procedural forest arena, 3D mage and enemy models, spell effects and card-based level-ups.
 - Persistent Runen-Gold shop, waves and phased boss battle.
-- PWA update checks on launch, every 15 minutes and when the app returns to the foreground.
+- PWA update checks on launch, every 15 minutes and when the app returns to the foreground. The production app is published at the project root and mirrored under `/dist/` to preserve existing iPhone Home Screen installations.
 - Manual update check and reload controls in Settings, accessible from the main menu and pause screen.
 
 ## Copyright and third-party licenses
