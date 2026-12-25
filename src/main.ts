@@ -68,7 +68,7 @@ const fernMat=material('fern green',new Color3(.14,.35,.19));
 const flowerMat=material('willow flower',new Color3(.65,.86,.49),new Color3(.12,.3,.04));
 const ARENA_RADIUS=22;
 const groundTexture=new DynamicTexture('forest-floor-texture',{width:1024,height:1024},scene,false);
-const ctx=groundTexture.getContext(),grad=ctx.createRadialGradient(512,512,40,512,512,560);
+const ctx=groundTexture.getContext() as unknown as CanvasRenderingContext2D,grad=ctx.createRadialGradient(512,512,40,512,512,560);
 grad.addColorStop(0,'#526047');grad.addColorStop(.34,'#45553e');grad.addColorStop(.68,'#304535');grad.addColorStop(1,'#172d28');
 ctx.fillStyle=grad;ctx.fillRect(0,0,1024,1024);
 for(let i=0;i<1800;i++){const x=Math.random()*1024,y=Math.random()*1024,r=1+Math.random()*9;ctx.fillStyle=Math.random()>.5?'rgba(130,145,86,.12)':'rgba(9,24,18,.18)';ctx.beginPath();ctx.ellipse(x,y,r*1.7,r,Math.random()*Math.PI,0,Math.PI*2);ctx.fill();}
