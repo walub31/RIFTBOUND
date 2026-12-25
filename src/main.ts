@@ -190,41 +190,36 @@ function randomEnemyKind():EnemyKind {
   return 'crawler';
 }
 function makeEnemy(kind:EnemyKind,elite=false):Foe {
-  const root=new TransformNode('rift creature',scene);
-  const stats={
-    crawler:{hp:30,speed:2.25,touch:8,xp:1,size:.95},
-    runner:{hp:21,speed:3.85,touch:7,xp:1,size:.75},
-    brute:{hp:82,speed:1.25,touch:17,xp:3,size:1.5},
-    wisp:{hp:42,speed:2.7,touch:11,xp:2,size:1.05},
-    boss:{hp:390,speed:1.65,touch:24,xp:14,size:3.4}
-  }[kind];
-  const hpScale=1+Math.max(0,elapsed-60)*.0015;
-  const maxHp=stats.hp*hpScale*(elite?2.35:1);
-  const body=kind==='brute'
-    ? MeshBuilder.CreateBox('brute shell',{size:stats.size},scene)
-    : kind==='boss'
-      ? MeshBuilder.CreatePolyhedron('rift titan',{type:1,size:stats.size},scene)
-      : MeshBuilder.CreateSphere('creature shell',{diameter:stats.size,segments:kind==='wisp'?10:8},scene);
-  body.parent=root;body.position.y=stats.size*.58;
-  body.scaling.y=kind==='boss'?1.25:kind==='wisp'?1.2:1;
-  body.material=kind==='wisp'?iceMat:kind==='boss'?eliteMat:shadowMat;
-  const eyes=MeshBuilder.CreateSphere('creature eyes',{diameter:kind==='boss'?.48:.2,segments:8},scene);
-  eyes.parent=root;eyes.position.set(0,stats.size*.72,-stats.size*.38);eyes.material=eyeMat;
-  if(kind==='boss'){
-    for(const side of [-1,1]){
-      const horn=MeshBuilder.CreateCylinder('titan horn',{height:1.4,diameterTop:0,diameterBottom:.5,tessellation:6},scene);
-      horn.parent=root;horn.position.set(side*1.05,2.4,.15);horn.rotation.z=side*-.5;horn.material=goldMat;
-    }
+  const root=new TransformNode('forest rift creature',scene);
+  const stats={crawler:{hp:30,speed:2.25,touch:8,xp:1,size:1},runner:{hp:21,speed:3.85,touch:7,xp:1,size:.85},brute:{hp:82,speed:1.25,touch:17,xp:3,size:1.5},wisp:{hp:42,speed:2.7,touch:11,xp:2,size:1.1},boss:{hp:520,speed:1.55,touch:24,xp:14,size:3.4}}[kind];
+  const hpScale=1+Math.max(0,elapsed-60)*.0015,maxHp=stats.hp*hpScale*(elite?2.35:1);
+  const part=(mesh:Mesh,pos:Vector3,mat:StandardMaterial,rot?:Vector3)=>{mesh.parent=root;mesh.position.copyFrom(pos);mesh.material=mat;if(rot)mesh.rotation.copyFrom(rot);return mesh;};
+  const hide=kind==='wisp'?violetMat:kind==='boss'?shadowMat:kind==='brute'?stoneMat:shadowMat;
+  if(kind==='crawler'){
+    part(MeshBuilder.CreateSphere('chitin shell',{diameter:1.15,segments:10},scene),new Vector3(0,.65,0),hide);
+    part(MeshBuilder.CreateSphere('segmented abdomen',{diameter:.78,segments:8},scene),new Vector3(0,.42,.55),barkMat);
+    for(let i=0;i<6;i++){const side=i%2===0?-1:1,forward=Math.floor(i/2)-1;const leg=part(MeshBuilder.CreateCylinder('jointed claw leg',{height:.95,diameterTop:.07,diameterBottom:.17,tessellation:6},scene),new Vector3(side*.52,.42,forward*.38),hide);leg.rotation.z=side*-.9;part(MeshBuilder.CreateCylinder('hooked claw',{height:.35,diameterTop:0,diameterBottom:.12,tessellation:5},scene),new Vector3(side*.86,.18,forward*.42),eliteMat,new Vector3(0,0,side*-.8));}
+    for(const side of [-1,1]){part(MeshBuilder.CreateSphere('burning eye',{diameter:.2,segments:8},scene),new Vector3(side*.22,.8,-.47),eyeMat);part(MeshBuilder.CreateCylinder('chitin horn',{height:.55,diameterTop:0,diameterBottom:.2,tessellation:6},scene),new Vector3(side*.34,1.1,.02),goldMat,new Vector3(0,0,side*.25));}
+  }else if(kind==='runner'){
+    part(MeshBuilder.CreateCylinder('lean monster torso',{height:1.15,diameterTop:.38,diameterBottom:.68,tessellation:8},scene),new Vector3(0,.93,0),hide);
+    part(MeshBuilder.CreateSphere('wolf skull',{diameter:.72,segments:9},scene),new Vector3(0,1.72,-.12),stoneLightMat);
+    part(MeshBuilder.CreateBox('jaw plate',{width:.52,height:.2,depth:.45},scene),new Vector3(0,1.47,-.43),barkMat);
+    for(const side of [-1,1]){part(MeshBuilder.CreateSphere('runner red eye',{diameter:.13,segments:8},scene),new Vector3(side*.2,1.78,-.43),eyeMat);part(MeshBuilder.CreateCylinder('bone horn',{height:.65,diameterTop:0,diameterBottom:.16,tessellation:6},scene),new Vector3(side*.25,2.16,-.1),goldMat,new Vector3(0,0,side*.3));part(MeshBuilder.CreateCylinder('long arm',{height:.88,diameterTop:.13,diameterBottom:.23,tessellation:7},scene),new Vector3(side*.48,.98,0),hide,new Vector3(0,0,side*-.48));part(MeshBuilder.CreateCylinder('long claw',{height:.45,diameterTop:0,diameterBottom:.14,tessellation:5},scene),new Vector3(side*.73,.52,-.08),goldMat,new Vector3(0,0,side*-.35));part(MeshBuilder.CreateCylinder('digitigrade leg',{height:.9,diameterTop:.15,diameterBottom:.24,tessellation:7},scene),new Vector3(side*.22,.34,.08),barkMat,new Vector3(0,0,side*.12));}
+  }else if(kind==='brute'){
+    part(MeshBuilder.CreateBox('stone brute torso',{width:1.65,height:1.8,depth:1.25},scene),new Vector3(0,1.04,0),hide);part(MeshBuilder.CreatePolyhedron('cracked chest crystal',{type:1,size:.5},scene),new Vector3(0,1.2,-.68),eyeMat);part(MeshBuilder.CreateBox('brute stone head',{width:.95,height:.72,depth:.82},scene),new Vector3(0,2.12,-.05),stoneLightMat);
+    for(const side of [-1,1]){part(MeshBuilder.CreateSphere('brute ember eye',{diameter:.2,segments:8},scene),new Vector3(side*.22,2.17,-.48),eyeMat);part(MeshBuilder.CreatePolyhedron('boulder pauldron',{type:1,size:.72},scene),new Vector3(side*1.02,1.7,0),stoneMat);part(MeshBuilder.CreateCylinder('massive arm',{height:1.2,diameter:.54,tessellation:7},scene),new Vector3(side*1.02,.85,0),hide);part(MeshBuilder.CreateSphere('stone fist',{diameter:.64,segments:8},scene),new Vector3(side*1.08,.24,-.05),stoneLightMat);}
+  }else if(kind==='wisp'){
+    part(MeshBuilder.CreateSphere('spectral heart',{diameter:1.05,segments:12},scene),new Vector3(0,1.15,0),iceMat);part(MeshBuilder.CreateSphere('translucent veil',{diameter:1.55,segments:10},scene),new Vector3(0,1.15,0),material('wisp translucence',new Color3(.3,.55,.8),new Color3(.1,.22,.45),.28));
+    const orbit=part(MeshBuilder.CreateTorus('floating rune orbit',{diameter:1.85,thickness:.1,tessellation:24},scene),new Vector3(0,1.15,0),violetMat);orbit.rotation.x=Math.PI/2;
+    for(let i=0;i<4;i++)part(MeshBuilder.CreatePolyhedron('floating ice shard',{type:1,size:.22},scene),new Vector3(Math.cos(i*Math.PI/2)*.78,1.15+Math.sin(i*Math.PI/2)*.5,0),iceMat);
+    for(const side of [-1,1])part(MeshBuilder.CreateSphere('spirit eye',{diameter:.14,segments:8},scene),new Vector3(side*.2,1.22,-.47),eyeMat);
+  }else{
+    part(MeshBuilder.CreateCylinder('titan lower armor',{height:1.4,diameterTop:1.05,diameterBottom:1.35,tessellation:8},scene),new Vector3(0,.78,0),hide);part(MeshBuilder.CreateCylinder('titan chestplate',{height:1.85,diameterTop:1.15,diameterBottom:1.65,tessellation:8},scene),new Vector3(0,2.1,0),stoneMat);part(MeshBuilder.CreatePolyhedron('titan rift heart',{type:1,size:.9},scene),new Vector3(0,2.25,-.85),eyeMat);part(MeshBuilder.CreateBox('titan helmet',{width:1.4,height:1.15,depth:1.1},scene),new Vector3(0,3.37,-.08),shadowMat);
+    for(const side of [-1,1]){part(MeshBuilder.CreateSphere('titan burning eye',{diameter:.24,segments:8},scene),new Vector3(side*.28,3.31,-.8),eyeMat);part(MeshBuilder.CreateCylinder('titan horn',{height:1.55,diameterTop:0,diameterBottom:.42,tessellation:7},scene),new Vector3(side*.77,4.05,.08),goldMat,new Vector3(0,0,side*-.48));part(MeshBuilder.CreatePolyhedron('titan shoulder plate',{type:1,size:1.05},scene),new Vector3(side*1.17,2.65,0),stoneLightMat);part(MeshBuilder.CreateCylinder('titan gauntlet',{height:1.55,diameter:.62,tessellation:8},scene),new Vector3(side*1.1,1.72,0),hide);}
   }
-  if(elite||kind==='boss'){
-    const aura=MeshBuilder.CreateTorus('rift aura',{diameter:stats.size*1.7,thickness:.12,tessellation:24},scene);
-    aura.parent=root;aura.position.y=.12;aura.rotation.x=Math.PI/2;aura.material=eliteMat;
-  }
-  const angle=Math.random()*Math.PI*2,r=18+Math.random()*5;
-  root.position.set(player.position.x+Math.cos(angle)*r,0,player.position.z+Math.sin(angle)*r);
-  const foe:Foe={root,hp:maxHp,maxHp,speed:stats.speed*(elite?1.12:1),touch:stats.touch*(elite?1.4:1),xp:stats.xp*(elite?4:1),kind,elite,alive:true,hitCooldown:0};
-  foes.push(foe);
-  return foe;
+  if(elite||kind==='boss'){const aura=part(MeshBuilder.CreateTorus('rift aura',{diameter:stats.size*1.7,thickness:.15,tessellation:32},scene),new Vector3(0,.12,0),eliteMat);aura.rotation.x=Math.PI/2;if(elite)for(let i=0;i<4;i++)part(MeshBuilder.CreateCylinder('elite crown spike',{height:.55,diameterTop:0,diameterBottom:.16,tessellation:6},scene),new Vector3(Math.cos(i*Math.PI/2)*.5,2.4,Math.sin(i*Math.PI/2)*.5),goldMat);}
+  const angle=Math.random()*Math.PI*2,distance=16+Math.random()*4;let spawn=player.position.add(new Vector3(Math.cos(angle)*distance,0,Math.sin(angle)*distance));if(spawn.length()>ARENA_RADIUS-1)spawn=spawn.normalize().scale(ARENA_RADIUS-1);
+  root.position.copyFrom(spawn);const foe:Foe={root,hp:maxHp,maxHp,speed:stats.speed*(elite?1.12:1),touch:stats.touch*(elite?1.4:1),xp:stats.xp*(elite?4:1),kind,elite,alive:true,hitCooldown:0};foes.push(foe);return foe;
 }
 function makeOrb(position:Vector3,value=1) {
   const mesh=MeshBuilder.CreatePolyhedron('mana shard',{type:1,size:value>1?.42:.27},scene);
@@ -334,18 +329,14 @@ const upgrades:Upgrade[]=[
 ];
 function chooseLevelUp() {
   if(pendingLevelUps>0)pendingLevelUps--;
-  paused=true;
-  $('levelup').classList.remove('hidden');
+  paused=true;$('levelup').classList.remove('hidden');
   const wrap=$('upgrades');wrap.innerHTML='';
   const pool=upgrades.slice().sort(()=>Math.random()-.5).slice(0,3);
-  pool.forEach(up=>{
-    const button=document.createElement('button');button.className='upgrade';
-    button.innerHTML='<span class="upgrade-icon">'+up.icon+'</span><strong>'+up.name+'</strong><small>'+up.desc+'</small>';
-    button.addEventListener('click',()=>{
-      up.apply();showToast(up.name);updateHUD();
-      if(pendingLevelUps>0)chooseLevelUp();
-      else{$('levelup').classList.add('hidden');paused=false;}
-    });
+  pool.forEach((up,index)=>{
+    const roll=Math.random(),rarity=roll>.9?'episch':roll>.62?'selten':'gewöhnlich';
+    const button=document.createElement('button');button.className='upgrade upgrade-card rarity-'+rarity;
+    button.innerHTML='<span class="card-rarity">'+rarity+'</span><span class="upgrade-icon">'+up.icon+'</span><strong>'+up.name+'</strong><small>'+up.desc+'</small><em>KARTE '+(index+1)+'</em>';
+    button.addEventListener('click',()=>{up.apply();showToast(up.name);updateHUD();if(pendingLevelUps>0)chooseLevelUp();else{$('levelup').classList.add('hidden');paused=false;}});
     wrap.append(button);
   });
 }
@@ -460,11 +451,14 @@ engine.runRenderLoop(()=>{
   const dt=Math.min(engine.getDeltaTime()/1000,.04);
   if(running&&!paused){
     elapsed+=dt;spawnTimer+=dt;fireTimer+=dt;frostTimer+=dt;lightningTimer+=dt;invulnerability=Math.max(0,invulnerability-dt);eliteTimer-=dt;
-    const x=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+joyX;
-    const z=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0)+joyZ;
-    const move=new Vector3(x,0,z);if(move.length()>1)move.normalize();
+    const horizontal=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+joyX;
+    const vertical=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0)+joyZ;
+    const screenRight=new Vector3(-Math.sin(camera.alpha),0,Math.cos(camera.alpha));
+    const screenUp=new Vector3(-Math.cos(camera.alpha),0,-Math.sin(camera.alpha));
+    const move=screenRight.scale(horizontal).addInPlace(screenUp.scale(-vertical));if(move.length()>1)move.normalize();
     player.position.addInPlace(move.scale(moveSpeed*dt));
-    player.position.x=Math.max(-48,Math.min(48,player.position.x));player.position.z=Math.max(-48,Math.min(48,player.position.z));
+    const radial=Math.hypot(player.position.x,player.position.z);
+    if(radial>ARENA_RADIUS-1.2){const edge=player.position.normalize().scale(ARENA_RADIUS-1.2);player.position.x=edge.x;player.position.z=edge.z;}
     player.position.y=Math.sin(elapsed*3.1)*.045;
     if(move.lengthSquared()>.01)player.rotation.y=Math.atan2(move.x,move.z);
     camera.setTarget(Vector3.Lerp(camera.getTarget(),player.position,Math.min(1,dt*4)));
