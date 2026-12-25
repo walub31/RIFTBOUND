@@ -1,0 +1,64 @@
+RIFTBOUND – THIRD-PARTY NOTICES
+Copyright (c) 2026 RIFTBOUND Project
+
+PROJECT CONTENT
+Original RIFTBOUND game code, game logic, UI, and procedurally generated
+scene geometry and ground texture are identified as © 2026 RIFTBOUND.
+The project is independent and is not affiliated with The Spell Brigade,
+Spellbreak, or their publishers/rightsholders. It does not include original
+models, textures, sound recordings, music, or logos from those games.
+
+BABYLON.JS
+Babylon.js
+Copyright 2023 The Babylon.js team
+Licensed under the Apache License, Version 2.0.
+Full license: ./licenses/Apache-2.0.txt
+Source: https://github.com/BabylonJS/Babylon.js
+
+Babylon.js
+Copyright 2023 The Babylon.js team
+
+The following components are included in this package:
+
+Draco Compression [v1.5.6](https://github.com/google/draco/tree/1.5.6)
+https://github.com/google/draco
+Licensed under the Apache 2.0 License
+
+Basis transcoder
+Copyright 2024 The Khronos Group (https://www.khronos.org/),
+Licensed under the Apache 2.0 license.
+
+GLSLang [v11.8.0](https://github.com/KhronosGroup/glslang/releases/tag/11.8.0)
+Copyright 2024 The Khronos Group (https://www.khronos.org/),
+Licensed under the Apache 2.0 license.
+
+TWGSL (https://github.com/BabylonJS/twgsl)
+Copyright 20221-2024 The Babylon.js team
+Licensed under the Apache 2.0 License
+
+meshoptimizer (https://github.com/zeux/meshoptimizer)
+Copyright (c) 2016-2026 Arseny Kapoulkine
+Licensed under the MIT License
+
+
+DM SANS
+Copyright 2014 The DM Sans Project Authors
+Licensed under the SIL Open Font License, Version 1.1.
+Full license: ./licenses/OFL-DM-Sans-1.1.txt
+Source: https://github.com/googlefonts/dm-fonts
+
+MARCELLUS
+Copyright (c) 2012 Brian J. Bonislawsky DBA Astigmatic (AOETI)
+Reserved Font Name: Marcellus
+Licensed under the SIL Open Font License, Version 1.1.
+Full license: ./licenses/OFL-Marcellus-1.1.txt
+Source: https://fonts.google.com/specimen/Marcellus
+
+MESHOPTIMIZER
+Copyright (c) 2016-2026 Arseny Kapoulkine
+Licensed under the MIT License.
+Full license: ./licenses/MIT-meshoptimizer.txt
+Source: https://github.com/zeux/meshoptimizer
+
+The listed third-party components retain their respective copyrights
+and licenses. RIFTBOUND's project notice does not replace those licenses.
