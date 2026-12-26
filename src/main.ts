@@ -376,14 +376,35 @@ function cloneHeroAnimations(sourceGroups:AnimationGroup[],skeleton:Skeleton,her
 }
 function createHeroElementFx(){
  heroElementFx.forEach(mesh=>mesh.dispose());heroElementFx.length=0;heroElementFxBaseY.length=0;heroFxMaterial?.dispose();
- heroFxMaterial=material('hero elemental aura',selectedHero.trim,selectedHero.trim.scale(.34),.82);
- const ring=MeshBuilder.CreateTorus('hero elemental ground sigil',{diameter:2.05,thickness:.075,tessellation:40},scene);
- ring.parent=player;ring.position.set(0,.12,0);ring.rotation.x=Math.PI/2;ring.material=heroFxMaterial;
- heroElementFx.push(ring);heroElementFxBaseY.push(.12);
- for(let i=0;i<3;i++){const shard=MeshBuilder.CreatePolyhedron('floating elemental rune',{type:1,size:.16},scene);shard.parent=player;shard.position.set(Math.cos(i*Math.PI*2/3)*.72,1.72+Math.sin(i*Math.PI*2/3)*.11,Math.sin(i*Math.PI*2/3)*.42);shard.material=heroFxMaterial;heroElementFx.push(shard);heroElementFxBaseY.push(shard.position.y);}
+ const accent=selectedHero.id==='ignis'?fireMat:selectedHero.id==='frost'?iceMat:violetMat;
+ heroFxMaterial=material('hero elemental aura',selectedHero.trim,selectedHero.trim.scale(.42),.86);
+ const groundSigil=MeshBuilder.CreateTorus('hero elemental ground sigil',{diameter:2.35,thickness:.085,tessellation:48},scene);
+ groundSigil.parent=player;groundSigil.position.set(0,.12,0);groundSigil.rotation.x=Math.PI/2;groundSigil.material=heroFxMaterial;
+ heroElementFx.push(groundSigil);heroElementFxBaseY.push(.12);
+ const waistHalo=MeshBuilder.CreateTorus('hero floating elemental halo',{diameter:2.15,thickness:.065,tessellation:40},scene);
+ waistHalo.parent=player;waistHalo.position.set(0,1.15,0);waistHalo.rotation.set(Math.PI/2,.2,.3);waistHalo.material=accent;
+ heroElementFx.push(waistHalo);heroElementFxBaseY.push(1.15);
+ const shardCount=selectedHero.id==='noctis'?7:6;
+ for(let i=0;i<shardCount;i++){
+  const shard=MeshBuilder.CreatePolyhedron('hero signature elemental fragment',{type:selectedHero.id==='frost'?2:1,size:selectedHero.id==='ignis'?.23:.2},scene);
+  shard.parent=player;shard.material=accent;shard.isPickable=false;
+  const phase=i*Math.PI*2/shardCount;
+  shard.position.set(Math.cos(phase)*1.12,1.52+Math.sin(phase*2)*.14,Math.sin(phase)*.72);
+  heroElementFx.push(shard);heroElementFxBaseY.push(shard.position.y);
+ }
 }
 function updateHeroElementFx(time:number){
- heroElementFx.forEach((mesh,index)=>{if(index===0){mesh.rotation.z=time*.16;return;}const phase=time*.92+(index-1)*Math.PI*2/3;mesh.position.x=Math.cos(phase)*.72;mesh.position.z=Math.sin(phase)*.42;mesh.position.y=heroElementFxBaseY[index]+Math.sin(time*2.1+index)*.09;mesh.rotation.set(time*.35+index,time*.62+index*.8,time*.48);});
+ const shardCount=Math.max(1,heroElementFx.length-2);
+ heroElementFx.forEach((mesh,index)=>{
+  if(index===0){mesh.rotation.z=time*.19;mesh.scaling.setAll(1+Math.sin(time*1.6)*.035);return;}
+  if(index===1){mesh.rotation.y=time*.48;mesh.rotation.z=.3+Math.sin(time*.7)*.12;mesh.scaling.setAll(1+Math.sin(time*1.3)*.045);return;}
+  const shardIndex=index-2,phase=time*(selectedHero.id==='ignis'?1.45:selectedHero.id==='noctis'?.68:.92)+shardIndex*Math.PI*2/shardCount;
+  const radius=selectedHero.id==='noctis'?1.24:1.12;
+  mesh.position.x=Math.cos(phase)*radius;
+  mesh.position.z=Math.sin(phase)*.74;
+  mesh.position.y=heroElementFxBaseY[index]+Math.sin(time*2.15+shardIndex)*.22;
+  mesh.rotation.set(time*.55+shardIndex,time*.82+shardIndex*.7,time*.6);
+ });
 }
 const lowerBodyJointNames=["hips","upperleg.l","lowerleg.l","foot.l","toes.l","upperleg.r","lowerleg.r","foot.r","toes.r","kneeIK.l","control-toe-roll.l","control-heel-roll.l","control-foot-roll.l","heelIK.l","IK-foot.l","IK-toe.l","kneeIK.r","control-toe-roll.r","control-heel-roll.r","control-foot-roll.r","heelIK.r","IK-foot.r","IK-toe.r"];
 const upperBodyJointNames=["spine","chest","upperarm.l","lowerarm.l","wrist.l","hand.l","handslot.l","upperarm.r","lowerarm.r","wrist.r","hand.r","handslot.r","head","elbowIK.l","handIK.l","elbowIK.r","handIK.r"];
@@ -1257,7 +1278,7 @@ engine.runRenderLoop(()=>{
 window.addEventListener('resize',()=>engine.resize());
 (window as Window & { __RIFTBOUND_BOOTED__?: boolean }).__RIFTBOUND_BOOTED__ = true;
 
-const BUILD_VERSION='0.11.0';
+const BUILD_VERSION='0.12.0';
 type SettingsOrigin='menu'|'pause';
 let settingsOrigin:SettingsOrigin='menu';
 let updateAvailable=false;

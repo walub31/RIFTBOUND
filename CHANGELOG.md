@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0] – 2026-12-26
+- Reworked hero auras with a brighter ground sigil, animated waist halo, and class-specific orbiting elemental fragments.
+- Ignis now radiates ember fragments, Frost orbits glacial shards, and Noctis carries a wider, slower void constellation.
+- Added gentle pulsing and individualized orbit speeds while keeping the aura parented to the player rig.
+- Kept the larger Cursed Forest, outer biomes, Rift Convergence events, all three Rift Blessings, existing hero GLBs, animations, and progression.
+- Updated visible version, package version, manifest, and service-worker cache to 0.12.0.
+
 ## [0.11.0] – 2026-12-26
 - Expanded the playable Cursed Forest radius from 43 to 58 world units and widened the ground mesh to 164 units.
 - Increased outer vegetation, grasses, rocks, and forest instances to fill the new playable areas while preserving landmark clearings.
