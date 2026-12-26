@@ -1,7 +1,7 @@
 {
   "name": "riftbound-spell-survivors",
   "private": true,
-  "version": "0.8.1",
+  "version": "0.8.2",
   "type": "module",
   "scripts": {
     "assets:sync": "node scripts/sync-hero-assets.mjs && node scripts/sync-forest-assets.mjs",

@@ -440,6 +440,7 @@ const orbs: Orb[] = [];
 const effects: Effect[] = [];
 let autoMoveEnabled=safeGet('riftbound-auto-move','false')==='true';
 let autoMoveVector=new Vector3(1,0,0);
+let autoMoveTargetOrb:Orb|null=null;
 type MetaKey='power'|'vitality'|'haste';
 type MetaLevels={power:number;vitality:number;haste:number};
 function loadMeta():MetaLevels {
@@ -486,14 +487,20 @@ window.addEventListener('blur',stopJoystick);
 
 function getAutoMoveDirection(dt:number):Vector3{
  const position=new Vector3(player.position.x,0,player.position.z);
- let closestOrb:Orb|null=null,closestDistance=Infinity;
- for(const orb of orbs){
-  const distance=Vector3.DistanceSquared(position,new Vector3(orb.mesh.position.x,0,orb.mesh.position.z));
-  if(distance<closestDistance){closestDistance=distance;closestOrb=orb;}
+
+ // Keep one crystal destination until it is collected. Re-targeting every
+ // frame made the mage zig-zag whenever a new crystal appeared nearby.
+ if(!autoMoveTargetOrb||!orbs.includes(autoMoveTargetOrb)){
+  autoMoveTargetOrb=null;
+  let closestDistance=Infinity;
+  for(const orb of orbs){
+   const distance=Vector3.DistanceSquared(position,new Vector3(orb.mesh.position.x,0,orb.mesh.position.z));
+   if(distance<closestDistance){closestDistance=distance;autoMoveTargetOrb=orb;}
+  }
  }
  const desired=new Vector3();
- if(closestOrb&&closestDistance<36*36){
-  const toOrb=new Vector3(closestOrb.mesh.position.x-position.x,0,closestOrb.mesh.position.z-position.z);
+ if(autoMoveTargetOrb){
+  const toOrb=new Vector3(autoMoveTargetOrb.mesh.position.x-position.x,0,autoMoveTargetOrb.mesh.position.z-position.z);
   if(toOrb.lengthSquared()>1.4)desired.addInPlace(toOrb.normalize().scale(1.15));
  }
  const radius=position.length();
@@ -501,13 +508,15 @@ function getAutoMoveDirection(dt:number):Vector3{
  const tangent=new Vector3(radial.z,0,-radial.x);
  desired.addInPlace(tangent.scale(.32));
  desired.addInPlace(radial.scale(-.14));
+ // Dodge only at close range. Distant enemies must not constantly pull the
+ // movement heading around while the auto-attacks independently target them.
  for(const foe of foes){
   if(!foe.alive)continue;
   const away=new Vector3(position.x-foe.root.position.x,0,position.z-foe.root.position.z);
   const distance=away.length();
-  if(distance<9&&distance>.001){
-   const danger=(9-distance)/9;
-   desired.addInPlace(away.scale((1/distance)*danger*danger*5.2));
+  if(distance<5.4&&distance>.001){
+   const danger=(5.4-distance)/5.4;
+   desired.addInPlace(away.scale((1/distance)*danger*danger*3.2));
   }
  }
  if(radius>34){
@@ -516,9 +525,18 @@ function getAutoMoveDirection(dt:number):Vector3{
  }
  if(desired.lengthSquared()<.025)desired.addInPlace(tangent);
  desired.normalize();
- autoMoveVector=Vector3.Lerp(autoMoveVector,desired,Math.min(1,dt*3.8));
+ // Deliberately slow steering so movement is a readable path, not enemy tracking.
+ autoMoveVector=Vector3.Lerp(autoMoveVector,desired,Math.min(1,dt*1.45));
  if(autoMoveVector.lengthSquared()<.01)autoMoveVector.copyFrom(desired);
  return autoMoveVector.normalize();
+}
+function updatePlayerFacing(move:Vector3,dt:number){
+ // The whole character faces travel direction only. Auto-attacks never turn
+ // the body toward a target; projectiles continue to home in independently.
+ if(move.lengthSquared()<.025)return;
+ const targetYaw=Math.atan2(-move.x,-move.z);
+ const delta=Math.atan2(Math.sin(targetYaw-player.rotation.y),Math.cos(targetYaw-player.rotation.y));
+ player.rotation.y+=delta*Math.min(1,dt*6.2);
 }
 function updateAutoMoveButton(){
  const button=$<HTMLButtonElement>('autoMoveButton');
@@ -730,7 +748,7 @@ function clearRunObjects() {
   effects.splice(0).forEach(e=>e.mesh.dispose());
 }
 function resetRun() {
-  clearRunObjects();player.position.set(0,0,0);camera.setTarget(Vector3.Zero());if(activeHeroModel){activeHeroModel.animationGroups.forEach(group=>group.stop());activeHeroModel.actionPlaying=false;activeHeroModel.currentAnimation='';activeHeroModel.actionToken++;}heroIsMoving=false;playHeroLocomotion();
+  clearRunObjects();autoMoveTargetOrb=null;autoMoveVector.set(1,0,0);player.position.set(0,0,0);camera.setTarget(Vector3.Zero());if(activeHeroModel){activeHeroModel.animationGroups.forEach(group=>group.stop());activeHeroModel.actionPlaying=false;activeHeroModel.currentAnimation='';activeHeroModel.actionToken++;}heroIsMoving=false;playHeroLocomotion();
   elapsed=0;maxHp=100+metaLevels.vitality*12;hp=maxHp;level=1;xp=0;xpNeed=7;kills=0;runGold=0;pendingLevelUps=0;
   moveSpeed=6.2;fireDamage=(selectedHero.id==='ignis'?15:12)*(1+metaLevels.power*.075);fireRate=Math.max(.55,1.05-metaLevels.haste*.035);projectileCount=1;magnetRadius=5.5;
   frostDamage=(selectedHero.id==='frost'?20:15)*(1+metaLevels.power*.075);frostCooldown=8.5;frostRadius=5.5;lightningDamage=13*(1+metaLevels.power*.075);lightningTargets=3;
@@ -842,7 +860,7 @@ engine.runRenderLoop(()=>{
     const radial=Math.hypot(player.position.x,player.position.z);
     if(radial>ARENA_RADIUS-1.2){const edge=player.position.normalize().scale(ARENA_RADIUS-1.2);player.position.x=edge.x;player.position.z=edge.z;}
     const moving=move.lengthSquared()>.015;
-    if(move.lengthSquared()>.01)player.rotation.y=Math.atan2(-move.x,-move.z);
+    updatePlayerFacing(move,dt);
     heroIsMoving=moving;
     playHeroLocomotion();
     camera.setTarget(Vector3.Lerp(camera.getTarget(),player.position,Math.min(1,dt*4)));
@@ -940,7 +958,7 @@ engine.runRenderLoop(()=>{
 window.addEventListener('resize',()=>engine.resize());
 (window as Window & { __RIFTBOUND_BOOTED__?: boolean }).__RIFTBOUND_BOOTED__ = true;
 
-const BUILD_VERSION='0.8.1';
+const BUILD_VERSION='0.8.2';
 type SettingsOrigin='menu'|'pause';
 let settingsOrigin:SettingsOrigin='menu';
 let updateAvailable=false;

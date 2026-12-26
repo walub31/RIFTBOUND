@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.8.2] – 2026-12-26
+- Fixed erratic character turning during automatic attacks by decoupling body facing from enemy target selection.
+- The full character now faces only its current movement direction, with smooth yaw interpolation instead of immediate rotation.
+- Automatic fire, chain lightning, and frost targeting no longer request a body turn toward enemies; projectiles and effects still target enemies.
+- AUTO MOVE now keeps one experience crystal as its destination until that crystal is collected, avoiding frame-by-frame target switching.
+- Reduced continuous enemy repulsion to close-range emergency dodging and softened steering changes for a more stable running path.
+- Reset the auto-navigation target and heading cleanly at the start of every expedition.
+- Preserved animation layers, combat, map, upgrades, progression, existing saves, and both PWA entry paths.
+- Aligned app, package, manifest, and service-worker versions to 0.8.2.
+
 ## [0.8.1] – 2026-12-26
 - Fixed the attack/movement animation conflict with real skeleton-layer masks rather than suppressing spell animations while moving.
 - Idle and Running_A clips now animate the lower-body rig only; Spellcast_Shoot and Spellcast_Raise animate the upper-body rig only.
