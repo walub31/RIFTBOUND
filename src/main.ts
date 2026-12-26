@@ -443,7 +443,8 @@ function killEnemy(foe:Foe) {
 function nearestEnemies(limit=1):Foe[] {
   return foes.filter(f=>f.alive).sort((a,b)=>Vector3.DistanceSquared(a.root.position,player.position)-Vector3.DistanceSquared(b.root.position,player.position)).slice(0,limit);
 }
-function shoot(target:Foe) {\n  playHeroAction('Spellcast_Shoot');
+function shoot(target:Foe) {
+  playHeroAction('Spellcast_Shoot');
   for(let n=0;n<projectileCount;n++){
     const bolt=MeshBuilder.CreatePolyhedron('glowing firebolt',{type:1,size:.28},scene);
     bolt.material=fireMat;
@@ -457,7 +458,8 @@ function shoot(target:Foe) {\n  playHeroAction('Spellcast_Shoot');
     projectiles.push({mesh:bolt,target,damage:fireDamage*(n===0?1:.72)*critical,speed:13,life:3.5});
   }
 }
-function chainLightning() {\n  playHeroAction('Spellcast_Shoot');
+function chainLightning() {
+  playHeroAction('Spellcast_Shoot');
   const targets=nearestEnemies(lightningTargets);
   if(!targets.length)return;
   let previous=player.position.add(new Vector3(0,1.2,0));
@@ -473,7 +475,8 @@ function chainLightning() {\n  playHeroAction('Spellcast_Shoot');
     previous=end;
   });
 }
-function frostNova() {\n  playHeroAction('Spellcast_Raise');
+function frostNova() {
+  playHeroAction('Spellcast_Raise');
   const radius=frostRadius;
   makeRing(player.position,radius*2,iceMat);
   foes.slice().forEach(foe=>{
