@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.11.0] – 2026-12-26
+- Expanded the playable Cursed Forest radius from 43 to 58 world units and widened the ground mesh to 164 units.
+- Increased outer vegetation, grasses, rocks, and forest instances to fill the new playable areas while preserving landmark clearings.
+- Added an outer treeline beyond the playable boundary for a stronger sense of depth.
+- Added three fully built outer landmarks: Sunken Causeway, Stormspire, and Ashen Crown.
+- Increased the camera's starting distance slightly for a more readable view of the larger battlefield.
+- Added the optional Rift Convergence event at rotating outer landmarks, first opening at 00:48 and returning during a run.
+- Each convergence opens a 56-second combat challenge: stand within the rune circle to stabilize the portal while enemies spawn from the site and kills within the area accelerate progress.
+- Successful stabilization pauses the run and presents three Rift Blessing choices.
+- Added Astral Orbit: spectral shards orbit the hero and damage nearby enemies; ranks add shards and damage.
+- Added Echo Pulse: periodic radial damage and brief enemy stuns, with stronger effects at higher ranks.
+- Added Soul Bloom: kill streaks restore health, with more frequent and stronger healing at higher ranks; the first rank also grants an immediate heal.
+- Rift Blessings are run-scoped, stack to three ranks, and reset on a new expedition; persistent Runegold and existing meta saves remain unchanged.
+- Event enemies spawn around the active landmark and are capped by the existing enemy population limit.
+- Updated event HUD, reward draft, service-worker cache, manifest, app, package, and visible version to 0.11.0.
+- Retained legacy /dist/ PWA entry compatibility.
+
 ## [0.10.0] – 2026-12-26
 - Replaced all three playable hero meshes with the brighter, more expressive KayKit Adventurers 2.0 characters: Knight, Mage, and Hooded Rogue.
 - Kept the character identities and gameplay passives, while renaming their role titles to Ember Knight, Frostweaver, and Voidstalker.

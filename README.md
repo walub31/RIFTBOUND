@@ -1,8 +1,8 @@
 # RIFTBOUND — Spell Survivors
 
-**Version: 0.10.0**
+**Version: 0.11.0**
 
-A single-map, stylized 3D survivors game for browser and PWA. The Cursed Forest is now a much larger playable realm with several distinct landmarks.
+A single-map, stylized 3D survivors game for browser and PWA. The Cursed Forest now spans a 58-unit playable radius with a deeper outer treeline, expanded ground texture, and three outer biomes.
 
 ## Visual direction
 
@@ -13,7 +13,9 @@ RIFTBOUND uses an original, colorful storybook-fantasy direction: oversized read
 - Three playable, fully rigged Adventurers 2.0 GLB heroes: Ignis (Knight), Frost (Mage), and Noctis (Hooded Rogue).
 - Each hero uses a 23-joint Rig_Medium skin with textured armor, robes, capes, hoods, helmet, and distinct silhouettes.
 - Idle, running, upper-body spellcasting, cheer, and defeat animations are retargeted from the matching KayKit Adventurers 1.0 rig by shared joint names; running continues while spells are cast.
-- Expanded Cursed Forest arena with roughly twice the previous playable diameter.
+- Expanded Cursed Forest arena from a 43-unit to a 58-unit playable radius, with the old landmark ring preserved and three new outer landmarks: Sunken Causeway, Stormspire, and Ashen Crown.
+- Added the optional Rift Convergence world event: defend and stabilize rotating outer portals under escalating enemy pressure to earn a choice of run-only Rift Blessings.
+- Added three stackable Rift Blessings: Astral Orbit, Echo Pulse, and Soul Bloom, each with three ranks and distinct combat effects.
 - Distinct landmarks: Crystal Grove, Ruined Observatory, Moonwell, and the Ancient Rift Gate.
 - Camera-relative mobile joystick and keyboard controls.
 - Player heading follows the glTF +Z forward axis, so the mage visually faces the actual movement direction.

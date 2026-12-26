@@ -1,4 +1,4 @@
 {
- "name":"RIFTBOUND – Spell Survivors","short_name":"RIFTBOUND","description":"A colorful stylized 3D survivor adventure in the Cursed Forest.","lang":"en-US","start_url":"./?v=0.10.0","scope":"./","display":"standalone","orientation":"any","background_color":"#101524","theme_color":"#101524",
+ "name":"RIFTBOUND – Spell Survivors","short_name":"RIFTBOUND","description":"A colorful stylized 3D survivor adventure in the Cursed Forest.","lang":"en-US","start_url":"./?v=0.11.0","scope":"./","display":"standalone","orientation":"any","background_color":"#101524","theme_color":"#101524",
  "icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
 }

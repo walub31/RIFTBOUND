@@ -218,3 +218,36 @@ h1{font:clamp(42px,8vw,60px)/.95 Marcellus,serif;letter-spacing:.04em;margin:8px
  .hero-card em{font-size:6px;letter-spacing:.09em}
  .hero-card small{font-size:7px;line-height:1.3;margin-top:6px}
 }
+
+/* RIFTBOUND 0.11.0 — expanded outer forest and living Rift Convergence events */
+#riftEventHud{position:absolute;z-index:3;top:122px;left:50%;transform:translateX(-50%);width:min(360px,72vw);padding:9px 13px 8px;border:1px solid #c5a5ff55;border-radius:13px;background:linear-gradient(115deg,#101527ed,#172234e8);box-shadow:0 6px 24px #0005,0 0 22px #8e6be32b;text-align:center;pointer-events:none}
+.rift-event-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#e5d6ff;font-size:8px;font-weight:900;letter-spacing:.13em}
+.rift-event-heading strong{color:#ffe0a2;font-size:10px;font-variant-numeric:tabular-nums}
+.rift-event-bar{height:6px;margin:7px 0 5px;border-radius:9px;background:#ffffff20;overflow:hidden}
+.rift-event-bar i{display:block;width:0;height:100%;border-radius:9px;background:linear-gradient(90deg,#7a59e7,#72d9ef,#f5d17b);box-shadow:0 0 12px #a88aff;transition:width .12s}
+#riftEventHint{font-size:7px;font-weight:800;letter-spacing:.12em;color:#b8c5d5}
+#riftEventHud:not(.hidden)~#bossHud{top:176px}
+.rift-reward-panel{width:min(580px,100%);max-height:calc(100dvh - 26px);overflow-y:auto}
+.rift-reward-panel .sigil{color:#c6a9ff;text-shadow:0 0 26px #a47aff}
+#riftRewardCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.rift-reward-card{position:relative;display:flex;flex-direction:column;align-items:center;min-height:188px;padding:12px 10px 11px;border:1px solid #b89cff66;border-radius:15px;background:linear-gradient(155deg,#30264f,#121b2c);color:#f4eedf;box-shadow:inset 0 1px 0 #ffffff20,0 9px 24px #0003;text-align:center;cursor:pointer}
+.rift-reward-card::before{content:'';position:absolute;inset:0 0 auto;height:3px;border-radius:15px 15px 0 0;background:linear-gradient(90deg,#8b6be9,#6bd3ed,#f2d189)}
+.rift-reward-card:active{transform:translateY(1px) scale(.99)}
+.rift-reward-rarity{font-size:7px;font-weight:900;letter-spacing:.12em;color:#dfc8ff}
+.rift-reward-icon{display:grid;place-items:center;width:47px;height:47px;margin:13px auto 9px;border:1px solid #cfb3ff66;border-radius:15px;background:radial-gradient(circle,#9d77ff3d,#9d77ff08);font-size:27px;color:#e6d4ff;text-shadow:0 0 15px #ae8bff}
+.rift-reward-card strong{font:15px Marcellus,serif;letter-spacing:.035em}
+.rift-reward-card small{margin-top:7px;font-size:9px;line-height:1.42;color:#b9c3d1}
+.rift-reward-card em{margin-top:auto;padding-top:10px;font:900 7px 'DM Sans',sans-serif;letter-spacing:.12em;color:#f0d596;font-style:normal}
+@media(max-width:620px){
+ #riftEventHud{top:116px;width:min(330px,78vw);padding:8px 11px}
+ #riftRewardCards{grid-template-columns:1fr;gap:7px;margin-top:12px}
+ .rift-reward-panel{padding:18px 14px}
+ .rift-reward-panel h2{margin:5px 0}
+ .rift-reward-panel>p{font-size:10px;margin:6px 0}
+ .rift-reward-card{min-height:105px;display:grid;grid-template-columns:40px 1fr;grid-template-rows:auto auto 1fr;column-gap:9px;padding:8px 10px;text-align:left}
+ .rift-reward-rarity{grid-column:2;grid-row:1;font-size:6px}
+ .rift-reward-icon{grid-column:1;grid-row:1/4;width:36px;height:36px;margin:0;font-size:20px;border-radius:11px}
+ .rift-reward-card strong{grid-column:2;grid-row:2;font-size:13px}
+ .rift-reward-card small{grid-column:2;grid-row:3;margin-top:2px;font-size:8px;line-height:1.25}
+ .rift-reward-card em{grid-column:2;grid-row:4;padding-top:4px;font-size:6px}
+}
