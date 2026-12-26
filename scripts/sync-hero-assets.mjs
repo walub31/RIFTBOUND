@@ -81,6 +81,6 @@ const provenance = [
   '- Creator: https://kaylousberg.com/',
   '',
   'Attribution is not mandatory under CC0; RIFTBOUND records the source and credits for clarity.'
-].join('\\n') + '\\n';
+].join('\n') + '\n';
 await writeFile(join(OUTPUT_DIR, 'PROVENANCE.md'), provenance, 'utf8');
 console.log('RIFTBOUND Adventurers 2.0 hero models and compatible animation donor are ready.');
