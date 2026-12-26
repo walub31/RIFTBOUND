@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.16.0] – 2026-12-26
+- Reworked the gameplay camera from the previous shallow .92-radian orbit angle to a steeper .66-radian top-down perspective inspired by The Spell Brigade.
+- Pulled the camera back to 40.5 world units on mobile and 38.5 on wider screens so more enemy formations, terrain, and spell zones remain visible.
+- Tuned the mobile and desktop field of view independently while retaining perspective depth.
+- Added a smooth 3.2-unit forward look-ahead so the hero sits slightly below screen centre and more of the path ahead stays visible.
+- Kept the camera azimuth fixed and inputs disabled, preserving consistent joystick, keyboard, AUTO MOVE, and Rift waypoint directions.
+- Reset the camera focus to the new framing at the start of each expedition.
+- Updated runtime, app, package, manifest, and service-worker versions to 0.16.0.
+- Retained all 0.15.0 world art, lighting, particles, enemy effects, save data, Rift systems, and legacy PWA path.
+
+# Changelog
+
 ## [0.15.0] – 2026-12-26
 - Expanded the enchanted forest's visual dressing with more varied KayKit tree, bush, grass, and rock instances while preserving all landmark clearings.
 - Added subtle wind movement to the outer canopy trees and the instanced forest canopy.

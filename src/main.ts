@@ -37,9 +37,19 @@ scene.clearColor = new Color4(.035,.065,.067,1);
 scene.fogMode = Scene.FOGMODE_EXP;
 scene.fogColor = new Color3(.075,.125,.12);
 scene.fogDensity = .00265;
-const camera = new ArcRotateCamera('camera', -Math.PI/2, .92, 35, Vector3.Zero(), scene);
-camera.lowerRadiusLimit = 31;camera.upperRadiusLimit = 43;
+// Spell Brigade-inspired gameplay framing: steeper tactical top-down view,
+// pulled back far enough to read enemy packs and spell zones around the hero.
+// Keep the camera azimuth fixed so touch/keyboard movement stays predictable.
+const isMobileViewport=window.matchMedia('(max-width: 760px)').matches;
+const CAMERA_BETA=.66;
+const CAMERA_RADIUS=isMobileViewport?40.5:38.5;
+const CAMERA_LOOK_AHEAD=3.2;
+const camera = new ArcRotateCamera('camera', -Math.PI/2, CAMERA_BETA, CAMERA_RADIUS, Vector3.Zero(), scene);
+camera.lowerRadiusLimit = 36;camera.upperRadiusLimit = 46;
+camera.fov=isMobileViewport ? .86 : .82;
+camera.minZ=.1;camera.maxZ=360;
 camera.inputs.clear();
+const cameraLookAhead=new Vector3(-Math.cos(camera.alpha)*CAMERA_LOOK_AHEAD,0,-Math.sin(camera.alpha)*CAMERA_LOOK_AHEAD);
 const ambient = new HemisphericLight('forest-ambient', new Vector3(0,1,0), scene);
 ambient.intensity=1.32;ambient.diffuse=new Color3(1,.99,.94);ambient.groundColor=new Color3(.23,.3,.25);
 const moon = new DirectionalLight('storybook key light',new Vector3(-.4,-1,.3),scene);moon.position.set(12,24,-9);moon.intensity=1.78;moon.diffuse=new Color3(1,.91,.77);
@@ -1198,7 +1208,7 @@ function clearRunObjects() {
   effects.splice(0).forEach(e=>e.mesh.dispose());
 }
 function resetRun() {
-  clearRunObjects();autoMoveTargetOrb=null;autoMoveVector.set(1,0,0);player.position.set(0,0,0);camera.setTarget(Vector3.Zero());if(activeHeroModel){activeHeroModel.animationGroups.forEach(group=>group.stop());activeHeroModel.actionPlaying=false;activeHeroModel.currentAnimation='';activeHeroModel.actionToken++;}heroIsMoving=false;playHeroLocomotion();
+  clearRunObjects();autoMoveTargetOrb=null;autoMoveVector.set(1,0,0);player.position.set(0,0,0);camera.setTarget(cameraLookAhead.clone());if(activeHeroModel){activeHeroModel.animationGroups.forEach(group=>group.stop());activeHeroModel.actionPlaying=false;activeHeroModel.currentAnimation='';activeHeroModel.actionToken++;}heroIsMoving=false;playHeroLocomotion();
   skillRanks={fire:0,storm:0,frost:0};utilityRanks={};evolvedSkills={inferno:false,tempest:false,absoluteZero:false,steamConflux:false,voltaicEmber:false,frozenCircuit:false};
   runBlessings={astralOrbit:0,echoPulse:0,soulBloom:0};astralOrbitClock=0;astralOrbitDamageTimer=0;echoPulseTimer=11;
   riftEventsStarted=0;nextRiftEventAt=48;
@@ -1319,7 +1329,8 @@ engine.runRenderLoop(()=>{
     updatePlayerFacing(move,dt);
     heroIsMoving=moving;
     playHeroLocomotion();
-    camera.setTarget(Vector3.Lerp(camera.getTarget(),player.position,Math.min(1,dt*4)));
+    const cameraFocus=player.position.add(cameraLookAhead);
+    camera.setTarget(Vector3.Lerp(camera.getTarget(),cameraFocus,Math.min(1,dt*3.25)));
 
     const normalInterval=Math.max(.48,1.28-elapsed*.0012);
     if(elapsed<300&&spawnTimer>=normalInterval&&foes.length<34){
@@ -1445,7 +1456,7 @@ engine.runRenderLoop(()=>{
 window.addEventListener('resize',()=>engine.resize());
 (window as Window & { __RIFTBOUND_BOOTED__?: boolean }).__RIFTBOUND_BOOTED__ = true;
 
-const BUILD_VERSION='0.15.0';
+const BUILD_VERSION='0.16.0';
 type SettingsOrigin='menu'|'pause';
 let settingsOrigin:SettingsOrigin='menu';
 let updateAvailable=false;

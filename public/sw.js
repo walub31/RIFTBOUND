@@ -1,4 +1,4 @@
-const BUILD_VERSION='0.15.0';
+const BUILD_VERSION='0.16.0';
 const SCOPE_PATH=new URL(self.registration.scope).pathname;
 const SCOPE_ID=SCOPE_PATH.includes('/dist/')?'dist':'root';
 const CACHE_PREFIX='riftbound-shell-'+SCOPE_ID+'-';
