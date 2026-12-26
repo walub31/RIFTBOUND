@@ -62,3 +62,13 @@ Source: https://github.com/zeux/meshoptimizer
 
 The listed third-party components retain their respective copyrights
 and licenses. RIFTBOUND's project notice does not replace those licenses.
+
+
+KAYKIT — ADVENTURERS CHARACTER PACK 1.0
+Created and distributed by Kay Lousberg (KayKit).
+Source: https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0
+Models used: Knight.glb, Mage.glb, Rogue_Hooded.glb.
+License: Creative Commons Zero (CC0 1.0).
+The original pack license is included as ./licenses/KayKit-Adventurers-1.0-LICENSE.txt.
+Model-to-character mapping and pinned source revision are documented in
+./models/heroes/PROVENANCE.md.
