@@ -91,7 +91,7 @@ h1{font:clamp(42px,8vw,60px)/.95 Marcellus,serif;letter-spacing:.04em;margin:8px
 
 /* RIFTBOUND 0.5.0 — vibrant storybook-fantasy visual pass */
 #game{background:#1b2630}
-#renderCanvas{background:radial-gradient(ellipse at 48% 42%,#75936a 0%,#385b4c 65%,#243d3c 100%)}
+#renderCanvas{background:radial-gradient(ellipse at 48% 42%,#91ad72 0%,#52775a 48%,#254b49 100%)}
 .panel{border-color:rgba(245,198,116,.36);background:linear-gradient(145deg,#293847f7,#111d2afa);box-shadow:0 28px 90px #0009,inset 0 1px 0 #ffffff17}
 .panel h1{ text-shadow:0 4px 0 #6b3f2455,0 8px 26px #e2a04b2b }
 .panel h2{color:#f2ca7b}
@@ -116,3 +116,8 @@ h1{font:clamp(42px,8vw,60px)/.95 Marcellus,serif;letter-spacing:.04em;margin:8px
 #pause{box-shadow:0 4px 14px #0005}
 .settings-update{background:linear-gradient(145deg,#354a54,#1b2935);border-color:#f0c46d55}
 @media(max-width:620px){#heroGrid .hero-card{padding:10px 6px}#heroGrid .hero-card .hero-mark{width:38px;height:38px;font-size:22px}}
+
+/* RIFTBOUND 0.6.0 — expanded enchanted woodland */
+#objective{box-shadow:0 4px 20px #0005,inset 0 1px 0 #ffffff12}
+#renderCanvas{background:radial-gradient(ellipse at 48% 42%,#9bb878 0%,#60805b 43%,#365c52 72%,#203b3d 100%)}
+.map-stamp{color:#f0d48d;text-shadow:0 2px 10px #dcae4e55}

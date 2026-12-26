@@ -33,16 +33,16 @@ const scene = new Scene(engine);
 scene.clearColor = new Color4(.035,.065,.067,1);
 scene.fogMode = Scene.FOGMODE_EXP;
 scene.fogColor = new Color3(.055,.105,.09);
-scene.fogDensity = .0068;
-const camera = new ArcRotateCamera('camera', -Math.PI/2, .92, 28, Vector3.Zero(), scene);
-camera.lowerRadiusLimit = 25;camera.upperRadiusLimit = 31;
+scene.fogDensity = .0046;
+const camera = new ArcRotateCamera('camera', -Math.PI/2, .92, 36, Vector3.Zero(), scene);
+camera.lowerRadiusLimit = 33;camera.upperRadiusLimit = 41;
 camera.inputs.clear();
 const ambient = new HemisphericLight('forest-ambient', new Vector3(0,1,0), scene);
 ambient.intensity=1.12;ambient.diffuse=new Color3(.88,.94,1);ambient.groundColor=new Color3(.23,.25,.29);
 const moon = new DirectionalLight('storybook key light',new Vector3(-.4,-1,.3),scene);moon.position.set(12,24,-9);moon.intensity=1.45;moon.diffuse=new Color3(1,.91,.77);
 const fillLight = new DirectionalLight('soft forest fill',new Vector3(.5,-.7,-.4),scene);fillLight.intensity=.38;fillLight.diffuse=new Color3(.55,.72,1);
-const altarLight = new PointLight('rift altar glow',new Vector3(0,4,17),scene);altarLight.diffuse=new Color3(.38,1,.76);altarLight.intensity=1.7;altarLight.range=21;
-const spellGlow=new GlowLayer('spell glow',scene,{blurKernelSize:28});spellGlow.intensity=.82;
+const altarLight = new PointLight('rift altar glow',new Vector3(0,4,31),scene);altarLight.diffuse=new Color3(.38,1,.76);altarLight.intensity=2.1;altarLight.range=28;
+const spellGlow=new GlowLayer('spell glow',scene,{blurKernelSize:28});spellGlow.intensity=.94;
 
 function material(name: string, color: Color3, emissive = Color3.Black(), alpha = 1): StandardMaterial {
   const m = new StandardMaterial(name, scene);
@@ -77,35 +77,79 @@ const monsterGoldMat=material('monster gold trim',new Color3(1,.58,.13),new Colo
 const monsterPearlMat=material('monster pearl bone',new Color3(.83,.78,.62));
 const eyeWhiteMat=material('bright eye whites',new Color3(1,.96,.81),new Color3(.12,.1,.05));
 const pupilMat=material('deep pupils',new Color3(.055,.035,.075));
-const ARENA_RADIUS=22;
+const ARENA_RADIUS=43;
 const groundTexture=new DynamicTexture('forest-floor-texture',{width:1024,height:1024},scene,false);
 const ctx=groundTexture.getContext() as unknown as CanvasRenderingContext2D,grad=ctx.createRadialGradient(512,512,40,512,512,560);
-grad.addColorStop(0,'#7c9160');grad.addColorStop(.34,'#687d52');grad.addColorStop(.68,'#50694a');grad.addColorStop(1,'#344e42');
+grad.addColorStop(0,'#91aa68');grad.addColorStop(.28,'#78985a');grad.addColorStop(.62,'#587b4d');grad.addColorStop(1,'#36584a');
 ctx.fillStyle=grad;ctx.fillRect(0,0,1024,1024);
-for(let i=0;i<1800;i++){const x=Math.random()*1024,y=Math.random()*1024,r=1+Math.random()*9;ctx.fillStyle=Math.random()>.5?'rgba(130,145,86,.12)':'rgba(9,24,18,.18)';ctx.beginPath();ctx.ellipse(x,y,r*1.7,r,Math.random()*Math.PI,0,Math.PI*2);ctx.fill();}
+for(let i=0;i<3600;i++){const x=Math.random()*1024,y=Math.random()*1024,r=1+Math.random()*8;ctx.fillStyle=Math.random()>.5?'rgba(177,190,113,.14)':'rgba(9,24,18,.17)';ctx.beginPath();ctx.ellipse(x,y,r*1.7,r,Math.random()*Math.PI,0,Math.PI*2);ctx.fill();}
+for(let i=0;i<1200;i++){const x=Math.random()*1024,y=Math.random()*1024;ctx.strokeStyle=Math.random()>.5?'rgba(213,205,136,.12)':'rgba(17,45,31,.14)';ctx.lineWidth=1+Math.random()*2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+2+Math.random()*9,y-3-Math.random()*8);ctx.stroke();}
 ctx.strokeStyle='rgba(180,151,105,.34)';ctx.lineWidth=92;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(500,1040);ctx.bezierCurveTo(435,800,600,710,510,520);ctx.bezierCurveTo(420,340,585,240,540,-30);ctx.stroke();
 groundTexture.update(false);groundMat.diffuseTexture=groundTexture;groundMat.diffuseColor=Color3.White();groundMat.specularColor=new Color3(.045,.06,.035);
-const floor=MeshBuilder.CreateGround('cursed-forest',{width:76,height:76,subdivisions:2},scene);floor.material=groundMat;
+const floor=MeshBuilder.CreateGround('cursed-forest',{width:120,height:120,subdivisions:3},scene);floor.material=groundMat;
 function createTree(x:number,z:number,scale:number,variant:number){
- const tree=new TransformNode('old forest tree',scene);tree.position.set(x,0,z);tree.scaling.setAll(scale);
- const trunk=MeshBuilder.CreateCylinder('twisted trunk',{height:4.7,diameterTop:.42,diameterBottom:1.05,tessellation:7},scene);trunk.parent=tree;trunk.position.y=2.35;trunk.material=barkMat;
+ const tree=new TransformNode('storybook forest tree',scene);tree.position.set(x,0,z);tree.scaling.setAll(scale);tree.rotation.y=Math.random()*Math.PI*2;
+ const trunk=MeshBuilder.CreateCylinder('faceted old trunk',{height:5.25,diameterTop:.38,diameterBottom:1.18,tessellation:7},scene);trunk.parent=tree;trunk.position.y=2.62;trunk.material=barkMat;
  for(const side of [-1,1]){
-  const root=MeshBuilder.CreateCylinder('root flare',{height:1.7,diameterTop:.22,diameterBottom:.72,tessellation:5},scene);root.parent=tree;root.position.set(side*.42,.63,.08);root.rotation.z=side*-.42;root.material=barkMat;
-  const branch=MeshBuilder.CreateCylinder('old branch',{height:2.25,diameterTop:.12,diameterBottom:.34,tessellation:6},scene);branch.parent=tree;branch.position.set(side*.66,3.25,.04);branch.rotation.z=side*.82;branch.material=barkMat;
+  const root=MeshBuilder.CreateCylinder('wide root flare',{height:1.9,diameterTop:.18,diameterBottom:.78,tessellation:5},scene);root.parent=tree;root.position.set(side*.48,.62,.08);root.rotation.z=side*-.43;root.material=barkMat;
+  const branch=MeshBuilder.CreateCylinder('crooked canopy branch',{height:2.65,diameterTop:.1,diameterBottom:.36,tessellation:6},scene);branch.parent=tree;branch.position.set(side*.83,3.62,.02);branch.rotation.z=side*.82;branch.material=barkMat;
  }
- for(let layer=0;layer<3;layer++){const crown=MeshBuilder.CreateCylinder('layered canopy',{height:2.8-layer*.25,diameterTop:.05,diameterBottom:4.5-layer*.45,tessellation:7},scene);crown.parent=tree;crown.position.y=4.2+layer*1.42;crown.material=variant===0?leafMat:variant===1?leafLightMat:leafDarkMat;}
- const knot=MeshBuilder.CreateSphere('tree knot',{diameter:.28,segments:7},scene);knot.parent=tree;knot.position.set(0,2.1,-.49);knot.material=variant===2?violetMat:flowerMat;
+ for(let layer=0;layer<3;layer++){const crown=MeshBuilder.CreateCylinder('layered leafy canopy',{height:2.55-layer*.18,diameterTop:.08,diameterBottom:5.15-layer*.42,tessellation:7},scene);crown.parent=tree;crown.position.y=4.65+layer*1.12;crown.material=variant===0?leafMat:variant===1?leafLightMat:leafDarkMat;}
+ const crownMat=variant===0?leafLightMat:variant===1?leafMat:leafDarkMat;
+ for(const [x,y,z,sx,sy,sz] of [[-1.2,6.1,0,1.22,.92,1.06],[1.18,6.45,.12,1.18,1.02,1.12],[0,7.15,-.15,1.28,1.05,1.12]] as number[][]){
+  const puff=MeshBuilder.CreateSphere('rounded canopy cluster',{diameter:2,segments:7},scene);puff.parent=tree;puff.position.set(x,y,z);puff.scaling.set(sx,sy,sz);puff.material=crownMat;
+ }
+ const knot=MeshBuilder.CreateSphere('glowing tree knot',{diameter:.32,segments:7},scene);knot.parent=tree;knot.position.set(0,2.18,-.53);knot.material=variant===2?violetMat:flowerMat;
 }
-for(let i=0;i<28;i++){const a=i*2.399+(Math.random()-.5)*.24,r=25+Math.random()*7;createTree(Math.cos(a)*r,Math.sin(a)*r,.82+Math.random()*.55,i%3);}
-function createFern(x:number,z:number,scale=1){const fern=new TransformNode('fern cluster',scene);fern.position.set(x,.04,z);fern.scaling.setAll(scale);for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const leaf=MeshBuilder.CreateCylinder('fern frond',{height:1.35,diameterTop:.015,diameterBottom:.22,tessellation:5},scene);leaf.parent=fern;leaf.position.set(Math.cos(a)*.42,.42,Math.sin(a)*.42);leaf.rotation.z=-Math.cos(a)*.7;leaf.rotation.x=Math.sin(a)*.7;leaf.material=fernMat;}}
-for(let i=0;i<14;i++){const a=i*2.4,r=18+Math.random()*5;createFern(Math.cos(a)*r,Math.sin(a)*r,.7+Math.random()*.5);}
-for(let i=0;i<10;i++){const a=i*2.1,r=12+Math.random()*8,x=Math.cos(a)*r,z=Math.sin(a)*r;const rock=MeshBuilder.CreatePolyhedron('forest boulder',{type:1,size:.8+Math.random()*.8},scene);rock.position.set(x,.45,z);rock.scaling.y=.65;rock.rotation.set(Math.random()*.4,Math.random()*Math.PI,Math.random()*.3);rock.material=stoneMat;if(i%3===0){const stem=MeshBuilder.CreateCylinder('glow mushroom stem',{height:.45,diameter:.12},scene);stem.position.set(x+.8,.22,z+.45);stem.material=stoneLightMat;const cap=MeshBuilder.CreateSphere('glow mushroom cap',{diameter:.5,segments:8},scene);cap.position.set(x+.8,.48,z+.45);cap.scaling.y=.48;cap.material=violetMat;}}
-for(let i=0;i<22;i++){const a=i*Math.PI*2/22,r=7.1+(i%3)*.18;const stone=MeshBuilder.CreateBox('broken circle stone',{width:.95+Math.random()*.45,height:.28,depth:.7},scene);stone.position.set(Math.cos(a)*r,.13,Math.sin(a)*r);stone.rotation.y=-a;stone.rotation.z=(Math.random()-.5)*.12;stone.material=i%4===0?stoneLightMat:stoneMat;}
-for(let i=0;i<10;i++){const a=i*Math.PI/5,r=5.1;const rune=MeshBuilder.CreateTorus('ancient ground rune',{diameter:.9,thickness:.075,tessellation:16},scene);rune.position.set(Math.cos(a)*r,.12,Math.sin(a)*r);rune.rotation.x=Math.PI/2;rune.material=i%2===0?goldMat:flowerMat;}
-const portalRing=MeshBuilder.CreateTorus('ancient rift portal',{diameter:4.8,thickness:.24,tessellation:48},scene);portalRing.position.set(0,3.1,17.4);portalRing.material=violetMat;
-const portalBase=MeshBuilder.CreateCylinder('portal plinth',{height:.5,diameter:5.8,tessellation:12},scene);portalBase.position.set(0,.25,17.4);portalBase.material=stoneMat;
-for(const side of [-1,1]){const pillar=MeshBuilder.CreateCylinder('portal stone pillar',{height:4.2,diameterTop:.6,diameterBottom:1.05,tessellation:7},scene);pillar.position.set(side*2.45,2.1,17.4);pillar.material=stoneLightMat;const cap=MeshBuilder.CreatePolyhedron('portal crown stone',{type:1,size:.95},scene);cap.position.set(side*2.45,4.35,17.4);cap.material=goldMat;}
-const arenaEdge=MeshBuilder.CreateTorus('glade boundary',{diameter:48,thickness:.16,tessellation:96},scene);arenaEdge.position.y=.07;arenaEdge.rotation.x=Math.PI/2;arenaEdge.material=stoneLightMat;
+for(let i=0;i<42;i++){const a=i*2.399+(Math.random()-.5)*.16,r=49+Math.random()*5.5;createTree(Math.cos(a)*r,Math.sin(a)*r,1.02+Math.random()*.52,i%3);}
+for(let i=0;i<12;i++){const a=i*2.399+.35,r=29+Math.random()*9;createTree(Math.cos(a)*r,Math.sin(a)*r,.68+Math.random()*.36,(i+1)%3);}
+function createFern(x:number,z:number,scale=1){const fern=new TransformNode('fern cluster',scene);fern.position.set(x,.04,z);fern.scaling.setAll(scale);for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const leaf=MeshBuilder.CreateCylinder('fern frond',{height:1.48,diameterTop:.015,diameterBottom:.24,tessellation:5},scene);leaf.parent=fern;leaf.position.set(Math.cos(a)*.46,.46,Math.sin(a)*.46);leaf.rotation.z=-Math.cos(a)*.7;leaf.rotation.x=Math.sin(a)*.7;leaf.material=fernMat;}}
+for(let i=0;i<24;i++){const a=i*2.4+.2,r=19+Math.random()*23;createFern(Math.cos(a)*r,Math.sin(a)*r,.72+Math.random()*.62);}
+for(let i=0;i<32;i++){
+ const a=i*2.1+.4,r=17+Math.random()*25,x=Math.cos(a)*r,z=Math.sin(a)*r;
+ const rock=MeshBuilder.CreatePolyhedron('scattered moss boulder',{type:1,size:.72+Math.random()*.95},scene);
+ rock.position.set(x,.34,z);rock.scaling.set(1,.55+Math.random()*.35,.86);rock.rotation.set(Math.random()*.4,Math.random()*Math.PI,Math.random()*.3);rock.material=i%4===0?stoneLightMat:stoneMat;
+ if(i%4===0){const stem=MeshBuilder.CreateCylinder('glow mushroom stem',{height:.5,diameter:.13},scene);stem.position.set(x+.82,.24,z+.4);stem.material=stoneLightMat;const cap=MeshBuilder.CreateSphere('glow mushroom cap',{diameter:.56,segments:8},scene);cap.position.set(x+.82,.51,z+.4);cap.scaling.y=.48;cap.material=violetMat;}
+}
+for(let i=0;i<22;i++){
+ const a=i*Math.PI*2/22,r=7.1+(i%3)*.18;
+ const stone=MeshBuilder.CreateBox('broken central circle stone',{width:.95+Math.random()*.45,height:.28,depth:.7},scene);
+ stone.position.set(Math.cos(a)*r,.13,Math.sin(a)*r);stone.rotation.y=-a;stone.rotation.z=(Math.random()-.5)*.12;stone.material=i%4===0?stoneLightMat:stoneMat;
+}
+for(let i=0;i<10;i++){const a=i*Math.PI/5,r=5.1;const rune=MeshBuilder.CreateTorus('central ancient rune',{diameter:.9,thickness:.075,tessellation:16},scene);rune.position.set(Math.cos(a)*r,.12,Math.sin(a)*r);rune.rotation.x=Math.PI/2;rune.material=i%2===0?goldMat:flowerMat;}
+
+// Western landmark: a ring of oversized elemental crystals in a mossy glade.
+const crystalGroveSeal=MeshBuilder.CreateTorus('crystal grove seal',{diameter:12.5,thickness:.16,tessellation:48},scene);
+crystalGroveSeal.position.set(-29,.14,5);crystalGroveSeal.rotation.x=Math.PI/2;crystalGroveSeal.material=iceMat;
+for(let i=0;i<9;i++){
+ const a=i*Math.PI*2/9,x=-29+Math.cos(a)*3.9,z=5+Math.sin(a)*3.9;
+ const plinth=MeshBuilder.CreateCylinder('crystal grove plinth',{height:.38,diameter:1.2,tessellation:7},scene);plinth.position.set(x,.2,z);plinth.material=stoneLightMat;
+ const shard=MeshBuilder.CreatePolyhedron('giant glade crystal',{type:1,size:.92},scene);shard.position.set(x,.98,z);shard.scaling.set(.72,1.8+(i%3)*.36,.72);shard.rotation.y=a;shard.material=i%3===0?violetMat:i%3===1?iceMat:goldMat;
+}
+const groveHeart=MeshBuilder.CreatePolyhedron('crystal grove heart',{type:1,size:1.65},scene);groveHeart.position.set(-29,2.2,5);groveHeart.scaling.set(.85,2.1,.85);groveHeart.material=iceMat;
+
+// Eastern landmark: a broken circular observatory with chunky columns and fallen stonework.
+const observatorySeal=MeshBuilder.CreateTorus('observatory floor seal',{diameter:12,thickness:.2,tessellation:40},scene);
+observatorySeal.position.set(29,.13,5);observatorySeal.rotation.x=Math.PI/2;observatorySeal.material=goldMat;
+for(let i=0;i<7;i++){
+ const a=i*Math.PI*2/7,x=29+Math.cos(a)*4.2,z=5+Math.sin(a)*4.2;
+ const column=MeshBuilder.CreateCylinder('ruined observatory column',{height:3.9,diameterTop:.48,diameterBottom:.82,tessellation:7},scene);column.position.set(x,1.95,z);column.material=stoneLightMat;
+ const capital=MeshBuilder.CreateBox('carved column capital',{width:1.15,height:.36,depth:1.15},scene);capital.position.set(x,4.05,z);capital.material=goldMat;
+}
+const observatoryBeam=MeshBuilder.CreateBox('fallen observatory lintel',{width:7.8,height:.55,depth:.72},scene);observatoryBeam.position.set(29,4.24,5);observatoryBeam.rotation.z=.12;observatoryBeam.material=stoneMat;
+
+// Southern landmark: a luminous moonwell surrounded by broken runestones.
+const moonwellPoolMat=material('moonwell luminous water',new Color3(.12,.48,.56),new Color3(.06,.3,.38),.88);
+const moonwellPool=MeshBuilder.CreateCylinder('moonwell pool',{height:.22,diameter:8.6,tessellation:32},scene);moonwellPool.position.set(0,.14,-32);moonwellPool.material=moonwellPoolMat;
+const moonwellRim=MeshBuilder.CreateTorus('moonwell silver rim',{diameter:9.2,thickness:.34,tessellation:40},scene);moonwellRim.position.set(0,.28,-32);moonwellRim.rotation.x=Math.PI/2;moonwellRim.material=iceMat;
+for(let i=0;i<8;i++){const a=i*Math.PI/4,x=Math.cos(a)*5.5,z=-32+Math.sin(a)*5.5;const rune=MeshBuilder.CreatePolyhedron('moonwell rune stone',{type:1,size:.58},scene);rune.position.set(x,.56,z);rune.scaling.y=1.4;rune.material=i%2===0?goldMat:violetMat;}
+
+// Northern landmark: the ancient rift gate, now set deeper into the expanded forest.
+const portalRing=MeshBuilder.CreateTorus('ancient rift portal',{diameter:5.8,thickness:.28,tessellation:48},scene);portalRing.position.set(0,3.6,32);portalRing.material=violetMat;
+const portalHalo=MeshBuilder.CreateTorus('rift gate outer halo',{diameter:7.3,thickness:.12,tessellation:48},scene);portalHalo.position.set(0,3.6,32);portalHalo.material=goldMat;
+const portalBase=MeshBuilder.CreateCylinder('portal plinth',{height:.5,diameter:6.8,tessellation:12},scene);portalBase.position.set(0,.25,32);portalBase.material=stoneMat;
+for(const side of [-1,1]){const pillar=MeshBuilder.CreateCylinder('portal stone pillar',{height:5.1,diameterTop:.62,diameterBottom:1.1,tessellation:7},scene);pillar.position.set(side*2.9,2.55,32);pillar.material=stoneLightMat;const cap=MeshBuilder.CreatePolyhedron('portal crown stone',{type:1,size:1.02},scene);cap.position.set(side*2.9,5.25,32);cap.material=goldMat;}
+const arenaEdge=MeshBuilder.CreateTorus('glade boundary',{diameter:ARENA_RADIUS*2+4,thickness:.22,tessellation:128},scene);arenaEdge.position.y=.08;arenaEdge.rotation.x=Math.PI/2;arenaEdge.material=stoneLightMat;
 
 const player = new TransformNode('spellbound mage', scene);
 let playerBody: Mesh;
@@ -652,7 +696,7 @@ engine.runRenderLoop(()=>{
 window.addEventListener('resize',()=>engine.resize());
 (window as Window & { __RIFTBOUND_BOOTED__?: boolean }).__RIFTBOUND_BOOTED__ = true;
 
-const BUILD_VERSION='0.5.0';
+const BUILD_VERSION='0.6.0';
 type SettingsOrigin='menu'|'pause';
 let settingsOrigin:SettingsOrigin='menu';
 let updateAvailable=false;
