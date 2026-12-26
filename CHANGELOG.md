@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.14.0] – 2026-12-26
+- Rebuilt the main menu as a premium fantasy title screen with a crest, stronger RIFTBOUND wordmark, realm summary strip, refined champion selection, and clearer primary/secondary action hierarchy.
+- Added a consistent dark-glass, carved-gold panel system across the shop, settings, pause, result, Rift reward, and level-up screens.
+- Refined hero cards with stronger class accents, better selected states, improved spacing, and readable labels.
+- Reworked shop and permanent-upgrade presentation with clearer hierarchy and premium surfaces.
+- Refined the in-game HUD: vitals, timer, pause control, stats, objective, boss health, active Rift panel, auto-move control, joystick, and ability readouts.
+- Updated mobile and landscape layouts with safe-area spacing, tighter menu composition, responsive choice cards, and scroll-safe overlays.
+- Added subtle status/title motion and hover feedback while respecting prefers-reduced-motion.
+- Preserved gameplay mechanics, enemy behaviours, hero models and animations, existing progression, saves, and the 0.13.1 missed-Rift behavior.
+- Updated package, visible app, PWA manifest, and service-worker cache to 0.14.0.
+
+# Changelog
+
 ## [0.13.1] – 2026-12-26
 - Changed failed Rift Convergence handling so missing the optional event never calls the mission-ending flow or resets expedition progress.
 - Tagged enemies spawned by the active Rift event and remove only those bonus enemies when that event collapses, preventing its extra wave from snowballing into an unintended run-ending enemy pile-up.
