@@ -117,7 +117,7 @@ h1{font:clamp(42px,8vw,60px)/.95 Marcellus,serif;letter-spacing:.04em;margin:8px
 .settings-update{background:linear-gradient(145deg,#354a54,#1b2935);border-color:#f0c46d55}
 @media(max-width:620px){#heroGrid .hero-card{padding:10px 6px}#heroGrid .hero-card .hero-mark{width:38px;height:38px;font-size:22px}}
 
-/* RIFTBOUND 0.6.0 — expanded enchanted woodland */
+/* RIFTBOUND 0.6.1 — expanded enchanted woodland */
 #objective{box-shadow:0 4px 20px #0005,inset 0 1px 0 #ffffff12}
 #renderCanvas{background:radial-gradient(ellipse at 48% 42%,#9bb878 0%,#60805b 43%,#365c52 72%,#203b3d 100%)}
 .map-stamp{color:#f0d48d;text-shadow:0 2px 10px #dcae4e55}

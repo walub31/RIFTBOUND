@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.6.1] – 2026-12-26
+- Corrected the PWA manifest start URL to 0.6.1 so newly installed and updated Home Screen apps open with the current release.
+- Aligned the package, visible game, app entry, and service-worker versions to 0.6.1.
+
 ## [0.6.0] – 2026-12-26
 - Expanded the playable Cursed Forest radius from 22 to 43 units and enlarged the ground plane and boundary.
 - Pulled the camera back to reveal more of the environment while keeping the mage readable.

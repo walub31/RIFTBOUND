@@ -1,6 +1,6 @@
 # RIFTBOUND — Spell Survivors
 
-**Version: 0.6.0**
+**Version: 0.6.1**
 
 A single-map, stylized 3D survivors game for browser and PWA. The Cursed Forest is now a much larger playable realm with several distinct landmarks.
 
