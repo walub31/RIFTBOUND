@@ -1253,7 +1253,7 @@ function updateHUD() {
   $('health').textContent='HP '+Math.ceil(hp)+' / '+maxHp;
   $('healthFill').style.width=Math.max(0,hp/maxHp*100)+'%';
   $('combatFooter').querySelector('.health-meter')?.classList.toggle('is-critical',hp/maxHp<=.25);
-  $('level').textContent='LEVEL '+level;
+  $('level').textContent=String(level);
   $('xpFill').style.width=Math.min(100,xp/xpNeed*100)+'%';
   $('time').textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(Math.floor(elapsed%60)).padStart(2,'0');
   $('kills').textContent=String(kills);$('runGold').textContent=String(runGold);
@@ -1531,7 +1531,7 @@ engine.runRenderLoop(()=>{
 window.addEventListener('resize',()=>engine.resize());
 (window as Window & { __RIFTBOUND_BOOTED__?: boolean }).__RIFTBOUND_BOOTED__ = true;
 
-const BUILD_VERSION='0.17.0';
+const BUILD_VERSION='0.17.1';
 type SettingsOrigin='menu'|'pause';
 let settingsOrigin:SettingsOrigin='menu';
 let updateAvailable=false;

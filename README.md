@@ -1,6 +1,6 @@
 # RIFTBOUND — Spell Survivors
 
-**Version: 0.17.0**
+**Version: 0.17.1**
 
 A single-map, stylized 3D survivors game for browser and PWA. The Cursed Forest now spans a 58-unit playable radius with a deeper outer treeline, expanded ground texture, and three outer biomes.
 

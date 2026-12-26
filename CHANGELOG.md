@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.17.1] – 2026-12-26
+- Fixed the mobile XP level orb placement: it now sits at the left end of the full-width XP rail, matching the reference layout instead of appearing at the lower-right.
+- Changed the level orb text from "LEVEL 1" to the numeric level only so the value fits cleanly inside the circular badge.
+- Reworked the mobile AUTO MOVE control from a narrow stacked button into a compact horizontal glass pill above the lower-right combat dock.
+- Tuned spacing for short landscape screens as well as portrait phones.
+- Preserved the 0.17.0 camera, raised cobblestone paths, horde formations, health/XP logic, saves, Rift waypoint, and all combat behavior.
+- Updated runtime, app, package, manifest, and service-worker versions to 0.17.1.
+
+# Changelog
+
 ## [0.17.0] – 2026-12-26
 - Reframed the game camera into a much steeper top-down/isometric battlefield view, with a wider field of view and larger map coverage.
 - Kept the camera azimuth fixed so touch, keyboard, AUTO MOVE, and the Rift waypoint preserve consistent direction.
