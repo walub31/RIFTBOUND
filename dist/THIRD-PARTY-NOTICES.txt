@@ -72,3 +72,15 @@ License: Creative Commons Zero (CC0 1.0).
 The original pack license is included as ./licenses/KayKit-Adventurers-1.0-LICENSE.txt.
 Model-to-character mapping and pinned source revision are documented in
 ./models/heroes/PROVENANCE.md.
+
+
+KAYKIT — FOREST NATURE PACK 1.0
+Created and distributed by Kay Lousberg (KayKit).
+Source collection mirror: https://github.com/GeorgeQLe/assets-kaykit-3d-environments
+Models used: selected tree, bush, grass, and rock glTF assets from
+assets/kaykit/forest-nature-pack-1.0/Assets/gltf/Color1/.
+License: Creative Commons Zero (CC0 1.0).
+The original collection license is included as
+./licenses/KayKit-Forest-Nature-Pack-1.0-LICENSE.txt.
+Model provenance and pinned source revision are documented in
+./models/forest/PROVENANCE.md.
