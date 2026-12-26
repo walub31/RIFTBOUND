@@ -1,6 +1,6 @@
 # RIFTBOUND — Spell Survivors
 
-**Version: 0.14.0**
+**Version: 0.15.0**
 
 A single-map, stylized 3D survivors game for browser and PWA. The Cursed Forest now spans a 58-unit playable radius with a deeper outer treeline, expanded ground texture, and three outer biomes.
 
@@ -16,6 +16,8 @@ RIFTBOUND uses an original, colorful storybook-fantasy direction: oversized read
 - Expanded Cursed Forest arena from a 43-unit to a 58-unit playable radius, with the old landmark ring preserved and three new outer landmarks: Sunken Causeway, Stormspire, and Ashen Crown.
 - Added the optional Rift Convergence world event: defend and stabilize rotating outer portals under escalating enemy pressure to earn a choice of run-only Rift Blessings.
 - Added a live directional waypoint inside the Rift event HUD. Its arrow rotates relative to the camera and reports the distance to the active portal; it highlights when the player is within the stabilization circle.
+- Added moving canopy wind, firefly motes, coloured wildflowers, luminous mooncap clusters, fallen logs, and localized coloured bounce-light around forest landmarks.
+- Upgraded the forest atmosphere, glade shadows, enemy grounding shadows, elite aura motion, layered firebolt projectiles, branching lightning, and rising frost-nova crystals.
 - Added three stackable Rift Blessings: Astral Orbit, Echo Pulse, and Soul Bloom, each with three ranks and distinct combat effects.
 - Distinct landmarks: Crystal Grove, Ruined Observatory, Moonwell, and the Ancient Rift Gate.
 - Camera-relative mobile joystick and keyboard controls.

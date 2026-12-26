@@ -12,10 +12,11 @@ type Foe = {
   root: TransformNode; hp: number; maxHp: number; speed: number; baseSpeed:number;
   slowTime:number; slowFactor:number; stunTime:number; touch: number;
   xp: number; kind: EnemyKind; elite: boolean; alive: boolean; hitCooldown: number; riftSpawn:boolean;
+  groundShadow:Mesh; aura:Mesh|null;
 };
 type Projectile = { mesh: Mesh; target: Foe; damage: number; speed: number; life: number };
 type Orb = { mesh: Mesh; value: number };
-type Effect = { mesh: Mesh; life: number; maxLife: number; growth?: number };
+type Effect = { mesh: Mesh; life: number; maxLife: number; growth?: number; spin?: Vector3; fade?: boolean };
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const safeGet = (key: string, fallback: string) => { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } };
@@ -34,17 +35,21 @@ engine.setHardwareScalingLevel(window.matchMedia('(max-width: 760px)').matches ?
 const scene = new Scene(engine);
 scene.clearColor = new Color4(.035,.065,.067,1);
 scene.fogMode = Scene.FOGMODE_EXP;
-scene.fogColor = new Color3(.055,.105,.09);
-scene.fogDensity = .0031;
+scene.fogColor = new Color3(.075,.125,.12);
+scene.fogDensity = .00265;
 const camera = new ArcRotateCamera('camera', -Math.PI/2, .92, 35, Vector3.Zero(), scene);
 camera.lowerRadiusLimit = 31;camera.upperRadiusLimit = 43;
 camera.inputs.clear();
 const ambient = new HemisphericLight('forest-ambient', new Vector3(0,1,0), scene);
-ambient.intensity=1.2;ambient.diffuse=new Color3(.94,.97,1);ambient.groundColor=new Color3(.27,.31,.29);
-const moon = new DirectionalLight('storybook key light',new Vector3(-.4,-1,.3),scene);moon.position.set(12,24,-9);moon.intensity=1.62;moon.diffuse=new Color3(1,.94,.82);
-const fillLight = new DirectionalLight('soft forest fill',new Vector3(.5,-.7,-.4),scene);fillLight.intensity=.38;fillLight.diffuse=new Color3(.55,.72,1);
-const altarLight = new PointLight('rift altar glow',new Vector3(0,4,31),scene);altarLight.diffuse=new Color3(.38,1,.76);altarLight.intensity=2.1;altarLight.range=28;
-const spellGlow=new GlowLayer('spell glow',scene,{blurKernelSize:28});spellGlow.intensity=.94;
+ambient.intensity=1.32;ambient.diffuse=new Color3(1,.99,.94);ambient.groundColor=new Color3(.23,.3,.25);
+const moon = new DirectionalLight('storybook key light',new Vector3(-.4,-1,.3),scene);moon.position.set(12,24,-9);moon.intensity=1.78;moon.diffuse=new Color3(1,.91,.77);
+const fillLight = new DirectionalLight('soft forest fill',new Vector3(.5,-.7,-.4),scene);fillLight.intensity=.5;fillLight.diffuse=new Color3(.58,.78,1);
+const altarLight = new PointLight('rift altar glow',new Vector3(0,4,31),scene);altarLight.diffuse=new Color3(.38,1,.76);altarLight.intensity=2.35;altarLight.range=31;
+const groveLight = new PointLight('crystal grove cyan bounce',new Vector3(-29,3,5),scene);groveLight.diffuse=new Color3(.22,.78,1);groveLight.intensity=.72;groveLight.range=18;
+const observatoryLight = new PointLight('observatory amber bounce',new Vector3(29,3.2,5),scene);observatoryLight.diffuse=new Color3(1,.58,.2);observatoryLight.intensity=.62;observatoryLight.range=17;
+const moonwellLight = new PointLight('moonwell teal bounce',new Vector3(0,1.8,-32),scene);moonwellLight.diffuse=new Color3(.19,.85,1);moonwellLight.intensity=.78;moonwellLight.range=19;
+const stormspireLight = new PointLight('stormspire violet bounce',new Vector3(44,3,-19),scene);stormspireLight.diffuse=new Color3(.58,.34,1);stormspireLight.intensity=.78;stormspireLight.range=19;
+const spellGlow=new GlowLayer('spell glow',scene,{blurKernelSize:32});spellGlow.intensity=1.08;
 
 function material(name: string, color: Color3, emissive = Color3.Black(), alpha = 1): StandardMaterial {
   const m = new StandardMaterial(name, scene);
@@ -57,9 +62,14 @@ function material(name: string, color: Color3, emissive = Color3.Black(), alpha 
 }
 const groundMat=material('storybook moss',new Color3(.5,.59,.39));
 const barkMat=material('warm storybook bark',new Color3(.29,.19,.12));
-const leafMat=material('emerald canopy',new Color3(.09,.25,.17));
-const leafLightMat=material('jade canopy',new Color3(.17,.39,.25));
-const leafDarkMat=material('pine shadow',new Color3(.07,.18,.14));
+const leafMat=material('emerald canopy',new Color3(.08,.29,.19));
+const leafLightMat=material('jade canopy',new Color3(.2,.46,.28));
+const leafDarkMat=material('pine shadow',new Color3(.06,.2,.16));
+const flowerBlueMat=material('blue wildflower',new Color3(.24,.62,1),new Color3(.06,.2,.42));
+const flowerPinkMat=material('pink wildflower',new Color3(1,.42,.67),new Color3(.24,.04,.12));
+const flowerGoldMat=material('gold wildflower',new Color3(1,.79,.27),new Color3(.32,.18,.025));
+const mushroomGlowMat=material('mooncap glow',new Color3(.56,.4,1),new Color3(.34,.18,.95));
+const groundShadowMat=material('soft character ground shadow',new Color3(.025,.055,.05),Color3.Black(),.3);
 const stoneMat=material('weathered slate',new Color3(.39,.42,.39));
 const stoneLightMat=material('sunlit rune stone',new Color3(.62,.61,.49));
 const shadowMat=material('rift hide',new Color3(.18,.13,.27));
@@ -100,9 +110,13 @@ ctx.beginPath();ctx.moveTo(510,525);ctx.bezierCurveTo(670,460,760,350,930,270);c
 ctx.beginPath();ctx.moveTo(510,525);ctx.bezierCurveTo(460,700,600,830,670,1040);ctx.stroke();
 ctx.strokeStyle='rgba(180,151,105,.34)';ctx.lineWidth=92;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(500,1040);ctx.bezierCurveTo(435,800,600,710,510,520);ctx.bezierCurveTo(420,340,585,240,540,-30);ctx.stroke();
 groundTexture.update(false);groundMat.diffuseTexture=groundTexture;groundMat.diffuseColor=Color3.White();groundMat.specularColor=new Color3(.045,.06,.035);
-const floor=MeshBuilder.CreateGround('cursed-forest',{width:164,height:164,subdivisions:4},scene);floor.material=groundMat;
+const floor=MeshBuilder.CreateGround('cursed-forest',{width:164,height:164,subdivisions:4},scene);floor.material=groundMat;floor.receiveShadows=true;
+const forestWindTargets:{rotation:Vector3;phase:number;strength:number}[]=[];
+const ambientMotes:{mesh:Mesh;base:Vector3;phase:number;speed:number;drift:number}[]=[];
+let worldVisualClock=0;
 function createTree(x:number,z:number,scale:number,variant:number){
  const tree=new TransformNode('storybook forest tree',scene);tree.position.set(x,0,z);tree.scaling.setAll(scale);tree.rotation.y=Math.random()*Math.PI*2;
+ forestWindTargets.push({rotation:tree.rotation,phase:Math.random()*Math.PI*2,strength:.018+Math.random()*.012});
  const trunk=MeshBuilder.CreateCylinder('faceted old trunk',{height:5.25,diameterTop:.38,diameterBottom:1.18,tessellation:7},scene);trunk.parent=tree;trunk.position.y=2.62;trunk.material=barkMat;
  for(const side of [-1,1]){
   const root=MeshBuilder.CreateCylinder('wide root flare',{height:1.9,diameterTop:.18,diameterBottom:.78,tessellation:5},scene);root.parent=tree;root.position.set(side*.48,.62,.08);root.rotation.z=side*-.43;root.material=barkMat;
@@ -115,10 +129,10 @@ function createTree(x:number,z:number,scale:number,variant:number){
  }
  const knot=MeshBuilder.CreateSphere('glowing tree knot',{diameter:.32,segments:7},scene);knot.parent=tree;knot.position.set(0,2.18,-.53);knot.material=variant===2?violetMat:flowerMat;
 }
-for(let i=0;i<36;i++){const a=i*2.399+(Math.random()-.5)*.16,r=63+Math.random()*6.5;createTree(Math.cos(a)*r,Math.sin(a)*r,1.08+Math.random()*.62,i%3);}
-for(let i=0;i<12;i++){const a=i*2.399+.35,r=53+Math.random()*4;createTree(Math.cos(a)*r,Math.sin(a)*r,.76+Math.random()*.34,(i+1)%3);}
+for(let i=0;i<42;i++){const a=i*2.399+(Math.random()-.5)*.16,r=63+Math.random()*6.5;createTree(Math.cos(a)*r,Math.sin(a)*r,1.08+Math.random()*.62,i%3);}
+for(let i=0;i<16;i++){const a=i*2.399+.35,r=53+Math.random()*4;createTree(Math.cos(a)*r,Math.sin(a)*r,.76+Math.random()*.34,(i+1)%3);}
 function createFern(x:number,z:number,scale=1){const fern=new TransformNode('fern cluster',scene);fern.position.set(x,.04,z);fern.scaling.setAll(scale);for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const leaf=MeshBuilder.CreateCylinder('fern frond',{height:1.48,diameterTop:.015,diameterBottom:.24,tessellation:5},scene);leaf.parent=fern;leaf.position.set(Math.cos(a)*.46,.46,Math.sin(a)*.46);leaf.rotation.z=-Math.cos(a)*.7;leaf.rotation.x=Math.sin(a)*.7;leaf.material=fernMat;}}
-for(let i=0;i<14;i++){const a=i*2.4+.2,r=20+Math.random()*20;createFern(Math.cos(a)*r,Math.sin(a)*r,.72+Math.random()*.62);}
+for(let i=0;i<24;i++){const a=i*2.4+.2,r=18+Math.random()*32;createFern(Math.cos(a)*r,Math.sin(a)*r,.72+Math.random()*.72);}
 for(let i=0;i<20;i++){
  const a=i*2.1+.4,r=17+Math.random()*25,x=Math.cos(a)*r,z=Math.sin(a)*r;
  const rock=MeshBuilder.CreatePolyhedron('scattered moss boulder',{type:1,size:.72+Math.random()*.95},scene);
@@ -127,6 +141,80 @@ for(let i=0;i<20;i++){
 }
 // The central rune-circle stones use the textured Forest Nature Pack rocks below.
 for(let i=0;i<10;i++){const a=i*Math.PI/5,r=5.1;const rune=MeshBuilder.CreateTorus('central ancient rune',{diameter:.9,thickness:.075,tessellation:16},scene);rune.position.set(Math.cos(a)*r,.12,Math.sin(a)*r);rune.rotation.x=Math.PI/2;rune.material=i%2===0?goldMat:flowerMat;}
+
+// Small environmental set pieces make the open forest feel hand-dressed instead of empty.
+const flowerMaterials=[flowerBlueMat,flowerPinkMat,flowerGoldMat];
+function createWildflowerPatch(x:number,z:number,scale:number,variant:number){
+ const patch=new TransformNode('colourful wildflower patch',scene);patch.position.set(x,.04,z);patch.scaling.setAll(scale);
+ for(let i=0;i<4;i++){
+  const a=i*Math.PI*.5+(Math.random()-.5)*.4,rad=.24+Math.random()*.22;
+  const stem=MeshBuilder.CreateCylinder('wildflower stem',{height:.38+Math.random()*.18,diameterTop:.025,diameterBottom:.045,tessellation:5},scene);
+  stem.parent=patch;stem.position.set(Math.cos(a)*rad,.2,Math.sin(a)*rad);stem.material=fernMat;
+  const bloom=MeshBuilder.CreatePolyhedron('faceted wildflower bloom',{type:2,size:.15+Math.random()*.035},scene);
+  bloom.parent=patch;bloom.position.set(Math.cos(a)*rad,.43,Math.sin(a)*rad);bloom.scaling.set(1,.72,1);bloom.material=flowerMaterials[(variant+i)%flowerMaterials.length];
+  const leaf=MeshBuilder.CreateSphere('wildflower leaf',{diameter:.24,segments:6},scene);
+  leaf.parent=patch;leaf.position.set(Math.cos(a)*rad+.1,.17,Math.sin(a)*rad-.08);leaf.scaling.set(1,.32,.5);leaf.material=fernMat;
+ }
+}
+for(let i=0;i<16;i++){const point=randomForestPoint(8,51,2);createWildflowerPatch(point.x,point.z,.75+Math.random()*.65,i%3);}
+
+function createFallenLog(x:number,z:number,scale:number,rotation:number){
+ const log=MeshBuilder.CreateCylinder('mossy fallen log',{height:3.2,diameterTop:.42,diameterBottom:.58,tessellation:7},scene);
+ log.position.set(x,.43*scale,z);log.rotation.set(Math.PI/2,rotation,0);log.scaling.setAll(scale);log.material=barkMat;
+ for(const end of [-1,1]){
+  const cap=MeshBuilder.CreateCylinder('cut log end',{height:.035,diameter:.47,tessellation:7},scene);
+  cap.position.set(x+Math.sin(rotation)*end*1.58*scale,.43*scale,z+Math.cos(rotation)*end*1.58*scale);
+  cap.rotation.x=Math.PI/2;cap.rotation.z=rotation;cap.scaling.setAll(scale);cap.material=stoneLightMat;
+ }
+ const moss=MeshBuilder.CreateSphere('log moss cushion',{diameter:1,segments:6},scene);
+ moss.position.set(x,.72*scale,z);moss.scaling.set(1.7*scale,.22*scale,.5*scale);moss.material=fernMat;
+}
+for(let i=0;i<10;i++){const point=randomForestPoint(17,48,3);createFallenLog(point.x,point.z,.72+Math.random()*.62,Math.random()*Math.PI*2);}
+
+function createMooncapCluster(x:number,z:number,scale:number){
+ const cluster=new TransformNode('luminous mooncap mushrooms',scene);cluster.position.set(x,0,z);cluster.scaling.setAll(scale);
+ for(let i=0;i<2;i++){
+  const side=i===0?-1:1,height=.36+i*.16;
+  const stem=MeshBuilder.CreateCylinder('mooncap stem',{height,diameterTop:.13,diameterBottom:.18,tessellation:6},scene);
+  stem.parent=cluster;stem.position.set(side*.28,height*.5,0);stem.material=stoneLightMat;
+  const cap=MeshBuilder.CreateSphere('mooncap luminous crown',{diameter:.48+i*.09,segments:7},scene);
+  cap.parent=cluster;cap.position.set(side*.28,height+.04,0);cap.scaling.y=.48;cap.material=mushroomGlowMat;
+  const spot=MeshBuilder.CreateSphere('mooncap glow spot',{diameter:.11,segments:6},scene);
+  spot.parent=cluster;spot.position.set(side*.28,height+.13,-.13);spot.material=flowerGoldMat;
+ }
+}
+for(let i=0;i<9;i++){const point=randomForestPoint(10,48,2);createMooncapCluster(point.x,point.z,.75+Math.random()*.7);}
+
+function createAmbientMotes(){
+ const materials=[xpMat,flowerGoldMat,iceMat,violetMat];
+ for(let i=0;i<34;i++){
+  const point=randomForestPoint(8,56,1);
+  const mesh=MeshBuilder.CreateSphere('floating forest mote',{diameter:.075+Math.random()*.07,segments:6},scene);
+  mesh.position.set(point.x,1.2+Math.random()*3.4,point.z);mesh.material=materials[i%materials.length];mesh.isPickable=false;
+  mesh.visibility=.45+Math.random()*.35;
+  ambientMotes.push({mesh,base:mesh.position.clone(),phase:Math.random()*Math.PI*2,speed:.35+Math.random()*.65,drift:.28+Math.random()*.38});
+ }
+}
+createAmbientMotes();
+function updateForestVisuals(dt:number){
+ worldVisualClock+=dt;
+ for(const tree of forestWindTargets){
+  tree.rotation.z=Math.sin(worldVisualClock*.42+tree.phase)*tree.strength;
+  tree.rotation.x=Math.cos(worldVisualClock*.34+tree.phase)*tree.strength*.55;
+ }
+ for(const mote of ambientMotes){
+  const phase=worldVisualClock*mote.speed+mote.phase;
+  mote.mesh.position.x=mote.base.x+Math.sin(phase)*mote.drift;
+  mote.mesh.position.z=mote.base.z+Math.cos(phase*.72)*mote.drift;
+  mote.mesh.position.y=mote.base.y+Math.sin(phase*1.7)*.34;
+  const pulse=.55+Math.sin(phase*2.1)*.2;
+  mote.mesh.visibility=pulse;
+ }
+ groveLight.intensity=.62+Math.sin(worldVisualClock*1.25)*.12;
+ observatoryLight.intensity=.52+Math.sin(worldVisualClock*.9+1)*.1;
+ moonwellLight.intensity=.7+Math.sin(worldVisualClock*1.1+2)*.12;
+ stormspireLight.intensity=.68+Math.sin(worldVisualClock*1.35+3)*.14;
+}
 
 // Western landmark: a ring of oversized elemental crystals in a mossy glade.
 const crystalGroveSeal=MeshBuilder.CreateTorus('crystal grove seal',{diameter:12.5,thickness:.16,tessellation:48},scene);
@@ -222,6 +310,9 @@ createOuterSite('Ashen Crown',0,49,fireMat,'crown');
 const arenaEdge=MeshBuilder.CreateTorus('glade boundary',{diameter:ARENA_RADIUS*2+4,thickness:.22,tessellation:160},scene);arenaEdge.position.y=.08;arenaEdge.rotation.x=Math.PI/2;arenaEdge.material=stoneLightMat;
 
 const player = new TransformNode('spellbound mage', scene);
+const playerGroundShadow=MeshBuilder.CreateDisc('hero soft ground shadow',{radius:1.05,tessellation:24},scene);
+playerGroundShadow.parent=player;playerGroundShadow.position.y=.045;playerGroundShadow.rotation.x=Math.PI/2;
+playerGroundShadow.material=groundShadowMat;playerGroundShadow.scaling.set(1.5,1.12,1);playerGroundShadow.isPickable=false;
 type ForestModel = { source: Mesh; parent: TransformNode|null; placed: number };
 const forestModels=new Map<string,ForestModel>();
 const forestTreeNames=['Tree_1_A_Color1','Tree_2_A_Color1','Tree_3_A_Color1','Tree_5_A_Color1'];
@@ -251,6 +342,7 @@ function placeForestModel(model:ForestModel,name:string,x:number,z:number,scale:
  if(model.parent)mesh.parent=model.parent;
  mesh.name=name;mesh.position.set(x,0,z);mesh.scaling.setAll(scale);mesh.rotation.set(0,rotation,0);
  mesh.isPickable=false;mesh.receiveShadows=true;
+ if(name.startsWith('forest canopy tree'))forestWindTargets.push({rotation:mesh.rotation,phase:Math.random()*Math.PI*2,strength:.012+Math.random()*.01});
  return mesh;
 }
 function isLandmarkClear(x:number,z:number,padding:number){
@@ -278,27 +370,27 @@ async function buildForestDecorations(){
   const rockModels=await Promise.all(forestRockNames.map(getForestModel));
 
   // A layered natural treeline, with clear pockets around each landmark.
-  for(let i=0;i<76;i++){
+  for(let i=0;i<94;i++){
    const point=randomForestPoint(20,54,4.2);
    const variant=i%treeModels.length;
    placeForestModel(treeModels[variant],'forest canopy tree '+i,point.x,point.z,1.18+Math.random()*.72,Math.random()*Math.PI*2);
   }
   // Bushes gather around tree trunks and form colourful islands around paths.
-  for(let i=0;i<82;i++){
+  for(let i=0;i<100;i++){
    const point=randomForestPoint(13,52,2.2);
    const variant=i%bushModels.length;
    const scale=variant===0?4.6+Math.random()*1.8:variant===1?2.1+Math.random()*.9:1.55+Math.random()*.75;
    placeForestModel(bushModels[variant],'forest bush '+i,point.x,point.z,scale,Math.random()*Math.PI*2);
   }
   // Tall grass is scattered in readable clumps instead of a uniform carpet.
-  for(let i=0;i<225;i++){
+  for(let i=0;i<255;i++){
    const point=randomForestPoint(9,53,1);
    const variant=i%grassModels.length;
    const scale=variant===0?1.35+Math.random()*.95:.82+Math.random()*.62;
    placeForestModel(grassModels[variant],'forest grass '+i,point.x,point.z,scale,Math.random()*Math.PI*2);
   }
   // Natural rocks also replace the old pale square stones in the central rune ring.
-  for(let i=0;i<72;i++){
+  for(let i=0;i<84;i++){
    const point=randomForestPoint(10,52,1.5);
    const variant=i%rockModels.length;
    const scale=variant===0?1.8+Math.random()*.75:variant===1?3.0+Math.random()*1.0:variant===2?1.25+Math.random()*.85:1.1+Math.random()*.75;
@@ -646,18 +738,26 @@ function makeEnemy(kind:EnemyKind,elite=false,spawnNear?:Vector3):Foe {
     part(MeshBuilder.CreateCylinder('titan lower armor',{height:1.4,diameterTop:1.05,diameterBottom:1.35,tessellation:8},scene),new Vector3(0,.78,0),hide);part(MeshBuilder.CreateCylinder('titan chestplate',{height:1.85,diameterTop:1.15,diameterBottom:1.65,tessellation:8},scene),new Vector3(0,2.1,0),monsterLavenderMat,undefined,true);part(MeshBuilder.CreatePolyhedron('titan rift heart',{type:1,size:.9},scene),new Vector3(0,2.25,-.85),eliteMat,undefined,true);part(MeshBuilder.CreateBox('titan helmet',{width:1.4,height:1.15,depth:1.1},scene),new Vector3(0,3.37,-.08),shadowMat,undefined,true);
     for(const side of [-1,1]){part(MeshBuilder.CreateSphere('titan burning eye',{diameter:.24,segments:8},scene),new Vector3(side*.28,3.31,-.8),eliteMat);part(MeshBuilder.CreateCylinder('titan horn',{height:1.55,diameterTop:0,diameterBottom:.42,tessellation:7},scene),new Vector3(side*.77,4.05,.08),monsterGoldMat,new Vector3(0,0,side*-.48));part(MeshBuilder.CreatePolyhedron('titan shoulder plate',{type:1,size:1.05},scene),new Vector3(side*1.17,2.65,0),stoneLightMat);part(MeshBuilder.CreateCylinder('titan gauntlet',{height:1.55,diameter:.62,tessellation:8},scene),new Vector3(side*1.1,1.72,0),hide);}
   }
-  if(elite||kind==='boss'){const aura=part(MeshBuilder.CreateTorus('rift aura',{diameter:stats.size*1.85,thickness:.2,tessellation:32},scene),new Vector3(0,.12,0),eliteMat);aura.rotation.x=Math.PI/2;if(elite)for(let i=0;i<4;i++)part(MeshBuilder.CreateCylinder('elite crown spike',{height:.55,diameterTop:0,diameterBottom:.16,tessellation:6},scene),new Vector3(Math.cos(i*Math.PI/2)*.5,2.4,Math.sin(i*Math.PI/2)*.5),goldMat);}
+  
   const angle=Math.random()*Math.PI*2,distance=spawnNear?10+Math.random()*4:16+Math.random()*4;
   let spawn=(spawnNear||player.position).add(new Vector3(Math.cos(angle)*distance,0,Math.sin(angle)*distance));
   if(spawn.length()>ARENA_RADIUS-1)spawn=spawn.normalize().scale(ARENA_RADIUS-1);
   root.position.copyFrom(spawn);
   const baseSpeed=stats.speed*(elite?1.12:1);
-  const foe:Foe={root,hp:maxHp,maxHp,speed:baseSpeed,baseSpeed,slowTime:0,slowFactor:1,stunTime:0,touch:stats.touch*(elite?1.4:1),xp:stats.xp*(elite?4:1),kind,elite,alive:true,hitCooldown:0,riftSpawn:!!spawnNear};
+  const groundShadow=MeshBuilder.CreateDisc('rift creature soft ground shadow',{radius:stats.size*.74,tessellation:16},scene);
+  groundShadow.position.set(root.position.x,.035,root.position.z);groundShadow.rotation.x=Math.PI/2;groundShadow.material=groundShadowMat;groundShadow.isPickable=false;
+  let auraMesh:Mesh|null=null;
+  if(elite||kind==='boss'){const aura=part(MeshBuilder.CreateTorus('rift aura',{diameter:stats.size*1.85,thickness:.2,tessellation:32},scene),new Vector3(0,.12,0),eliteMat);aura.rotation.x=Math.PI/2;auraMesh=aura;if(elite)for(let i=0;i<4;i++)part(MeshBuilder.CreateCylinder('elite crown spike',{height:.55,diameterTop:0,diameterBottom:.16,tessellation:6},scene),new Vector3(Math.cos(i*Math.PI/2)*.5,2.4,Math.sin(i*Math.PI/2)*.5),goldMat);}
+  const foe:Foe={root,hp:maxHp,maxHp,speed:baseSpeed,baseSpeed,slowTime:0,slowFactor:1,stunTime:0,touch:stats.touch*(elite?1.4:1),xp:stats.xp*(elite?4:1),kind,elite,alive:true,hitCooldown:0,riftSpawn:!!spawnNear,groundShadow,aura:auraMesh};
   foes.push(foe);return foe;
 }
 function makeOrb(position:Vector3,value=1) {
-  const mesh=MeshBuilder.CreatePolyhedron('mana shard',{type:1,size:value>1?.42:.27},scene);
+  const mesh=MeshBuilder.CreatePolyhedron('mana shard',{type:1,size:value>1?.46:.29},scene);
   mesh.position=position.add(new Vector3(0,.35,0));mesh.material=value>1?goldMat:xpMat;
+  const halo=MeshBuilder.CreateTorus('mana shard halo',{diameter:value>1?.88:.6,thickness:.045,tessellation:16},scene);
+  halo.parent=mesh;halo.rotation.x=Math.PI/2;halo.material=value>1?flowerGoldMat:iceMat;
+  const heart=MeshBuilder.CreateSphere('mana shard luminous core',{diameter:value>1?.2:.13,segments:6},scene);
+  heart.parent=mesh;heart.material=flowerGoldMat;
   orbs.push({mesh,value});
 }
 function burst(position:Vector3,mat:StandardMaterial,count=6) {
@@ -669,16 +769,23 @@ function burst(position:Vector3,mat:StandardMaterial,count=6) {
     spark.rotation.set(Math.random()*Math.PI,Math.random()*Math.PI,Math.random()*Math.PI);
     const velocity=new Vector3((Math.random()-.5)*5.5,.7+Math.random()*3.5,(Math.random()-.5)*5.5);
     (spark as Mesh & {metadata?:unknown}).metadata={velocity};
-    effects.push({mesh:spark,life:.5,maxLife:.5});
+    effects.push({mesh:spark,life:.58,maxLife:.58,spin:new Vector3((Math.random()-.5)*8,(Math.random()-.5)*8,(Math.random()-.5)*8),fade:true});
   }
 }
 function makeRing(position:Vector3,diameter:number,mat:StandardMaterial) {
-  const outer=MeshBuilder.CreateTorus('spell shockwave outer',{diameter,thickness:.2,tessellation:48},scene);
-  outer.position=position.clone();outer.position.y=.16;outer.rotation.x=Math.PI/2;outer.scaling.setAll(.12);
-  effects.push({mesh:outer,life:.58,maxLife:.58,growth:3.1});
-  const inner=MeshBuilder.CreateTorus('spell shockwave inner',{diameter:diameter*.68,thickness:.085,tessellation:36},scene);
-  inner.position=position.clone();inner.position.y=.2;inner.rotation.x=Math.PI/2;inner.scaling.setAll(.08);
-  effects.push({mesh:inner,life:.42,maxLife:.42,growth:3.6});
+  const outer=MeshBuilder.CreateTorus('spell shockwave outer',{diameter,thickness:.23,tessellation:56},scene);
+  outer.position=position.clone();outer.position.y=.16;outer.rotation.x=Math.PI/2;outer.scaling.setAll(.1);
+  effects.push({mesh:outer,life:.62,maxLife:.62,growth:2.9,fade:true});
+  const inner=MeshBuilder.CreateTorus('spell shockwave inner',{diameter:diameter*.72,thickness:.095,tessellation:44},scene);
+  inner.position=position.clone();inner.position.y=.2;inner.rotation.x=Math.PI/2;inner.scaling.setAll(.07);
+  effects.push({mesh:inner,life:.48,maxLife:.48,growth:3.4,fade:true});
+  for(let i=0;i<8;i++){
+   const angle=i*Math.PI/4;
+   const rune=MeshBuilder.CreatePolyhedron('rune shockwave fragment',{type:i%2?2:1,size:.16},scene);
+   rune.position=position.add(new Vector3(Math.cos(angle)*diameter*.16,.23,Math.sin(angle)*diameter*.16));
+   rune.scaling.set(.72,1.35,.72);rune.material=mat;
+   effects.push({mesh:rune,life:.54,maxLife:.54,growth:1.1,spin:new Vector3(.6,1.8,.4),fade:true});
+  }
 }
 function makeBossTelegraph(position:Vector3) {
   const ring=MeshBuilder.CreateTorus('titan ground warning',{diameter:8.2,thickness:.2,tessellation:48},scene);
@@ -738,7 +845,7 @@ function failRiftConvergence(){
   const foe=foes[i];
   if(foe.riftSpawn){
    foe.alive=false;
-   foe.root.dispose();
+   foe.root.dispose();foe.groundShadow.dispose();foe.aura?.dispose();
    foes.splice(i,1);
   }
  }
@@ -857,7 +964,7 @@ function killEnemy(foe:Foe) {
   const index=foes.indexOf(foe);if(index>=0)foes.splice(index,1);
   const pos=foe.root.position.clone();
   burst(pos,foe.kind==='wisp'?iceMat:foe.kind==='boss'?goldMat:fireMat,foe.kind==='boss'?22:7);
-  foe.root.dispose();
+  foe.root.dispose();foe.groundShadow.dispose();foe.aura?.dispose();
   makeOrb(pos,foe.xp);
   const reward=foe.kind==='boss'?100:foe.elite?12:1;
   runGold+=reward;
@@ -881,12 +988,21 @@ function nearestEnemies(limit=1):Foe[] {
 function shoot(target:Foe) {
   playHeroAction('Spellcast_Shoot');
   for(let n=0;n<projectileCount;n++){
-    const bolt=MeshBuilder.CreatePolyhedron('glowing firebolt',{type:1,size:.28},scene);
+    const bolt=MeshBuilder.CreatePolyhedron('glowing firebolt',{type:1,size:.31},scene);
     bolt.material=fireMat;
-    bolt.scaling.set(.88,1.08,1.25);
+    bolt.scaling.set(.82,1.04,1.38);
     bolt.rotation.z=Math.random()*.35;
-    const halo=MeshBuilder.CreateTorus('firebolt halo',{diameter:.62,thickness:.055,tessellation:12},scene);
+    const halo=MeshBuilder.CreateTorus('firebolt outer halo',{diameter:.76,thickness:.065,tessellation:18},scene);
     halo.parent=bolt;halo.rotation.x=Math.PI/2;halo.material=goldMat;
+    const inner=MeshBuilder.CreateTorus('firebolt inner halo',{diameter:.46,thickness:.035,tessellation:16},scene);
+    inner.parent=bolt;inner.rotation.y=Math.PI/2;inner.material=flowerGoldMat;
+    const hotCore=MeshBuilder.CreateSphere('firebolt white hot core',{diameter:.2,segments:7},scene);
+    hotCore.parent=bolt;hotCore.material=flowerGoldMat;
+    for(let i=0;i<3;i++){
+     const ember=MeshBuilder.CreateSphere('firebolt trailing ember',{diameter:.11-i*.018,segments:6},scene);
+     ember.parent=bolt;ember.position.z=.25+i*.16;ember.position.x=(Math.random()-.5)*.12;
+     ember.material=i===1?fireMat:goldMat;
+    }
     const spread=(n-(projectileCount-1)/2)*.13;
     bolt.position=player.position.add(new Vector3(spread,1.1,.2));
     const critical=Math.random()<critChance?1.85:1;
@@ -894,9 +1010,21 @@ function shoot(target:Foe) {
   }
 }
 function makeLightningArc(from:Vector3,to:Vector3,color=new Color3(.38,.78,1)){
-  const points=[from.clone(),Vector3.Lerp(from,to,.28).add(new Vector3((Math.random()-.5)*1.2,.32,(Math.random()-.5)*1.2)),to.clone()];
-  const line=MeshBuilder.CreateLines('spell lightning arc',{points},scene);
-  line.color=color;line.alpha=.96;effects.push({mesh:line,life:.22,maxLife:.22});
+  const points=[from.clone()];
+  for(let i=1;i<6;i++){
+   const t=i/6,point=Vector3.Lerp(from,to,t);
+   point.addInPlace(new Vector3((Math.random()-.5)*1.25,.25+Math.random()*.55,(Math.random()-.5)*1.25));
+   points.push(point);
+  }
+  points.push(to.clone());
+  const core=MeshBuilder.CreateLines('spell lightning white-hot core',{points},scene);
+  core.color=new Color3(.82,.96,1);core.alpha=1;effects.push({mesh:core,life:.2,maxLife:.2,fade:true});
+  const glow=MeshBuilder.CreateLines('spell lightning coloured glow',{points:points.map(p=>p.clone()),useVertexAlpha:true},scene);
+  glow.color=color;glow.alpha=.72;effects.push({mesh:glow,life:.27,maxLife:.27,fade:true});
+  const mid=points[Math.floor(points.length*.55)];
+  const branchEnd=Vector3.Lerp(mid,to,.34).add(new Vector3((Math.random()-.5)*1.8,.15,(Math.random()-.5)*1.8));
+  const branch=MeshBuilder.CreateLines('spell lightning branch',{points:[mid.clone(),Vector3.Lerp(mid,branchEnd,.55).add(new Vector3(0,.32,0)),branchEnd]},scene);
+  branch.color=color;branch.alpha=.86;effects.push({mesh:branch,life:.18,maxLife:.18,fade:true});
 }
 function applyFrostSlow(foe:Foe,factor:number,duration:number,stun=0){
   foe.slowFactor=Math.min(foe.slowFactor,factor);
@@ -924,6 +1052,13 @@ function frostNova() {
   const radius=frostRadius;
   makeRing(player.position,radius*2,iceMat);
   if(evolvedSkills.steamConflux)makeRing(player.position,radius*1.35,fireMat);
+  for(let i=0;i<12;i++){
+   const angle=i*Math.PI/6,shard=MeshBuilder.CreatePolyhedron('frost nova rising crystal',{type:2,size:.27+Math.random()*.1},scene);
+   shard.position=player.position.add(new Vector3(Math.cos(angle)*radius*.68,.18,Math.sin(angle)*radius*.68));
+   shard.scaling.set(.7,1.7,.7);shard.material=iceMat;
+   (shard as Mesh & {metadata?:unknown}).metadata={velocity:new Vector3(Math.cos(angle)*(1.3+Math.random()),2.8+Math.random()*1.8,Math.sin(angle)*(1.3+Math.random()))};
+   effects.push({mesh:shard,life:.82,maxLife:.82,spin:new Vector3(.5,1.4,.4),fade:true});
+  }
   foes.slice().forEach(foe=>{
     if(Vector3.Distance(foe.root.position,player.position)<radius){
       foe.hp-=frostDamage*(selectedHero.id==='frost'?1.35:1);
@@ -1057,7 +1192,7 @@ function updateHUD() {
 function clearRunObjects() {
   if(riftEvent){disposeRiftEventVisuals(riftEvent);riftEvent=null;}
   astralOrbitShards.forEach(mesh=>mesh.dispose());astralOrbitShards.length=0;
-  foes.splice(0).forEach(f=>{f.alive=false;f.root.dispose();});
+  foes.splice(0).forEach(f=>{f.alive=false;f.root.dispose();f.groundShadow.dispose();f.aura?.dispose();});
   projectiles.splice(0).forEach(p=>p.mesh.dispose());
   orbs.splice(0).forEach(o=>o.mesh.dispose());
   effects.splice(0).forEach(e=>e.mesh.dispose());
@@ -1167,6 +1302,7 @@ engine.runRenderLoop(()=>{
   const dt=Math.min(engine.getDeltaTime()/1000,.04);
   heroFxClock+=dt;
   updateHeroElementFx(heroFxClock);
+  updateForestVisuals(dt);
   if(running&&!paused){
     elapsed+=dt;spawnTimer+=dt;fireTimer+=dt;frostTimer+=dt;lightningTimer+=dt;invulnerability=Math.max(0,invulnerability-dt);eliteTimer-=dt;
     const horizontal=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+joyX;
@@ -1236,6 +1372,9 @@ engine.runRenderLoop(()=>{
     for(const foe of foes.slice()){
       if(!foe.alive)continue;
       foe.root.position.y=Math.sin(elapsed*(foe.kind==='wisp'?4.2:3)+foe.root.position.x)* (foe.kind==='wisp'?.16:.065);
+      foe.groundShadow.position.set(foe.root.position.x,.035,foe.root.position.z);
+      if(foe.aura){foe.aura.rotation.z+=dt*(foe.kind==='boss'?.65:1.35);foe.aura.scaling.setAll(1+Math.sin(elapsed*3.1)*.045);}
+      foe.root.rotation.z=Math.sin(elapsed*2.1+foe.root.position.x)*.025;
       foe.hitCooldown=Math.max(0,foe.hitCooldown-dt);
       foe.slowTime=Math.max(0,foe.slowTime-dt);
       foe.stunTime=Math.max(0,foe.stunTime-dt);
@@ -1253,11 +1392,12 @@ engine.runRenderLoop(()=>{
     for(let i=projectiles.length-1;i>=0;i--){
       const p=projectiles[i];p.life-=dt;
       if(!p.target.alive||p.life<=0){p.mesh.dispose();projectiles.splice(i,1);continue;}
+      p.mesh.rotation.y+=dt*8;p.mesh.rotation.z+=dt*2.5;
       const destination=p.target.root.position.add(new Vector3(0,.65,0));
       const direction=destination.subtract(p.mesh.position);
       if(direction.length()<.58){
         const hitTarget=p.target;
-        hitTarget.hp-=p.damage;burst(destination,fireMat,3);p.mesh.dispose();projectiles.splice(i,1);
+        hitTarget.hp-=p.damage;burst(destination,fireMat,5);makeRing(destination,1.55,fireMat);p.mesh.dispose();projectiles.splice(i,1);
         if(evolvedSkills.inferno){
           makeRing(destination,4.2,fireMat);
           foes.slice().forEach(other=>{
@@ -1291,8 +1431,10 @@ engine.runRenderLoop(()=>{
     for(let i=effects.length-1;i>=0;i--){
       const effect=effects[i];effect.life-=dt;
       const metadata=(effect.mesh as Mesh & {metadata?:{velocity:Vector3}}).metadata;
-      if(metadata?.velocity){effect.mesh.position.addInPlace(metadata.velocity.scale(dt));metadata.velocity.y-=7*dt;}
+      if(metadata?.velocity){effect.mesh.position.addInPlace(new Vector3(metadata.velocity.x*dt,metadata.velocity.y*dt,metadata.velocity.z*dt));metadata.velocity.y-=7*dt;}
       if(effect.growth)effect.mesh.scaling.addInPlace(new Vector3(dt*effect.growth,dt*effect.growth,dt*effect.growth));
+      if(effect.spin)effect.mesh.rotation.addInPlace(new Vector3(effect.spin.x*dt,effect.spin.y*dt,effect.spin.z*dt));
+      if(effect.fade)effect.mesh.visibility=Math.max(0,effect.life/effect.maxLife);
       if(effect.life<=0){effect.mesh.dispose();effects.splice(i,1);}
     }
     activeHeroModel?.root.getChildMeshes().forEach(mesh=>{mesh.visibility=invulnerability > 0 ? 0.55 : 1;});
@@ -1303,7 +1445,7 @@ engine.runRenderLoop(()=>{
 window.addEventListener('resize',()=>engine.resize());
 (window as Window & { __RIFTBOUND_BOOTED__?: boolean }).__RIFTBOUND_BOOTED__ = true;
 
-const BUILD_VERSION='0.13.1';
+const BUILD_VERSION='0.15.0';
 type SettingsOrigin='menu'|'pause';
 let settingsOrigin:SettingsOrigin='menu';
 let updateAvailable=false;

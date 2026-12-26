@@ -738,3 +738,8 @@ h1{font:clamp(42px,8vw,60px)/.95 Marcellus,serif;letter-spacing:.04em;margin:8px
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+
+/* RIFTBOUND 0.15.0 — vibrant storybook world polish */
+#game{background:#0b1c21}
+#renderCanvas{background:radial-gradient(ellipse at 48% 42%,#9fbf7d 0%,#6a956a 42%,#3e6e66 74%,#1d3d45 100%)}

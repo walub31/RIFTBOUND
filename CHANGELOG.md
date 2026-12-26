@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.15.0] – 2026-12-26
+- Expanded the enchanted forest's visual dressing with more varied KayKit tree, bush, grass, and rock instances while preserving all landmark clearings.
+- Added subtle wind movement to the outer canopy trees and the instanced forest canopy.
+- Added colourful wildflower patches, fallen mossy logs, luminous mooncap mushroom clusters, and floating ambient forest motes.
+- Added localized cyan, amber, teal, and violet bounce-light around the Crystal Grove, Observatory, Moonwell, and Stormspire.
+- Refined lighting, fog, and glow to create a brighter, more saturated storybook-fantasy presentation while keeping enemy silhouettes readable.
+- Added a soft ground shadow beneath the player and every enemy to improve contact and depth.
+- Elite and boss rift auras now rotate and pulse, and enemies have a subtle idle lean.
+- Rebuilt firebolts with layered halos, hot cores, and trailing embers; projectiles rotate while travelling.
+- Reworked lightning into a bright inner bolt, coloured outer arc, and branching fork.
+- Frost Nova now erupts with rising faceted ice crystals, and runic shockwaves carry small rotating fragments.
+- Spell bursts now rotate and fade, with corrected particle velocity integration so sparks travel smoothly instead of losing velocity exponentially.
+- Layered experience shards with a glowing core and halo.
+- Preserved existing controls, AUTO MOVE, all skills and evolutions, Rift Convergence, hero GLBs/animations, saved progression, and failed-Rift continuation.
+- Aligned runtime, app, package, manifest, and service-worker versions to 0.15.0.
+
+# Changelog
+
 ## [0.14.0] – 2026-12-26
 - Rebuilt the main menu as a premium fantasy title screen with a crest, stronger RIFTBOUND wordmark, realm summary strip, refined champion selection, and clearer primary/secondary action hierarchy.
 - Added a consistent dark-glass, carved-gold panel system across the shop, settings, pause, result, Rift reward, and level-up screens.
