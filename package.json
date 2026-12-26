@@ -1,13 +1,22 @@
 {
   "name": "riftbound-spell-survivors",
   "private": true,
-  "version": "0.6.1",
+  "version": "0.7.0",
   "type": "module",
   "scripts": {
+    "assets:sync": "node scripts/sync-hero-assets.mjs",
+    "predev": "npm run assets:sync",
     "dev": "vite --host 0.0.0.0 --open /app.html",
+    "prebuild": "npm run assets:sync",
     "build": "tsc -b && vite build && node scripts/prepare-dist.mjs",
     "preview": "vite preview --host 0.0.0.0"
   },
-  "dependencies": { "@babylonjs/core": "9.40.0" },
-  "devDependencies": { "typescript": "7.1.2", "vite": "8.4.5" }
+  "dependencies": {
+    "@babylonjs/core": "9.40.0",
+    "@babylonjs/loaders": "9.40.0"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2",
+    "vite": "8.4.5"
+  }
 }

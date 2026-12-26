@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.7.0] – 2026-12-26
+- Replaced the three procedural player figures with three authored, skinned GLB characters: Knight (Ignis), Mage (Frost), and Hooded Rogue (Noctis).
+- Confirmed each imported model contains a 41-joint humanoid rig and animation clips including Idle, Running_A, Spellcast_Raise, Spellcast_Shoot, Hit_A, Cheer, and Death_A.
+- Added character-specific equipment visibility so the three mages have distinct silhouettes and props.
+- Added runtime animation switching for idle, movement, spellcasting, victory, and defeat.
+- Added elemental floating-rune and ground-sigil effects around the active character.
+- Added pinned KayKit CC0 asset download and SHA-1 Git-blob verification before development and production builds.
+- Added model caching to the service worker and provenance/license notices for the imported character pack.
+- Preserved the existing arena, combat, upgrades, controls, shop, save data, and legacy /dist/ PWA route.
+- Aligned package, visible app, update cache, and manifest start URL to 0.7.0.
+
 ## [0.6.1] – 2026-12-26
 - Corrected the PWA manifest start URL to 0.6.1 so newly installed and updated Home Screen apps open with the current release.
 - Aligned the package, visible game, app entry, and service-worker versions to 0.6.1.

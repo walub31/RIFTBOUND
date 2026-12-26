@@ -2,3 +2,6 @@ node_modules/
 dist/
 .vite/
 .DS_Store
+public/models/heroes/*.glb
+public/models/heroes/PROVENANCE.md
+public/licenses/KayKit-Adventurers-1.0-LICENSE.txt

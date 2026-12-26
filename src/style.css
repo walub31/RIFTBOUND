@@ -121,3 +121,7 @@ h1{font:clamp(42px,8vw,60px)/.95 Marcellus,serif;letter-spacing:.04em;margin:8px
 #objective{box-shadow:0 4px 20px #0005,inset 0 1px 0 #ffffff12}
 #renderCanvas{background:radial-gradient(ellipse at 48% 42%,#9bb878 0%,#60805b 43%,#365c52 72%,#203b3d 100%)}
 .map-stamp{color:#f0d48d;text-shadow:0 2px 10px #dcae4e55}
+
+/* RIFTBOUND 0.7.0 — GLB hero loading state */
+#heroLoading{min-height:14px;margin:0 0 12px;color:#d4e5d7;font-size:8px;font-weight:900;letter-spacing:.13em;line-height:1.5}
+.panel button:disabled{opacity:.58;cursor:wait;filter:saturate(.65)}

@@ -1,7 +1,8 @@
 import {
-  ArcRotateCamera, Color3, Color4, DirectionalLight, DynamicTexture, Engine, GlowLayer, HemisphericLight, PointLight,
-  Mesh, MeshBuilder, Scene, StandardMaterial, TransformNode, Vector3
+  AnimationGroup, ArcRotateCamera, Color3, Color4, DirectionalLight, DynamicTexture, Engine, GlowLayer, HemisphericLight, PointLight,
+  Mesh, MeshBuilder, Scene, SceneLoader, StandardMaterial, TransformNode, Vector3
 } from '@babylonjs/core';
+import '@babylonjs/loaders/glTF';
 import './style.css';
 
 type HeroId = 'ignis' | 'frost' | 'noctis';
@@ -152,107 +153,154 @@ for(const side of [-1,1]){const pillar=MeshBuilder.CreateCylinder('portal stone 
 const arenaEdge=MeshBuilder.CreateTorus('glade boundary',{diameter:ARENA_RADIUS*2+4,thickness:.22,tessellation:128},scene);arenaEdge.position.y=.08;arenaEdge.rotation.x=Math.PI/2;arenaEdge.material=stoneLightMat;
 
 const player = new TransformNode('spellbound mage', scene);
-let playerBody: Mesh;
-let playerHead: Mesh;
-let playerTrim: StandardMaterial;
-let playerArmMeshes:Mesh[]=[];
-let playerCape:Mesh|null=null;
 function outlineMesh(mesh:Mesh,width=1.25){
   mesh.enableEdgesRendering();
   mesh.edgesWidth=width;
   mesh.edgesColor=new Color4(.11,.075,.16,.42);
   return mesh;
 }
-function buildPlayer() {
-  player.getChildMeshes().forEach(m=>m.dispose());
-  playerArmMeshes=[];
-  playerCape=null;
-  const robeMat=material('hero robe',selectedHero.robe);
-  const trimMat=material('hero trim',selectedHero.trim,selectedHero.trim.scale(.25));
-  playerTrim=trimMat;
-  const skinColor=selectedHero.id==='frost'?new Color3(.83,.88,.92):selectedHero.id==='noctis'?new Color3(.59,.48,.72):new Color3(.79,.52,.34);
-  const skinMat=material('hero skin',skinColor);
-  const armorColor=selectedHero.id==='frost'?new Color3(.55,.79,.91):selectedHero.id==='noctis'?new Color3(.32,.22,.52):new Color3(.68,.27,.13);
-  const metalMat=material('hero enamel armor',armorColor,selectedHero.trim.scale(.045));
-  const eyeMatHero=material('hero eye glow',selectedHero.trim,selectedHero.trim.scale(.55));
-  const eyeWhite=eyeWhiteMat;
-  const part=(mesh:Mesh,pos:Vector3,mat:StandardMaterial,rot?:Vector3,outlined=false)=>{
-    mesh.parent=player;mesh.position.copyFrom(pos);mesh.material=mat;
-    if(rot)mesh.rotation.copyFrom(rot);
-    if(outlined)outlineMesh(mesh);
-    return mesh;
-  };
+type LoadedHero = {
+  heroId: HeroId;
+  root: TransformNode;
+  animationGroups: AnimationGroup[];
+  currentAnimation: string;
+  actionPlaying: boolean;
+  actionToken: number;
+};
+const heroModelFiles:Record<HeroId,string>={ignis:'ignis.glb',frost:'frost.glb',noctis:'noctis.glb'};
+const heroAccessoryWhitelist:Record<HeroId,Set<string>>={
+  ignis:new Set(['Knight_Helmet','Knight_Cape','1H_Sword','Round_Shield']),
+  frost:new Set(['Mage_Hat','Mage_Cape','2H_Staff','Spellbook']),
+  noctis:new Set(['Rogue_Cape','Knife','Knife_Offhand'])
+};
+const heroAccessoryNames=new Set([
+  'Knight_Helmet','Knight_Cape','1H_Sword','2H_Sword','Badge_Shield','Rectangle_Shield','Round_Shield','Spike_Shield',
+  'Mage_Hat','Mage_Cape','1H_Wand','2H_Staff','Spellbook','Spellbook_open',
+  'Rogue_Cape','1H_Crossbow','2H_Crossbow','Knife','Knife_Offhand','Throwable'
+]);
+const loadedHeroModels=new Map<HeroId,LoadedHero>();
+let activeHeroModel:LoadedHero|null=null;
+let heroLoadGeneration=0;
+let heroIsMoving=false;
+let heroFxClock=0;
+const heroElementFx:Mesh[]=[];
+const heroElementFxBaseY:number[]=[];
+let heroFxMaterial:StandardMaterial|null=null;
 
-  // Big, readable robe silhouette with a contrasting cape and bright trim.
-  playerBody=part(MeshBuilder.CreateCylinder('hero flared robe',{height:1.28,diameterTop:.34,diameterBottom:1.38,tessellation:10},scene),new Vector3(0,.72,0),robeMat,undefined,true);
-  playerCape=part(MeshBuilder.CreateCylinder('hero sweeping cape',{height:1.18,diameterTop:.24,diameterBottom:1.48,tessellation:9},scene),new Vector3(0,.72,.22),material('cape shadow',selectedHero.robe.scale(.62)),new Vector3(0,0,.03));
-  part(MeshBuilder.CreateTorus('bright robe hem',{diameter:1.18,thickness:.105,tessellation:18},scene),new Vector3(0,.17,0),trimMat);
-  part(MeshBuilder.CreateTorus('hero sash belt',{diameter:.74,thickness:.09,tessellation:18},scene),new Vector3(0,.62,0),goldMat);
-  part(MeshBuilder.CreateSphere('hero chest armor',{diameter:.78,segments:10},scene),new Vector3(0,1.18,-.21),metalMat,undefined,true);
-  part(MeshBuilder.CreatePolyhedron('hero chest jewel',{type:1,size:.22},scene),new Vector3(0,1.18,-.62),eyeMatHero);
-
-  // Oversized hooded head and clear, expressive face.
-  playerHead=part(MeshBuilder.CreateSphere('hero head',{diameter:1.02,segments:12},scene),new Vector3(0,1.78,0),skinMat,undefined,true);
-  const hood=part(MeshBuilder.CreateSphere('hero hood',{diameter:1.18,segments:10},scene),new Vector3(0,1.88,.17),robeMat);
-  hood.scaling.set(.95,1.02,.82);
-  const face=part(MeshBuilder.CreateSphere('face opening',{diameter:.76,segments:10},scene),new Vector3(0,1.73,-.37),skinMat);
-  face.scaling.set(.9,.82,.48);
-  for(const side of [-1,1]){
-    part(MeshBuilder.CreateSphere('hero eye white',{diameter:.19,segments:8},scene),new Vector3(side*.19,1.82,-.72),eyeWhite);
-    part(MeshBuilder.CreateSphere('hero bright iris',{diameter:.105,segments:8},scene),new Vector3(side*.19,1.81,-.815),eyeMatHero);
-    part(MeshBuilder.CreateSphere('hero pupil',{diameter:.052,segments:6},scene),new Vector3(side*.19,1.81,-.866),pupilMat);
-    const brow=part(MeshBuilder.CreateCylinder('hero brow',{height:.22,diameter:.075,tessellation:7},scene),new Vector3(side*.19,1.96,-.73),barkMat,new Vector3(0,0,side*.12));
-    brow.scaling.x=1.35;
-    part(MeshBuilder.CreateSphere('hero cheek',{diameter:.12,segments:7},scene),new Vector3(side*.3,1.62,-.69),selectedHero.id==='ignis'?fireMat:selectedHero.id==='frost'?iceMat:violetMat);
-  }
-  part(MeshBuilder.CreateSphere('hero nose',{diameter:.13,segments:7},scene),new Vector3(0,1.68,-.81),skinMat);
-
-  // Wide-brimmed spell hat: the brim reads clearly from the isometric camera.
-  part(MeshBuilder.CreateCylinder('hat brim',{height:.12,diameter:1.52,tessellation:12},scene),new Vector3(0,2.25,.04),trimMat,undefined,true);
-  const hatTop=part(MeshBuilder.CreateCylinder('tall mage hat',{height:1.05,diameterTop:.035,diameterBottom:1.02,tessellation:10},scene),new Vector3(0,2.79,.08),robeMat,undefined,true);
-  hatTop.rotation.z=selectedHero.id==='ignis'?.13:selectedHero.id==='noctis'?-.13:0;
-  part(MeshBuilder.CreateTorus('hat ribbon',{diameter:.93,thickness:.075,tessellation:16},scene),new Vector3(0,2.36,.08),goldMat);
-
-  // Short, chunky sleeves, gloves and boots add a toy-like silhouette.
-  for(const side of [-1,1]){
-    const shoulder=part(MeshBuilder.CreateSphere('rounded shoulder guard',{diameter:.58,segments:9},scene),new Vector3(side*.49,1.25,0),metalMat,undefined,true);
-    shoulder.scaling.set(1,.82,.92);
-    const arm=part(MeshBuilder.CreateCylinder('puffy mage sleeve',{height:.78,diameterTop:.25,diameterBottom:.33,tessellation:9},scene),new Vector3(side*.59,.98,-.02),robeMat,new Vector3(0,0,side*-.38));
-    playerArmMeshes.push(arm);
-    part(MeshBuilder.CreateSphere('large mage glove',{diameter:.34,segments:8},scene),new Vector3(side*.72,.57,-.09),trimMat);
-    part(MeshBuilder.CreateCylinder('short boot',{height:.36,diameter:.31,tessellation:8},scene),new Vector3(side*.28,.14,-.02),barkMat);
-    part(MeshBuilder.CreateTorus('boot cuff',{diameter:.34,thickness:.055,tessellation:12},scene),new Vector3(side*.28,.3,-.02),goldMat);
-  }
-
-  // A crystal-tipped staff, deliberately oversized for readability.
-  part(MeshBuilder.CreateCylinder('ornate staff',{height:2.28,diameter:.12,tessellation:9},scene),new Vector3(.92,.98,.18),barkMat,new Vector3(0,0,-.04));
-  const staffGem=part(MeshBuilder.CreatePolyhedron('large elemental staff crystal',{type:1,size:.46},scene),new Vector3(.92,2.16,.18),eyeMatHero,undefined,true);
-  staffGem.rotation.z=.34;
-  part(MeshBuilder.CreateTorus('staff crystal setting',{diameter:.82,thickness:.075,tessellation:18},scene),new Vector3(.92,2.11,.18),goldMat);
-
-  if(selectedHero.id==='ignis'){
-    for(let i=0;i<3;i++){
-      const flame=part(MeshBuilder.CreateCylinder('flame crown plume',{height:.72+(i===1?.2:0),diameterTop:0,diameterBottom:.27,tessellation:7},scene),new Vector3((i-1)*.34,3.55,.02),fireMat,new Vector3(0,0,(i-1)*-.25),true);
-      flame.rotation.x=.12;
-    }
-    part(MeshBuilder.CreateTorus('ember mantle clasp',{diameter:.36,thickness:.11,tessellation:14},scene),new Vector3(0,1.23,-.52),goldMat);
-  }else if(selectedHero.id==='frost'){
-    for(let i=0;i<5;i++){
-      const shard=part(MeshBuilder.CreateCylinder('icy crown shard',{height:.64+(i%2)*.24,diameterTop:0,diameterBottom:.21,tessellation:6},scene),new Vector3((i-2)*.22,3.44,-.02),iceMat,new Vector3(0,0,(i-2)*-.16),true);
-      shard.rotation.x=.08;
-    }
-    part(MeshBuilder.CreateTorus('frost halo',{diameter:1.55,thickness:.055,tessellation:32},scene),new Vector3(0,2.48,.12),iceMat,new Vector3(.25,0,0));
-  }else{
-    const crescent=part(MeshBuilder.CreateTorus('shadow moon crest',{diameter:1.22,thickness:.15,tessellation:24},scene),new Vector3(0,3.05,.11),violetMat,undefined,true);
-    crescent.rotation.y=Math.PI/2;
-    for(let i=0;i<3;i++){
-      const orb=part(MeshBuilder.CreateSphere('orbiting void gem',{diameter:.2,segments:8},scene),new Vector3(Math.cos(i*Math.PI*2/3)*.83,2.65+Math.sin(i*Math.PI*2/3)*.25,.1),eyeMatHero);
-      orb.scaling.y=1.25;
-    }
+function createHeroElementFx(){
+  heroElementFx.forEach(mesh=>mesh.dispose());
+  heroElementFx.length=0;
+  heroElementFxBaseY.length=0;
+  heroFxMaterial?.dispose();
+  heroFxMaterial=material('hero elemental aura',selectedHero.trim,selectedHero.trim.scale(.34),.82);
+  const ring=MeshBuilder.CreateTorus('hero elemental ground sigil',{diameter:2.05,thickness:.075,tessellation:40},scene);
+  ring.parent=player;ring.position.set(0,.12,0);ring.rotation.x=Math.PI/2;ring.material=heroFxMaterial;
+  heroElementFx.push(ring);heroElementFxBaseY.push(.12);
+  for(let i=0;i<3;i++){
+    const shard=MeshBuilder.CreatePolyhedron('floating elemental rune',{type:1,size:.16},scene);
+    shard.parent=player;shard.position.set(Math.cos(i*Math.PI*2/3)*.72,1.72+Math.sin(i*Math.PI*2/3)*.11,Math.sin(i*Math.PI*2/3)*.42);
+    shard.material=heroFxMaterial;heroElementFx.push(shard);heroElementFxBaseY.push(shard.position.y);
   }
 }
-
-buildPlayer();
+function updateHeroElementFx(time:number){
+  heroElementFx.forEach((mesh,index)=>{
+    if(index===0){mesh.rotation.z=time*.16;return;}
+    const phase=time*.92+(index-1)*Math.PI*2/3;
+    mesh.position.x=Math.cos(phase)*.72;
+    mesh.position.z=Math.sin(phase)*.42;
+    mesh.position.y=heroElementFxBaseY[index]+Math.sin(time*2.1+index)*.09;
+    mesh.rotation.set(time*.35+index,time*.62+index*.8,time*.48);
+  });
+}
+function playHeroLocomotion(){
+  const loaded=activeHeroModel;
+  if(!loaded||loaded.actionPlaying)return;
+  const name=heroIsMoving?'Running_A':'Idle';
+  if(loaded.currentAnimation===name)return;
+  const selected=loaded.animationGroups.find(group=>group.name===name);
+  if(!selected)return;
+  loaded.animationGroups.forEach(group=>group.stop());
+  selected.start(true,1,selected.from,selected.to);
+  loaded.currentAnimation=name;
+}
+function playHeroAction(name:string){
+  const loaded=activeHeroModel;
+  if(!loaded||loaded.actionPlaying)return;
+  const selected=loaded.animationGroups.find(group=>group.name===name);
+  if(!selected){playHeroLocomotion();return;}
+  loaded.animationGroups.forEach(group=>group.stop());
+  const token=++loaded.actionToken;
+  loaded.actionPlaying=true;
+  loaded.currentAnimation=name;
+  selected.onAnimationGroupEndObservable.addOnce(()=>{
+    if(loaded.actionToken!==token||activeHeroModel!==loaded)return;
+    loaded.actionPlaying=false;
+    loaded.currentAnimation='';
+    playHeroLocomotion();
+  });
+  selected.start(false,1,selected.from,selected.to);
+}
+async function buildPlayer():Promise<void>{
+  const requestedHero=selectedHero.id;
+  const generation=++heroLoadGeneration;
+  const startButton=$<HTMLButtonElement>('start');
+  const loadingLabel=$<HTMLElement>('heroLoading');
+  startButton.disabled=true;
+  loadingLabel.textContent='SUMMONING YOUR MAGE…';
+  try{
+    let loaded=loadedHeroModels.get(requestedHero);
+    if(!loaded){
+      const imported=await SceneLoader.ImportMeshAsync('', './models/heroes/', heroModelFiles[requestedHero], scene);
+      const root=imported.transformNodes.find(node=>node.name==='Rig');
+      if(!root)throw new Error('The imported GLB does not contain its expected Rig root.');
+      const allowed=heroAccessoryWhitelist[requestedHero];
+      root.getChildMeshes().forEach(mesh=>{
+        if(heroAccessoryNames.has(mesh.name))mesh.setEnabled(allowed.has(mesh.name));
+        else mesh.setEnabled(true);
+      });
+      imported.animationGroups.forEach(group=>group.stop());
+      root.parent=player;
+      root.scaling.setAll(1.45);
+      root.position.set(0,0,0);
+      root.computeWorldMatrix(true);
+      let lowestY=Infinity;
+      root.getChildMeshes().forEach(mesh=>{
+        mesh.computeWorldMatrix(true);
+        const bounds=mesh.getBoundingInfo().boundingBox;
+        if(Number.isFinite(bounds.minimumWorld.y))lowestY=Math.min(lowestY,bounds.minimumWorld.y);
+      });
+      if(Number.isFinite(lowestY))root.position.y-=lowestY;
+      root.computeWorldMatrix(true);
+      root.setEnabled(false);
+      loaded={
+        heroId:requestedHero,root,animationGroups:imported.animationGroups,
+        currentAnimation:'',actionPlaying:false,actionToken:0
+      };
+      loadedHeroModels.set(requestedHero,loaded);
+    }
+    if(generation!==heroLoadGeneration||selectedHero.id!==requestedHero)return;
+    if(activeHeroModel){
+      activeHeroModel.animationGroups.forEach(group=>group.stop());
+      activeHeroModel.root.setEnabled(false);
+    }
+    activeHeroModel=loaded;
+    activeHeroModel.root.setEnabled(true);
+    activeHeroModel.currentAnimation='';
+    activeHeroModel.actionPlaying=false;
+    heroIsMoving=false;
+    createHeroElementFx();
+    playHeroLocomotion();
+    loadingLabel.textContent=selectedHero.name+' · FULLY RIGGED';
+    startButton.disabled=false;
+  }catch(error){
+    if(generation!==heroLoadGeneration)return;
+    console.error('RIFTBOUND hero model load failed:',error);
+    loadingLabel.textContent='MODEL LOAD FAILED · CHECK CONNECTION AND RETRY';
+    startButton.disabled=false;
+    showToast('MAGE MODEL COULD NOT LOAD');
+  }
+}
+void buildPlayer();
 
 const foes: Foe[] = [];
 const projectiles: Projectile[] = [];
@@ -395,7 +443,7 @@ function killEnemy(foe:Foe) {
 function nearestEnemies(limit=1):Foe[] {
   return foes.filter(f=>f.alive).sort((a,b)=>Vector3.DistanceSquared(a.root.position,player.position)-Vector3.DistanceSquared(b.root.position,player.position)).slice(0,limit);
 }
-function shoot(target:Foe) {
+function shoot(target:Foe) {\n  playHeroAction('Spellcast_Shoot');
   for(let n=0;n<projectileCount;n++){
     const bolt=MeshBuilder.CreatePolyhedron('glowing firebolt',{type:1,size:.28},scene);
     bolt.material=fireMat;
@@ -409,7 +457,7 @@ function shoot(target:Foe) {
     projectiles.push({mesh:bolt,target,damage:fireDamage*(n===0?1:.72)*critical,speed:13,life:3.5});
   }
 }
-function chainLightning() {
+function chainLightning() {\n  playHeroAction('Spellcast_Shoot');
   const targets=nearestEnemies(lightningTargets);
   if(!targets.length)return;
   let previous=player.position.add(new Vector3(0,1.2,0));
@@ -425,7 +473,7 @@ function chainLightning() {
     previous=end;
   });
 }
-function frostNova() {
+function frostNova() {\n  playHeroAction('Spellcast_Raise');
   const radius=frostRadius;
   makeRing(player.position,radius*2,iceMat);
   foes.slice().forEach(foe=>{
@@ -501,7 +549,7 @@ function clearRunObjects() {
   effects.splice(0).forEach(e=>e.mesh.dispose());
 }
 function resetRun() {
-  clearRunObjects();player.position.set(0,0,0);camera.setTarget(Vector3.Zero());
+  clearRunObjects();player.position.set(0,0,0);camera.setTarget(Vector3.Zero());if(activeHeroModel){activeHeroModel.animationGroups.forEach(group=>group.stop());activeHeroModel.actionPlaying=false;activeHeroModel.currentAnimation='';activeHeroModel.actionToken++;}heroIsMoving=false;playHeroLocomotion();
   elapsed=0;maxHp=100+metaLevels.vitality*12;hp=maxHp;level=1;xp=0;xpNeed=7;kills=0;runGold=0;pendingLevelUps=0;
   moveSpeed=6.2;fireDamage=(selectedHero.id==='ignis'?15:12)*(1+metaLevels.power*.075);fireRate=Math.max(.55,1.05-metaLevels.haste*.035);projectileCount=1;magnetRadius=5.5;
   frostDamage=(selectedHero.id==='frost'?20:15)*(1+metaLevels.power*.075);frostCooldown=8.5;frostRadius=5.5;lightningDamage=13*(1+metaLevels.power*.075);lightningTargets=3;
@@ -516,6 +564,7 @@ function resetRun() {
 function endRun(won:boolean) {
   if(!running)return;
   running=false;paused=true;
+  playHeroAction(won?'Cheer':'Death_A');
   $('hud').classList.add('hidden');$('stats').classList.add('hidden');$('joystick').classList.add('hidden');$('abilityBar').classList.add('hidden');$('objective').classList.add('hidden');$('bossHud').classList.add('hidden');
   goldBank+=runGold;safeSet('riftbound-gold',String(goldBank));
   $('goldMenu').textContent=String(goldBank);$('bestMenu').textContent=String(Math.max(killBest,kills));updateShopUI();
@@ -530,11 +579,17 @@ function togglePause() {
   if(!running||$('levelup').classList.contains('hidden')===false)return;
   paused=!paused;$('pauseScreen').classList.toggle('hidden',!paused);
 }
-$('start').addEventListener('click',resetRun);
+$('start').addEventListener('click',()=>{
+  if(activeHeroModel?.heroId!==selectedHero.id){
+    void buildPlayer().then(()=>{if(activeHeroModel?.heroId===selectedHero.id)resetRun();});
+    return;
+  }
+  resetRun();
+});
 $('again').addEventListener('click',resetRun);
 $('pause').addEventListener('click',togglePause);
 $('resume').addEventListener('click',()=>{paused=false;$('pauseScreen').classList.add('hidden');});
-$('quit').addEventListener('click',()=>{running=false;paused=false;$('pauseScreen').classList.add('hidden');$('hud').classList.add('hidden');$('stats').classList.add('hidden');$('joystick').classList.add('hidden');$('abilityBar').classList.add('hidden');$('objective').classList.add('hidden');$('menu').classList.remove('hidden');});
+$('quit').addEventListener('click',()=>{running=false;paused=false;heroIsMoving=false;playHeroLocomotion();$('pauseScreen').classList.add('hidden');$('hud').classList.add('hidden');$('stats').classList.add('hidden');$('joystick').classList.add('hidden');$('abilityBar').classList.add('hidden');$('objective').classList.add('hidden');$('menu').classList.remove('hidden');});
 $('openSettings').addEventListener('click',()=>openSettings('menu'));
 $('pauseSettings').addEventListener('click',()=>openSettings('pause'));
 $('settingsBack').addEventListener('click',closeSettings);
@@ -543,7 +598,7 @@ $('reloadApp').addEventListener('click',reloadAppNow);
 $('heroGrid').querySelectorAll<HTMLButtonElement>('[data-hero]').forEach(button=>{
   button.addEventListener('click',()=>{
     const found=heroes.find(hero=>hero.id===button.dataset.hero);if(!found)return;
-    selectedHero=found;buildPlayer();
+    selectedHero=found;void buildPlayer();
     $('heroGrid').querySelectorAll('[data-hero]').forEach(b=>b.classList.toggle('selected',b===button));
     $('heroPassive').textContent=selectedHero.name+' · '+selectedHero.passive;
   });
@@ -584,6 +639,8 @@ $('resultBack').addEventListener('click',()=>{ $('result').classList.add('hidden
 
 engine.runRenderLoop(()=>{
   const dt=Math.min(engine.getDeltaTime()/1000,.04);
+  heroFxClock+=dt;
+  updateHeroElementFx(heroFxClock);
   if(running&&!paused){
     elapsed+=dt;spawnTimer+=dt;fireTimer+=dt;frostTimer+=dt;lightningTimer+=dt;invulnerability=Math.max(0,invulnerability-dt);eliteTimer-=dt;
     const horizontal=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+joyX;
@@ -595,12 +652,9 @@ engine.runRenderLoop(()=>{
     const radial=Math.hypot(player.position.x,player.position.z);
     if(radial>ARENA_RADIUS-1.2){const edge=player.position.normalize().scale(ARENA_RADIUS-1.2);player.position.x=edge.x;player.position.z=edge.z;}
     const moving=move.lengthSquared()>.015;
-    player.position.y=Math.sin(elapsed*(moving?10:2.4))*(moving?.065:.025);
     if(move.lengthSquared()>.01)player.rotation.y=Math.atan2(-move.x,-move.z);
-    playerBody.scaling.y=1+(moving?Math.abs(Math.sin(elapsed*10))*.025:0);
-    if(playerCape)playerCape.rotation.z=Math.sin(elapsed*(moving?9:1.8))*(moving?.11:.025);
-    playerArmMeshes.forEach((arm,index)=>{arm.rotation.z=(index===0?-.38:.38)+Math.sin(elapsed*(moving?10:2)+index*Math.PI)* (moving?.16:.035);});
-    if(playerHead)playerHead.rotation.y=Math.sin(elapsed*1.5)*.045;
+    heroIsMoving=moving;
+    playHeroLocomotion();
     camera.setTarget(Vector3.Lerp(camera.getTarget(),player.position,Math.min(1,dt*4)));
 
     const normalInterval=Math.max(.48,1.28-elapsed*.0012);
@@ -688,7 +742,7 @@ engine.runRenderLoop(()=>{
       if(effect.growth)effect.mesh.scaling.addInPlace(new Vector3(dt*effect.growth,dt*effect.growth,dt*effect.growth));
       if(effect.life<=0){effect.mesh.dispose();effects.splice(i,1);}
     }
-    if(playerBody&&invulnerability>0)playerBody.visibility=.55;else if(playerBody)playerBody.visibility=1;
+    activeHeroModel?.root.getChildMeshes().forEach(mesh=>{mesh.visibility=invulnerability > 0 ? 0.55 : 1;});
     updateHUD();
   }
   scene.render();
@@ -696,7 +750,7 @@ engine.runRenderLoop(()=>{
 window.addEventListener('resize',()=>engine.resize());
 (window as Window & { __RIFTBOUND_BOOTED__?: boolean }).__RIFTBOUND_BOOTED__ = true;
 
-const BUILD_VERSION='0.6.1';
+const BUILD_VERSION='0.7.0';
 type SettingsOrigin='menu'|'pause';
 let settingsOrigin:SettingsOrigin='menu';
 let updateAvailable=false;

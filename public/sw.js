@@ -1,4 +1,4 @@
-const BUILD_VERSION='0.6.1';
+const BUILD_VERSION='0.7.0';
 const SCOPE_PATH=new URL(self.registration.scope).pathname;
 const SCOPE_ID=SCOPE_PATH.includes('/dist/')?'dist':'root';
 const CACHE_PREFIX='riftbound-shell-'+SCOPE_ID+'-';
@@ -26,7 +26,7 @@ self.addEventListener('fetch',event=>{
     return;
   }
   event.respondWith(caches.match(request).then(cached=>cached||fetch(request).then(response=>{
-    if(response.ok&&['script','style','image','font'].includes(request.destination)){
+    if(response.ok&&(['script','style','image','font'].includes(request.destination)||url.pathname.toLowerCase().endsWith('.glb'))){
       const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(request,copy));
     }
     return response;
