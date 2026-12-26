@@ -195,3 +195,26 @@ h1{font:clamp(42px,8vw,60px)/.95 Marcellus,serif;letter-spacing:.04em;margin:8px
  #upgrades .upgrade-card strong{font-size:15px}
  #upgrades .upgrade-card small{font-size:9px;line-height:1.25}
 }
+
+/* RIFTBOUND 0.10.0 — upgraded Adventurers 2.0 hero selection */
+#heroGrid{gap:8px;align-items:stretch}
+.hero-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:166px!important;padding:13px 7px 11px!important;overflow:hidden;border-radius:17px!important;background:linear-gradient(155deg,#ffffff0d,#ffffff04)!important;box-shadow:inset 0 1px 0 #ffffff12,0 8px 18px #0002}
+.hero-card::before{content:'';position:absolute;inset:0 0 auto;height:3px;background:var(--hero-accent,#d5b16b);opacity:.75}
+.hero-card::after{content:'';position:absolute;width:100px;height:100px;top:-54px;right:-40px;border-radius:50%;background:var(--hero-glow,#ffffff12);filter:blur(8px);pointer-events:none}
+.hero-card.hero-ignis{--hero-accent:#ff8b4e;--hero-glow:#e85b3340}
+.hero-card.hero-frost{--hero-accent:#79dfff;--hero-glow:#4dc7ff40}
+.hero-card.hero-noctis{--hero-accent:#c49aff;--hero-glow:#9960e940}
+.hero-card .hero-mark{position:relative;z-index:1;width:54px;height:54px;margin:2px auto 9px;border:1px solid var(--hero-accent,#d5b16b)55;border-radius:17px;font-size:28px;background:radial-gradient(circle at 35% 25%,var(--hero-glow,#ffffff16),#111c28)}
+.hero-card b{position:relative;z-index:1;font:16px Marcellus,serif;letter-spacing:.11em}
+.hero-card em{position:relative;z-index:1;margin-top:3px;font:800 7px 'DM Sans',sans-serif;letter-spacing:.13em;color:var(--hero-accent,#d5b16b);font-style:normal}
+.hero-card small{position:relative;z-index:1;font-size:8px;line-height:1.35;color:#aab7bf;margin-top:7px;max-width:100%}
+.hero-card.selected{border-color:var(--hero-accent,#e6be79)!important;background:linear-gradient(155deg,var(--hero-glow,#d9aa5a25),#ffffff0b)!important;box-shadow:inset 0 0 0 1px var(--hero-accent,#e6be79)44,0 0 22px var(--hero-glow,#e6be7922)!important;transform:translateY(-2px)}
+.hero-passive{margin-top:8px!important}
+@media(max-width:620px){
+ #heroGrid{gap:6px;margin:13px 0 8px}
+ .hero-card{min-height:148px!important;padding:10px 5px 9px!important;border-radius:14px!important}
+ .hero-card .hero-mark{width:45px;height:45px;font-size:24px;margin-bottom:7px;border-radius:14px}
+ .hero-card b{font-size:14px}
+ .hero-card em{font-size:6px;letter-spacing:.09em}
+ .hero-card small{font-size:7px;line-height:1.3;margin-top:6px}
+}

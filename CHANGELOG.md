@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.10.0] – 2026-12-26
+- Replaced all three playable hero meshes with the brighter, more expressive KayKit Adventurers 2.0 characters: Knight, Mage, and Hooded Rogue.
+- Kept the character identities and gameplay passives, while renaming their role titles to Ember Knight, Frostweaver, and Voidstalker.
+- The new models use the skinned 23-joint Rig_Medium skeleton and retain their textured capes, armor, robes, hoods, and helmet.
+- Added a shared, hidden animation donor loaded once; its Idle, Running_A, Spellcast_Shoot, Spellcast_Raise, Cheer, and Death_A groups are retargeted to each hero by matching joint names.
+- Preserved layered lower-body locomotion and upper-body spellcasting, so the new heroes can keep running while attacking.
+- Redesigned the hero selection cards with matching class accents, role labels, and more readable silhouettes.
+- Added pinned, SHA-verified Adventurers 2.0 models and CC0 license provenance to the asset sync step.
+- Retained the original Adventurers 1.0 Mage GLB only as an animation donor; its visible character mesh is hidden.
+- Preserved the expanded Cursed Forest, AUTO MOVE, the skill draft/evolutions, persistent Runegold, and existing save data.
+- Aligned app, package, manifest, and service-worker versions to 0.10.0.
+
 ## [0.9.0] – 2026-12-26
 - Corrected player orientation to glTF's +Z forward axis; the mage now turns to the actual direction of travel instead of facing 180 degrees off.
 - Replaced generic level-up upgrades with an elemental skill-build draft: Fire, Storm, Frost, and Arcane utility cards.

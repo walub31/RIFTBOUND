@@ -1,6 +1,6 @@
 import {
   AnimationGroup, AnimationGroupMask, ArcRotateCamera, Color3, Color4, DirectionalLight, DynamicTexture, Engine, GlowLayer, HemisphericLight, PointLight,
-  Mesh, MeshBuilder, Scene, SceneLoader, StandardMaterial, TransformNode, Vector3
+  Mesh, MeshBuilder, Scene, SceneLoader, Skeleton, StandardMaterial, TransformNode, Vector3
 } from '@babylonjs/core';
 import '@babylonjs/loaders/glTF';
 import './style.css';
@@ -22,9 +22,9 @@ const safeGet = (key: string, fallback: string) => { try { return localStorage.g
 const safeSet = (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* Storage can be unavailable in private mode. */ } };
 
 const heroes: Hero[] = [
-  { id: 'ignis', name: 'IGNIS', title: 'Flamecaller', description: 'Unleashes blazing magic to burn through enemy hordes.', robe: new Color3(.58,.16,.09), trim: new Color3(1,.52,.08), passive: '+25% Fire Damage' },
-  { id: 'frost', name: 'FROST', title: 'Runekeeper', description: 'Freezes enemy packs and controls the battlefield.', robe: new Color3(.12,.36,.62), trim: new Color3(.28,.92,1), passive: '+35% Frost Damage' },
-  { id: 'noctis', name: 'NOCTIS', title: 'Shadowcaller', description: 'Turns fallen creatures into stolen life force.', robe: new Color3(.31,.14,.52), trim: new Color3(.82,.48,1), passive: 'Restores 8 Health every 8 kills' }
+  { id: 'ignis', name: 'IGNIS', title: 'Ember Knight', description: 'A scarlet-caped knight who turns every strike into a burst of flame.', robe: new Color3(.68,.16,.12), trim: new Color3(1,.55,.16), passive: '+25% Fire Damage' },
+  { id: 'frost', name: 'FROST', title: 'Frostweaver', description: 'A crystal-tuned mage who locks whole enemy packs in ice.', robe: new Color3(.12,.36,.68), trim: new Color3(.34,.91,1), passive: '+35% Frost Damage' },
+  { id: 'noctis', name: 'NOCTIS', title: 'Voidstalker', description: 'A masked wanderer who steals vitality from the cursed.', robe: new Color3(.26,.17,.48), trim: new Color3(.76,.49,1), passive: 'Restores 8 Health every 8 kills' }
 ];
 let selectedHero: Hero = heroes[0];
 
@@ -265,173 +265,135 @@ function outlineMesh(mesh:Mesh,width=1.25){
   return mesh;
 }
 type LoadedHero = {
-  heroId: HeroId;
-  root: TransformNode;
-  animationGroups: AnimationGroup[];
-  currentAnimation: string;
-  actionPlaying: boolean;
-  actionToken: number;
+  heroId: HeroId; root: TransformNode; animationGroups: AnimationGroup[];
+  currentAnimation: string; actionPlaying: boolean; actionToken: number;
 };
 const heroModelFiles:Record<HeroId,string>={ignis:'ignis.glb',frost:'frost.glb',noctis:'noctis.glb'};
-const heroAccessoryWhitelist:Record<HeroId,Set<string>>={
-  ignis:new Set(['Knight_Helmet','Knight_Cape','1H_Sword','Round_Shield']),
-  frost:new Set(['Mage_Hat','Mage_Cape','2H_Staff','Spellbook']),
-  noctis:new Set(['Rogue_Cape','Knife','Knife_Offhand'])
-};
-const heroAccessoryNames=new Set([
-  'Knight_Helmet','Knight_Cape','1H_Sword','2H_Sword','Badge_Shield','Rectangle_Shield','Round_Shield','Spike_Shield',
-  'Mage_Hat','Mage_Cape','1H_Wand','2H_Staff','Spellbook','Spellbook_open',
-  'Rogue_Cape','1H_Crossbow','2H_Crossbow','Knife','Knife_Offhand','Throwable'
-]);
+const heroAnimationDonorFile='animation-donor.glb';
 const loadedHeroModels=new Map<HeroId,LoadedHero>();
 let activeHeroModel:LoadedHero|null=null;
-let heroLoadGeneration=0;
-let heroIsMoving=false;
-let heroFxClock=0;
+let heroLoadGeneration=0,heroIsMoving=false,heroFxClock=0;
 const heroElementFx:Mesh[]=[];
 const heroElementFxBaseY:number[]=[];
 let heroFxMaterial:StandardMaterial|null=null;
+let heroAnimationLibraryPromise:Promise<AnimationGroup[]>|null=null;
 
+function loadHeroAnimationLibrary():Promise<AnimationGroup[]>{
+ if(!heroAnimationLibraryPromise){
+  heroAnimationLibraryPromise=SceneLoader.ImportMeshAsync('','./models/heroes/',heroAnimationDonorFile,scene)
+   .then(imported=>{
+    const donorRoot=imported.transformNodes.find(node=>node.name==='Rig');
+    if(!donorRoot)throw new Error('The animation donor GLB is missing its Rig root.');
+    imported.animationGroups.forEach(group=>group.stop());
+    imported.meshes.forEach(mesh=>mesh.setEnabled(false));
+    donorRoot.setEnabled(false);
+    const required=['Idle','Running_A','Spellcast_Shoot','Spellcast_Raise'];
+    const missing=required.filter(name=>!imported.animationGroups.some(group=>group.name===name));
+    if(missing.length)throw new Error('Animation donor is missing clips: '+missing.join(', '));
+    return imported.animationGroups;
+   }).catch(error=>{heroAnimationLibraryPromise=null;throw error;});
+ }
+ return heroAnimationLibraryPromise;
+}
+function cloneHeroAnimations(sourceGroups:AnimationGroup[],skeleton:Skeleton,heroId:HeroId):AnimationGroup[]{
+ const targets=new Map<string,TransformNode>();
+ skeleton.bones.forEach(bone=>{const linked=bone.getTransformNode();if(linked)targets.set(bone.name,linked);});
+ const wanted=new Set(['Idle','Running_A','Spellcast_Shoot','Spellcast_Raise','Cheer','Death_A']);
+ const groups:AnimationGroup[]=[];
+ sourceGroups.filter(source=>wanted.has(source.name)).forEach(source=>{
+  const copy=new AnimationGroup(source.name,scene);
+  source.targetedAnimations.forEach(({target,animation})=>{
+   const name=(target as {name?:string}).name||'',mapped=targets.get(name);
+   if(mapped)copy.addTargetedAnimation(animation.clone(),mapped);
+  });
+  if(copy.targetedAnimations.length){copy.enableBlending=true;copy.blendingSpeed=.16;groups.push(copy);}else copy.dispose();
+ });
+ const required=['Idle','Running_A','Spellcast_Shoot','Spellcast_Raise'];
+ const missing=required.filter(name=>!groups.some(group=>group.name===name));
+ if(missing.length)throw new Error(heroId+' rig could not receive required clips: '+missing.join(', '));
+ return groups;
+}
 function createHeroElementFx(){
-  heroElementFx.forEach(mesh=>mesh.dispose());
-  heroElementFx.length=0;
-  heroElementFxBaseY.length=0;
-  heroFxMaterial?.dispose();
-  heroFxMaterial=material('hero elemental aura',selectedHero.trim,selectedHero.trim.scale(.34),.82);
-  const ring=MeshBuilder.CreateTorus('hero elemental ground sigil',{diameter:2.05,thickness:.075,tessellation:40},scene);
-  ring.parent=player;ring.position.set(0,.12,0);ring.rotation.x=Math.PI/2;ring.material=heroFxMaterial;
-  heroElementFx.push(ring);heroElementFxBaseY.push(.12);
-  for(let i=0;i<3;i++){
-    const shard=MeshBuilder.CreatePolyhedron('floating elemental rune',{type:1,size:.16},scene);
-    shard.parent=player;shard.position.set(Math.cos(i*Math.PI*2/3)*.72,1.72+Math.sin(i*Math.PI*2/3)*.11,Math.sin(i*Math.PI*2/3)*.42);
-    shard.material=heroFxMaterial;heroElementFx.push(shard);heroElementFxBaseY.push(shard.position.y);
-  }
+ heroElementFx.forEach(mesh=>mesh.dispose());heroElementFx.length=0;heroElementFxBaseY.length=0;heroFxMaterial?.dispose();
+ heroFxMaterial=material('hero elemental aura',selectedHero.trim,selectedHero.trim.scale(.34),.82);
+ const ring=MeshBuilder.CreateTorus('hero elemental ground sigil',{diameter:2.05,thickness:.075,tessellation:40},scene);
+ ring.parent=player;ring.position.set(0,.12,0);ring.rotation.x=Math.PI/2;ring.material=heroFxMaterial;
+ heroElementFx.push(ring);heroElementFxBaseY.push(.12);
+ for(let i=0;i<3;i++){const shard=MeshBuilder.CreatePolyhedron('floating elemental rune',{type:1,size:.16},scene);shard.parent=player;shard.position.set(Math.cos(i*Math.PI*2/3)*.72,1.72+Math.sin(i*Math.PI*2/3)*.11,Math.sin(i*Math.PI*2/3)*.42);shard.material=heroFxMaterial;heroElementFx.push(shard);heroElementFxBaseY.push(shard.position.y);}
 }
 function updateHeroElementFx(time:number){
-  heroElementFx.forEach((mesh,index)=>{
-    if(index===0){mesh.rotation.z=time*.16;return;}
-    const phase=time*.92+(index-1)*Math.PI*2/3;
-    mesh.position.x=Math.cos(phase)*.72;
-    mesh.position.z=Math.sin(phase)*.42;
-    mesh.position.y=heroElementFxBaseY[index]+Math.sin(time*2.1+index)*.09;
-    mesh.rotation.set(time*.35+index,time*.62+index*.8,time*.48);
-  });
+ heroElementFx.forEach((mesh,index)=>{if(index===0){mesh.rotation.z=time*.16;return;}const phase=time*.92+(index-1)*Math.PI*2/3;mesh.position.x=Math.cos(phase)*.72;mesh.position.z=Math.sin(phase)*.42;mesh.position.y=heroElementFxBaseY[index]+Math.sin(time*2.1+index)*.09;mesh.rotation.set(time*.35+index,time*.62+index*.8,time*.48);});
 }
 const lowerBodyJointNames=["hips","upperleg.l","lowerleg.l","foot.l","toes.l","upperleg.r","lowerleg.r","foot.r","toes.r","kneeIK.l","control-toe-roll.l","control-heel-roll.l","control-foot-roll.l","heelIK.l","IK-foot.l","IK-toe.l","kneeIK.r","control-toe-roll.r","control-heel-roll.r","control-foot-roll.r","heelIK.r","IK-foot.r","IK-toe.r"];
 const upperBodyJointNames=["spine","chest","upperarm.l","lowerarm.l","wrist.l","hand.l","handslot.l","upperarm.r","lowerarm.r","wrist.r","hand.r","handslot.r","head","elbowIK.l","handIK.l","elbowIK.r","handIK.r"];
 const attackAnimationNames=new Set(['Spellcast_Shoot','Spellcast_Raise']);
 function configureHeroAnimationLayers(groups:AnimationGroup[]){
- const lowerMask=new AnimationGroupMask(lowerBodyJointNames);
- const upperMask=new AnimationGroupMask(upperBodyJointNames);
+ const lowerMask=new AnimationGroupMask(lowerBodyJointNames),upperMask=new AnimationGroupMask(upperBodyJointNames);
  for(const group of groups){
-  group.enableBlending=true;
-  group.blendingSpeed=.16;
+  group.enableBlending=true;group.blendingSpeed=.16;
   if(group.name==='Running_A'||group.name==='Idle'){
    group.mask=lowerMask;
-   const lowerTargets=group.targetedAnimations.filter(item=>lowerMask.retainsTarget((item.target as {name?:string}).name||''));
-   if(lowerTargets.length<10)throw new Error('The imported '+group.name+' clip is missing lower-body rig targets.');
+   const targets=group.targetedAnimations.filter(item=>lowerMask.retainsTarget((item.target as {name?:string}).name||''));
+   if(targets.length<5)throw new Error('The imported '+group.name+' clip is missing lower-body rig targets.');
   }else if(attackAnimationNames.has(group.name)){
    group.mask=upperMask;
-   const upperTargets=group.targetedAnimations.filter(item=>upperMask.retainsTarget((item.target as {name?:string}).name||''));
-   if(upperTargets.length<8)throw new Error('The imported '+group.name+' clip is missing upper-body rig targets.');
+   const targets=group.targetedAnimations.filter(item=>upperMask.retainsTarget((item.target as {name?:string}).name||''));
+   if(targets.length<4)throw new Error('The imported '+group.name+' clip is missing upper-body rig targets.');
   }
  }
 }
 function playHeroLocomotion(){
- const loaded=activeHeroModel;
- if(!loaded)return;
- const name=heroIsMoving?'Running_A':'Idle';
- const selected=loaded.animationGroups.find(group=>group.name===name);
+ const loaded=activeHeroModel;if(!loaded)return;
+ const name=heroIsMoving?'Running_A':'Idle',selected=loaded.animationGroups.find(group=>group.name===name);
  if(!selected)return;
  if(loaded.currentAnimation===name&&selected.isPlaying)return;
- loaded.animationGroups
-  .filter(group=>group.name==='Running_A'||group.name==='Idle')
-  .forEach(group=>{if(group!==selected)group.stop();});
- selected.start(true,heroIsMoving?1.08:1,selected.from,selected.to);
- loaded.currentAnimation=name;
+ loaded.animationGroups.filter(group=>group.name==='Running_A'||group.name==='Idle').forEach(group=>{if(group!==selected)group.stop();});
+ selected.start(true,heroIsMoving?1.08:1,selected.from,selected.to);loaded.currentAnimation=name;
 }
 function playHeroAction(name:string,fullBody=false){
- const loaded=activeHeroModel;
- if(!loaded||(!fullBody&&loaded.actionPlaying))return;
+ const loaded=activeHeroModel;if(!loaded||(!fullBody&&loaded.actionPlaying))return;
  const selected=loaded.animationGroups.find(group=>group.name===name);
  if(!selected){if(!fullBody)playHeroLocomotion();return;}
  const token=++loaded.actionToken;
- if(fullBody){
-  loaded.animationGroups.forEach(group=>{if(group!==selected)group.stop();});
-  loaded.currentAnimation='';
- }else{
-  loaded.animationGroups
-   .filter(group=>attackAnimationNames.has(group.name)&&group!==selected)
-   .forEach(group=>group.stop());
- }
+ if(fullBody){loaded.animationGroups.forEach(group=>{if(group!==selected)group.stop();});loaded.currentAnimation='';}
+ else loaded.animationGroups.filter(group=>attackAnimationNames.has(group.name)&&group!==selected).forEach(group=>group.stop());
  loaded.actionPlaying=true;
- selected.onAnimationGroupEndObservable.addOnce(()=>{
-  if(loaded.actionToken!==token||activeHeroModel!==loaded)return;
-  loaded.actionPlaying=false;
-  if(fullBody)return;
- });
+ selected.onAnimationGroupEndObservable.addOnce(()=>{if(loaded.actionToken!==token||activeHeroModel!==loaded)return;loaded.actionPlaying=false;if(fullBody)return;});
  selected.start(false,1,selected.from,selected.to);
 }
 async function buildPlayer():Promise<void>{
-  const requestedHero=selectedHero.id;
-  const generation=++heroLoadGeneration;
-  const startButton=$<HTMLButtonElement>('start');
-  const loadingLabel=$<HTMLElement>('heroLoading');
-  startButton.disabled=true;
-  loadingLabel.textContent='SUMMONING YOUR MAGE…';
-  try{
-    let loaded=loadedHeroModels.get(requestedHero);
-    if(!loaded){
-      const imported=await SceneLoader.ImportMeshAsync('', './models/heroes/', heroModelFiles[requestedHero], scene);
-      const root=imported.transformNodes.find(node=>node.name==='Rig');
-      if(!root)throw new Error('The imported GLB does not contain its expected Rig root.');
-      const allowed=heroAccessoryWhitelist[requestedHero];
-      root.getChildMeshes().forEach(mesh=>{
-        if(heroAccessoryNames.has(mesh.name))mesh.setEnabled(allowed.has(mesh.name));
-        else mesh.setEnabled(true);
-      });
-      imported.animationGroups.forEach(group=>group.stop());
-      configureHeroAnimationLayers(imported.animationGroups);
-      root.parent=player;
-      root.scaling.setAll(1.45);
-      root.position.set(0,0,0);
-      root.computeWorldMatrix(true);
-      let lowestY=Infinity;
-      root.getChildMeshes().forEach(mesh=>{
-        mesh.computeWorldMatrix(true);
-        const bounds=mesh.getBoundingInfo().boundingBox;
-        if(Number.isFinite(bounds.minimumWorld.y))lowestY=Math.min(lowestY,bounds.minimumWorld.y);
-      });
-      if(Number.isFinite(lowestY))root.position.y-=lowestY;
-      root.computeWorldMatrix(true);
-      root.setEnabled(false);
-      loaded={
-        heroId:requestedHero,root,animationGroups:imported.animationGroups,
-        currentAnimation:'',actionPlaying:false,actionToken:0
-      };
-      loadedHeroModels.set(requestedHero,loaded);
-    }
-    if(generation!==heroLoadGeneration||selectedHero.id!==requestedHero)return;
-    if(activeHeroModel){
-      activeHeroModel.animationGroups.forEach(group=>group.stop());
-      activeHeroModel.root.setEnabled(false);
-    }
-    activeHeroModel=loaded;
-    activeHeroModel.root.setEnabled(true);
-    activeHeroModel.currentAnimation='';
-    activeHeroModel.actionPlaying=false;
-    heroIsMoving=false;
-    createHeroElementFx();
-    playHeroLocomotion();
-    loadingLabel.textContent=selectedHero.name+' · FULLY RIGGED';
-    startButton.disabled=false;
-  }catch(error){
-    if(generation!==heroLoadGeneration)return;
-    console.error('RIFTBOUND hero model load failed:',error);
-    loadingLabel.textContent='MODEL LOAD FAILED · CHECK CONNECTION AND RETRY';
-    startButton.disabled=false;
-    showToast('MAGE MODEL COULD NOT LOAD');
+ const requestedHero=selectedHero.id,generation=++heroLoadGeneration;
+ const startButton=$<HTMLButtonElement>('start'),loadingLabel=$<HTMLElement>('heroLoading');
+ startButton.disabled=true;loadingLabel.textContent='SUMMONING YOUR HERO…';
+ try{
+  let loaded=loadedHeroModels.get(requestedHero);
+  if(!loaded){
+   const imported=await SceneLoader.ImportMeshAsync('','./models/heroes/',heroModelFiles[requestedHero],scene);
+   const root=imported.transformNodes.find(node=>node.name==='Rig_Medium');
+   if(!root)throw new Error('The Adventurers 2.0 model is missing its Rig_Medium root.');
+   const skeleton=imported.skeletons.find(item=>item.bones.some(bone=>bone.name==='handslot.r'&&bone.getTransformNode()));
+   if(!skeleton)throw new Error('The imported hero is missing the expected Rig_Medium skeleton.');
+   const sourceGroups=await loadHeroAnimationLibrary();
+   const animationGroups=cloneHeroAnimations(sourceGroups,skeleton,requestedHero);
+   configureHeroAnimationLayers(animationGroups);
+   root.parent=player;root.scaling.setAll(1.45);root.position.set(0,0,0);root.computeWorldMatrix(true);
+   let lowestY=Infinity;
+   root.getChildMeshes().forEach(mesh=>{mesh.isPickable=false;mesh.computeWorldMatrix(true);const bounds=mesh.getBoundingInfo().boundingBox;if(Number.isFinite(bounds.minimumWorld.y))lowestY=Math.min(lowestY,bounds.minimumWorld.y);});
+   if(Number.isFinite(lowestY))root.position.y-=lowestY;
+   root.computeWorldMatrix(true);root.setEnabled(false);
+   loaded={heroId:requestedHero,root,animationGroups,currentAnimation:'',actionPlaying:false,actionToken:0};
+   loadedHeroModels.set(requestedHero,loaded);
   }
+  if(generation!==heroLoadGeneration||selectedHero.id!==requestedHero)return;
+  if(activeHeroModel){activeHeroModel.animationGroups.forEach(group=>group.stop());activeHeroModel.root.setEnabled(false);}
+  activeHeroModel=loaded;activeHeroModel.root.setEnabled(true);activeHeroModel.currentAnimation='';activeHeroModel.actionPlaying=false;heroIsMoving=false;
+  createHeroElementFx();playHeroLocomotion();
+  loadingLabel.textContent=selectedHero.name+' · FULLY RIGGED';startButton.disabled=false;
+ }catch(error){
+  if(generation!==heroLoadGeneration)return;
+  console.error('RIFTBOUND hero model load failed:',error);loadingLabel.textContent='HERO MODEL LOAD FAILED · CHECK CONNECTION AND RETRY';
+  startButton.disabled=false;showToast('HERO MODEL COULD NOT LOAD');
+ }
 }
 void buildPlayer();
 
@@ -1065,7 +1027,7 @@ engine.runRenderLoop(()=>{
 window.addEventListener('resize',()=>engine.resize());
 (window as Window & { __RIFTBOUND_BOOTED__?: boolean }).__RIFTBOUND_BOOTED__ = true;
 
-const BUILD_VERSION='0.9.0';
+const BUILD_VERSION='0.10.0';
 type SettingsOrigin='menu'|'pause';
 let settingsOrigin:SettingsOrigin='menu';
 let updateAvailable=false;

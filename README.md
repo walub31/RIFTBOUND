@@ -1,6 +1,6 @@
 # RIFTBOUND — Spell Survivors
 
-**Version: 0.9.0**
+**Version: 0.10.0**
 
 A single-map, stylized 3D survivors game for browser and PWA. The Cursed Forest is now a much larger playable realm with several distinct landmarks.
 
@@ -10,8 +10,9 @@ RIFTBOUND uses an original, colorful storybook-fantasy direction: oversized read
 
 ## Current features
 
-- Three playable, fully rigged GLB mages: Ignis (Knight), Frost (Mage), and Noctis (Hooded Rogue).
-- Each character uses a 41-joint skinned rig and imported Idle, Running, spellcasting, hit, cheer, and death animations.
+- Three playable, fully rigged Adventurers 2.0 GLB heroes: Ignis (Knight), Frost (Mage), and Noctis (Hooded Rogue).
+- Each hero uses a 23-joint Rig_Medium skin with textured armor, robes, capes, hoods, helmet, and distinct silhouettes.
+- Idle, running, upper-body spellcasting, cheer, and defeat animations are retargeted from the matching KayKit Adventurers 1.0 rig by shared joint names; running continues while spells are cast.
 - Expanded Cursed Forest arena with roughly twice the previous playable diameter.
 - Distinct landmarks: Crystal Grove, Ruined Observatory, Moonwell, and the Ancient Rift Gate.
 - Camera-relative mobile joystick and keyboard controls.
@@ -28,7 +29,7 @@ RIFTBOUND uses an original, colorful storybook-fantasy direction: oversized read
 - English-only game interface, menus, upgrade cards, notifications, and settings.
 - PWA update checks on launch, every 15 minutes, and when the app returns to the foreground.
 - Manual update check and reload controls in Settings, accessible from the main menu and pause screen.
-- KayKit Adventurers GLBs are downloaded from a pinned CC0 source revision and SHA-verified by scripts/sync-hero-assets.mjs before development and production builds.
+- KayKit Adventurers 2.0 hero GLBs and the animation-only Adventurers 1.0 donor are downloaded from pinned CC0 source revisions and SHA-verified by scripts/sync-hero-assets.mjs before development and production builds.
 - The service worker caches GLB files and forest glTF, binary geometry, and texture assets after download.
 - The Cursed Forest uses CC0 KayKit Forest Nature Pack tree, bush, grass, and rock models with a pinned, hash-verified asset-sync build step.
 - Production app is published at the project root and mirrored under /dist/ to preserve existing iPhone Home Screen installations.
