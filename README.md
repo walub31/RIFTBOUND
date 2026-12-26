@@ -31,7 +31,7 @@ RIFTBOUND uses an original, colorful storybook-fantasy direction: oversized read
 - English-only game interface, menus, upgrade cards, notifications, and settings.
 - PWA update checks on launch, every 15 minutes, and when the app returns to the foreground.
 - Manual update check and reload controls in Settings, accessible from the main menu and pause screen.
-- KayKit Adventurers 2.0 hero GLBs and the animation-only Adventurers 1.0 donor are downloaded from pinned CC0 source revisions and SHA-verified by scripts/sync-hero-assets.mjs before development and production builds.
+- KayKit Adventurers 2.0 hero GLBs, the Adventurers 1.0 animation donor, the Forest Nature Pack meshes, textures, and their CC0 licenses are stored in the repository under public/ and SHA-verified by the asset-sync scripts before every build. The pinned source revisions and creator credits remain documented.
 - The service worker caches GLB files and forest glTF, binary geometry, and texture assets after download.
 - The Cursed Forest uses CC0 KayKit Forest Nature Pack tree, bush, grass, and rock models with a pinned, hash-verified asset-sync build step.
 - Production app is published at the project root and mirrored under /dist/ to preserve existing iPhone Home Screen installations.

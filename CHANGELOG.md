@@ -1,6 +1,7 @@
 # Changelog
 
 ## [0.12.0] – 2026-12-26
+- Stored all 34 verified hero, animation-donor, forest, texture, and CC0 license assets directly under public/ so clean production builds do not depend on third-party download availability; asset-sync scripts still verify every byte against its pinned Git blob hash.
 - Reworked hero auras with a brighter ground sigil, animated waist halo, and class-specific orbiting elemental fragments.
 - Ignis now radiates ember fragments, Frost orbits glacial shards, and Noctis carries a wider, slower void constellation.
 - Added gentle pulsing and individualized orbit speeds while keeping the aura parented to the player rig.
