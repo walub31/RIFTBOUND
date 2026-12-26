@@ -1,0 +1,1 @@
+import{Qt as e}from"./app-X44IgYzX.js";var t=class extends e{constructor(e,t){super(e,t,3)}};export{t};
