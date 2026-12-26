@@ -1,13 +1,16 @@
 # RIFTBOUND — Spell Survivors
 
-**Version: 0.4.4**
+**Version: 0.5.0**
 
-A single-map 3D survivors game for browser and PWA. Current focus: the Cursed Forest.
+A single-map, stylized 3D survivors game for browser and PWA. Current focus: the Cursed Forest.
+
+## Visual direction
+RIFTBOUND uses an original, colorful storybook-fantasy direction: oversized readable mage silhouettes, saturated elemental accents, expressive faces, softer forest colors, glowing spell effects, and strong character/background separation. The direction takes broad inspiration from the readability and playful fantasy energy of games such as The Spell Brigade, without copying its characters, artwork, meshes, textures, animation, audio, logos, or UI.
 
 ## Current features
 - Three playable mages: Ignis, Frost, and Noctis.
 - Camera-relative mobile joystick and keyboard controls.
-- Procedural forest arena, 3D mage and enemy models, spell effects, and card-based level-ups.
+- Procedural forest arena, stylized mage and enemy models, glowing spell effects, and card-based level-ups.
 - Persistent Runegold shop, enemy waves, and a multi-phase boss battle.
 - English-only game interface, menus, upgrade cards, notifications, and settings.
 - PWA update checks on launch, every 15 minutes, and when the app returns to the foreground.
@@ -25,4 +28,4 @@ RIFTBOUND is an independent project. It is not affiliated with The Spell Brigade
     npm run build
     npm run preview
 
-All game visuals are generated procedurally with Babylon.js in this release. Authored external models, audio, and online co-op remain future work.
+All game visuals are procedurally generated with Babylon.js in this release. Authored external models, audio, and online co-op remain future work.

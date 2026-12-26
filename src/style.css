@@ -88,3 +88,31 @@ h1{font:clamp(42px,8vw,60px)/.95 Marcellus,serif;letter-spacing:.04em;margin:8px
 .settings-credits a{display:inline-block;margin:7px 0 3px;color:#edcf93;font-size:9px;font-weight:800;letter-spacing:.12em;text-decoration:underline;text-underline-offset:3px}
 #settingsBack{margin-top:14px}
 @media(max-height:720px){.settings-panel{padding:18px 16px}.settings-panel .sigil{font-size:30px;margin:4px 0}.settings-panel h2{margin:6px 0}.settings-panel>p{margin-bottom:10px}.settings-credits p{margin:6px 0}}
+
+/* RIFTBOUND 0.5.0 — vibrant storybook-fantasy visual pass */
+#game{background:#1b2630}
+#renderCanvas{background:radial-gradient(ellipse at 48% 42%,#75936a 0%,#385b4c 65%,#243d3c 100%)}
+.panel{border-color:rgba(245,198,116,.36);background:linear-gradient(145deg,#293847f7,#111d2afa);box-shadow:0 28px 90px #0009,inset 0 1px 0 #ffffff17}
+.panel h1{ text-shadow:0 4px 0 #6b3f2455,0 8px 26px #e2a04b2b }
+.panel h2{color:#f2ca7b}
+#heroGrid{gap:9px}
+#heroGrid .hero-card{border:1px solid #ffffff25;border-radius:16px;background:linear-gradient(155deg,#334b55,#1a2934);box-shadow:0 8px 20px #0004,inset 0 1px 0 #ffffff20;transition:transform .16s,border-color .16s,background .16s}
+#heroGrid .hero-card .hero-mark{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 7px;border-radius:15px;background:#ffffff13;font-size:26px;box-shadow:inset 0 1px 0 #ffffff2a}
+#heroGrid .hero-card[data-hero="ignis"] .hero-mark{background:radial-gradient(circle,#ff963e55,#c52e1b14)}
+#heroGrid .hero-card[data-hero="frost"] .hero-mark{background:radial-gradient(circle,#5fe9ff55,#1473b414)}
+#heroGrid .hero-card[data-hero="noctis"] .hero-mark{background:radial-gradient(circle,#c084ff55,#5020a414)}
+#heroGrid .hero-card.selected{border-color:#f0c46d;background:linear-gradient(155deg,#4a4b48,#26323c);transform:translateY(-3px);box-shadow:0 0 0 2px #f0c46d22,0 12px 26px #0005}
+#heroGrid .hero-card b{font:700 15px Marcellus,Georgia,serif;letter-spacing:.1em;color:#fff4dc}
+#heroGrid .hero-card small{color:#c4d2d7;line-height:1.35}
+#heroPassive{color:#f1d18f}
+#upgrades .upgrade-card{background:linear-gradient(150deg,#334b5b,#192b39);border:1px solid #ffffff38;box-shadow:0 14px 28px #0005,inset 0 1px 0 #ffffff20}
+#upgrades .rarity-rare{background:linear-gradient(150deg,#226276,#153543);border-color:#5ce8ef}
+#upgrades .rarity-epic{background:linear-gradient(150deg,#64418d,#2d1f4a);border-color:#c49cff}
+.game-copyright{color:#aab8c0}
+.game-copyright strong{color:#f1cb7b}
+#stats .stats-card{border-color:#ffffff30;background:linear-gradient(145deg,#2c4551dc,#142731e8);box-shadow:0 6px 18px #0004}
+#objective{background:linear-gradient(90deg,#182b35dd,#3b4e45dd,#182b35dd);border:1px solid #e8c77d66;color:#fff0c7;text-shadow:0 2px 6px #0008}
+#bossHud{background:linear-gradient(145deg,#3b2338e8,#1b1b2ee8);border:1px solid #ff8a9b88}
+#pause{box-shadow:0 4px 14px #0005}
+.settings-update{background:linear-gradient(145deg,#354a54,#1b2935);border-color:#f0c46d55}
+@media(max-width:620px){#heroGrid .hero-card{padding:10px 6px}#heroGrid .hero-card .hero-mark{width:38px;height:38px;font-size:22px}}
