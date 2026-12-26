@@ -24,9 +24,9 @@ window.__RIFTBOUND_BOOTED__ = false;
 })();
 </script>
 <title>RIFTBOUND – Spell Survivors</title>
-  <script type="module" crossorigin src="./assets/app-Bgr-H9MQ.js"></script>
+  <script type="module" crossorigin src="./assets/app-CGOc36t_.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-P3Pd_6ND.js">
-  <link rel="stylesheet" crossorigin href="./assets/app-NOVGSKbg.css">
+  <link rel="stylesheet" crossorigin href="./assets/app-IkrvHF6i.css">
 </head>
 <body>
 <main id="game">
@@ -42,9 +42,9 @@ window.__RIFTBOUND_BOOTED__ = false;
 <div id="bossHud" class="hidden"><div id="bossLabel">RIFT TITAN</div><div class="bar"><i id="bossHealth"></i></div></div>
 <div id="joystick" class="hidden" aria-label="Movement control"><div id="knob"></div><span class="stick-label">MOVE</span></div>
 <div id="abilityBar" class="hidden">
-  <div class="ability">🔥<b id="fireCooldown">✹ 1.0s</b></div>
-  <div class="ability">⚡<b id="lightningCooldown">ϟ 5.8s</b></div>
-  <div class="ability">❄️<b id="frostCooldown">❄ 8.5s</b></div>
+  <div class="ability">🔥<b id="fireCooldown">✹ 1.0s</b><small id="fireSkillRank">RANK 0</small></div>
+  <div class="ability">⚡<b id="lightningCooldown">ϟ 5.8s</b><small id="stormSkillRank">RANK 0</small></div>
+  <div class="ability">❄️<b id="frostCooldown">❄ 8.5s</b><small id="frostSkillRank">RANK 0</small></div>
 </div>
 <button id="autoMoveButton" class="auto-move-button hidden" type="button" aria-pressed="false">
   <span class="auto-move-glyph">✦</span><span class="auto-move-label">AUTO MOVE</span><strong id="autoMoveState">OFF</strong>
@@ -69,7 +69,7 @@ window.__RIFTBOUND_BOOTED__ = false;
     <div class="map-stamp">✦ THE CURSED FOREST · EXPANDED REALM ✦</div><div class="menu-meta"><span>BEST RUN <b id="bestMenu">0</b> KILLS</span><span>GOLD <b id="goldMenu">0</b></span></div>
     <footer class="game-copyright">
       <span>© 2026 RIFTBOUND · ALL RIGHTS RESERVED</span>
-      <strong>VERSION 0.8.2</strong>
+      <strong>VERSION 0.9.0</strong>
     </footer>
   </div>
 </section>
@@ -87,14 +87,24 @@ window.__RIFTBOUND_BOOTED__ = false;
     <button id="closeShop" class="secondary">BACK TO THE EXPEDITION</button>
   </div>
 </section>
-<section id="levelup" class="screen hidden"><div class="panel card-panel"><small>ARCANE INSIGHT</small><h2>Choose Your Spell Card</h2><p>Each card changes your build. Your choice lasts for this run.</p><div id="upgrades"></div></div></section>
+<section id="levelup" class="screen hidden"><div class="panel card-panel skill-draft-panel">
+  <small>ARCANE INSIGHT · LEVEL UP</small><h2>Forge Your Spell Build</h2>
+  <p>Pick one card. Level your elements, unlock legendary evolutions and discover elemental synergies.</p>
+  <div id="skillBuild" class="skill-build">
+    <div class="skill-track fire"><span>🔥 EMBER</span><strong id="buildFireRank">LV 0</strong><i><b id="buildFireFill"></b></i></div>
+    <div class="skill-track storm"><span>⚡ STORM</span><strong id="buildStormRank">LV 0</strong><i><b id="buildStormFill"></b></i></div>
+    <div class="skill-track frost"><span>❄ FROST</span><strong id="buildFrostRank">LV 0</strong><i><b id="buildFrostFill"></b></i></div>
+  </div>
+  <div id="buildEvolutions" class="build-evolutions">CHOOSE ELEMENTS · DISCOVER SYNERGIES</div>
+  <div id="upgrades"></div>
+</div></section>
 <section id="pauseScreen" class="screen hidden">
   <div class="panel">
     <small>EXPEDITION PAUSED</small><h2>Take a short breather.</h2>
     <button id="resume">RESUME RUN</button>
     <button id="pauseSettings" class="secondary">⚙ SETTINGS</button>
     <button id="quit" class="secondary">BACK TO MAIN MENU</button>
-    <footer class="game-copyright"><span>© 2026 RIFTBOUND · ALL RIGHTS RESERVED</span><strong>VERSION 0.8.2</strong></footer>
+    <footer class="game-copyright"><span>© 2026 RIFTBOUND · ALL RIGHTS RESERVED</span><strong>VERSION 0.9.0</strong></footer>
   </div>
 </section>
 <section id="settingsScreen" class="screen hidden">
@@ -104,7 +114,7 @@ window.__RIFTBOUND_BOOTED__ = false;
     <p>RIFTBOUND checks for updates on launch, whenever you return to the app, and at regular intervals.</p>
     <div class="settings-update">
       <span class="settings-kicker">APP VERSION</span>
-      <strong id="settingsVersion">VERSION 0.8.2</strong>
+      <strong id="settingsVersion">VERSION 0.9.0</strong>
       <p id="updateStatus" role="status" aria-live="polite">Automatic update checks are enabled.</p>
       <button id="checkUpdates">CHECK FOR UPDATES</button>
       <button id="reloadApp" class="secondary">RELOAD APP</button>
@@ -119,11 +129,11 @@ window.__RIFTBOUND_BOOTED__ = false;
     <button id="settingsBack" class="secondary">BACK</button>
     <footer class="game-copyright">
       <span id="settingsCopyright">© 2026 RIFTBOUND · ALL RIGHTS RESERVED</span>
-      <strong id="settingsVersionFooter">VERSION 0.8.2</strong>
+      <strong id="settingsVersionFooter">VERSION 0.9.0</strong>
     </footer>
   </div>
 </section>
 <section id="result" class="screen hidden"><div class="panel"><small>EXPEDITION COMPLETE</small><div class="sigil">✦</div><h2 id="resultTitle">THE NIGHT PREVAILS</h2><p id="resultText"></p><p id="resultBest" class="hero-passive"></p><button id="again">PLAY AGAIN →</button><button id="resultBack" class="secondary">MAIN MENU</button></div></section>
-<div id="build">RIFTBOUND · 0.8.2</div>
+<div id="build">RIFTBOUND · 0.9.0</div>
 </main>
 </body></html>

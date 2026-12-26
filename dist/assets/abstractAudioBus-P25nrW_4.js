@@ -1,1 +1,0 @@
-import{Qt as e}from"./app-Bgr-H9MQ.js";var t=class extends e{constructor(e,t){super(e,t,3)}};export{t};
