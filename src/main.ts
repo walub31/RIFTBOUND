@@ -11,7 +11,7 @@ type Hero = { id: HeroId; name: string; title: string; description: string; robe
 type Foe = {
   root: TransformNode; hp: number; maxHp: number; speed: number; baseSpeed:number;
   slowTime:number; slowFactor:number; stunTime:number; touch: number;
-  xp: number; kind: EnemyKind; elite: boolean; alive: boolean; hitCooldown: number;
+  xp: number; kind: EnemyKind; elite: boolean; alive: boolean; hitCooldown: number; riftSpawn:boolean;
 };
 type Projectile = { mesh: Mesh; target: Foe; damage: number; speed: number; life: number };
 type Orb = { mesh: Mesh; value: number };
@@ -652,7 +652,7 @@ function makeEnemy(kind:EnemyKind,elite=false,spawnNear?:Vector3):Foe {
   if(spawn.length()>ARENA_RADIUS-1)spawn=spawn.normalize().scale(ARENA_RADIUS-1);
   root.position.copyFrom(spawn);
   const baseSpeed=stats.speed*(elite?1.12:1);
-  const foe:Foe={root,hp:maxHp,maxHp,speed:baseSpeed,baseSpeed,slowTime:0,slowFactor:1,stunTime:0,touch:stats.touch*(elite?1.4:1),xp:stats.xp*(elite?4:1),kind,elite,alive:true,hitCooldown:0};
+  const foe:Foe={root,hp:maxHp,maxHp,speed:baseSpeed,baseSpeed,slowTime:0,slowFactor:1,stunTime:0,touch:stats.touch*(elite?1.4:1),xp:stats.xp*(elite?4:1),kind,elite,alive:true,hitCooldown:0,riftSpawn:!!spawnNear};
   foes.push(foe);return foe;
 }
 function makeOrb(position:Vector3,value=1) {
@@ -732,7 +732,17 @@ function failRiftConvergence(){
  if(!riftEvent)return;
  disposeRiftEventVisuals(riftEvent);riftEvent=null;
  $('riftEventHud').classList.add('hidden');
- showToast('THE RIFT COLLAPSED · NEXT PORTAL WILL RETURN');
+ // Missing an optional rift only forfeits that event. Remove its bonus wave
+ // so it cannot snowball into an unintended run-ending enemy pile-up.
+ for(let i=foes.length-1;i>=0;i--){
+  const foe=foes[i];
+  if(foe.riftSpawn){
+   foe.alive=false;
+   foe.root.dispose();
+   foes.splice(i,1);
+  }
+ }
+ showToast('RIFT MISSED · EXPEDITION CONTINUES');
  if(riftEventsStarted<3)nextRiftEventAt=elapsed+82;
 }
 function makeRiftBlessingReward(){
@@ -1293,7 +1303,7 @@ engine.runRenderLoop(()=>{
 window.addEventListener('resize',()=>engine.resize());
 (window as Window & { __RIFTBOUND_BOOTED__?: boolean }).__RIFTBOUND_BOOTED__ = true;
 
-const BUILD_VERSION='0.13.0';
+const BUILD_VERSION='0.13.1';
 type SettingsOrigin='menu'|'pause';
 let settingsOrigin:SettingsOrigin='menu';
 let updateAvailable=false;

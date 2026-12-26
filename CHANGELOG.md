@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.1] – 2026-12-26
+- Changed failed Rift Convergence handling so missing the optional event never calls the mission-ending flow or resets expedition progress.
+- Tagged enemies spawned by the active Rift event and remove only those bonus enemies when that event collapses, preventing its extra wave from snowballing into an unintended run-ending enemy pile-up.
+- The player keeps current health, level, kills, Runegold, skills, Rift Blessings, and normal mission timing.
+- The Rift HUD closes with a clear "RIFT MISSED · EXPEDITION CONTINUES" message; a later portal can still appear after its normal cooldown.
+- Updated package, visible app, PWA manifest, and service-worker cache to 0.13.1.
+
 ## [0.13.0] – 2026-12-26
 - Added a live directional arrow to the active Rift Convergence HUD.
 - The arrow rotates relative to the camera's current heading, so it points toward the active portal even when the player changes direction.
