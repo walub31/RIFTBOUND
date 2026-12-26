@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.17.0] – 2026-12-26
+- Reframed the game camera into a much steeper top-down/isometric battlefield view, with a wider field of view and larger map coverage.
+- Kept the camera azimuth fixed so touch, keyboard, AUTO MOVE, and the Rift waypoint preserve consistent direction.
+- Added raised, hand-laid cobblestone paths across the ground-textured forest, connecting the Crystal Grove, Observatory, Moonwell, Rift Gate, and outer landmarks. Reusable mesh instances keep the path detail efficient.
+- Rebuilt the in-run HUD around the gameplay reference: hero identity and mission progress at the top, compact time/pause tools, and a centered ability dock at the bottom.
+- Moved the health meter to a large orange vitality bar beneath the abilities, with a separate full-width purple XP rail and level orb at the bottom edge.
+- Preserved existing DOM hooks for health, XP, level, timer, kills, gold, ability ranks, cooldowns, boss health, and Rift waypoint.
+- Added a solo hero identity badge without showing fake teammates; the header leaves room for future co-op party members.
+- Added directional horde formations that spawn in visible packs rather than only isolated single enemies.
+- Raised the active enemy budget to 44 on mobile and 58 on wider devices; horde size and frequency increase as the expedition advances.
+- Reset horde timing for each expedition and retained existing enemy cleanup, XP, Runegold, Rift event, boss, and skill progression.
+- Updated runtime, app, package, manifest, and service-worker versions to 0.17.0.
+
+# Changelog
+
 ## [0.16.0] – 2026-12-26
 - Reworked the gameplay camera from the previous shallow .92-radian orbit angle to a steeper .66-radian top-down perspective inspired by The Spell Brigade.
 - Pulled the camera back to 40.5 world units on mobile and 38.5 on wider screens so more enemy formations, terrain, and spell zones remain visible.

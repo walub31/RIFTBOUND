@@ -41,15 +41,16 @@ scene.fogDensity = .00265;
 // pulled back far enough to read enemy packs and spell zones around the hero.
 // Keep the camera azimuth fixed so touch/keyboard movement stays predictable.
 const isMobileViewport=window.matchMedia('(max-width: 760px)').matches;
-const CAMERA_BETA=.66;
-const CAMERA_RADIUS=isMobileViewport?40.5:38.5;
-const CAMERA_LOOK_AHEAD=3.2;
+const CAMERA_BETA=.48;
+const CAMERA_RADIUS=isMobileViewport?48:45;
+const CAMERA_LOOK_AHEAD=4.1;
 const camera = new ArcRotateCamera('camera', -Math.PI/2, CAMERA_BETA, CAMERA_RADIUS, Vector3.Zero(), scene);
-camera.lowerRadiusLimit = 36;camera.upperRadiusLimit = 46;
-camera.fov=isMobileViewport ? .86 : .82;
+camera.lowerRadiusLimit = 42;camera.upperRadiusLimit = 54;
+camera.fov=isMobileViewport ? .94 : .9;
 camera.minZ=.1;camera.maxZ=360;
 camera.inputs.clear();
 const cameraLookAhead=new Vector3(-Math.cos(camera.alpha)*CAMERA_LOOK_AHEAD,0,-Math.sin(camera.alpha)*CAMERA_LOOK_AHEAD);
+const MAX_ENEMIES=isMobileViewport?44:58;
 const ambient = new HemisphericLight('forest-ambient', new Vector3(0,1,0), scene);
 ambient.intensity=1.32;ambient.diffuse=new Color3(1,.99,.94);ambient.groundColor=new Color3(.23,.3,.25);
 const moon = new DirectionalLight('storybook key light',new Vector3(-.4,-1,.3),scene);moon.position.set(12,24,-9);moon.intensity=1.78;moon.diffuse=new Color3(1,.91,.77);
@@ -316,6 +317,44 @@ function createOuterSite(name:string,x:number,z:number,accent:StandardMaterial,s
 createOuterSite('Sunken Causeway',-44,-19,iceMat,'bridge');
 createOuterSite('Stormspire',44,-19,violetMat,'spire');
 createOuterSite('Ashen Crown',0,49,fireMat,'crown');
+
+const cobbleSources=[
+ MeshBuilder.CreateBox('cobble source weathered',{width:1.28,height:.17,depth:1.05},scene),
+ MeshBuilder.CreateBox('cobble source sunlit',{width:1.18,height:.19,depth:1.02},scene),
+ MeshBuilder.CreateBox('cobble source mossed',{width:1.38,height:.13,depth:.92},scene)
+];
+cobbleSources[0].material=stoneMat;cobbleSources[1].material=stoneLightMat;cobbleSources[2].material=fernMat;
+cobbleSources.forEach(source=>{source.position.y=-28;source.isPickable=false;});
+function createCobblePath(endX:number,endZ:number,bend:number){
+ const startX=0,startZ=0,dx=endX-startX,dz=endZ-startZ,length=Math.hypot(dx,dz);
+ const sideX=-dz/length,sideZ=dx/length;
+ const controlX=(startX+endX)*.5+sideX*bend,controlZ=(startZ+endZ)*.5+sideZ*bend;
+ const steps=Math.ceil(length/2.65);
+ for(let step=0;step<=steps;step++){
+  const t=step/steps,u=1-t;
+  const x=u*u*startX+2*u*t*controlX+t*t*endX;
+  const z=u*u*startZ+2*u*t*controlZ+t*t*endZ;
+  const tangentX=2*u*(controlX-startX)+2*t*(endX-controlX);
+  const tangentZ=2*u*(controlZ-startZ)+2*t*(endZ-controlZ);
+  const angle=Math.atan2(tangentX,tangentZ);
+  for(const lane of [-1,0,1]){
+   if(Math.random()<.13)continue;
+   const source=cobbleSources[Math.floor(Math.random()*cobbleSources.length)];
+   const stone=source.createInstance('hand-laid forest cobblestone');
+   const offset=lane*1.03+(Math.random()-.5)*.34;
+   stone.position.set(x+sideX*offset,.09+Math.random()*.025,z+sideZ*offset);
+   stone.rotation.set((Math.random()-.5)*.035,angle+(Math.random()-.5)*.18,(Math.random()-.5)*.035);
+   stone.scaling.set(.72+Math.random()*.65,.82+Math.random()*.5,.78+Math.random()*.62);
+   stone.isPickable=false;stone.receiveShadows=true;
+  }
+ }
+}
+createCobblePath(-44,-19,-7.2);
+createCobblePath(44,-19,7.5);
+createCobblePath(-29,5,-4.5);
+createCobblePath(29,5,5.4);
+createCobblePath(0,-32,7.4);
+createCobblePath(0,49,-6.8);
 
 const arenaEdge=MeshBuilder.CreateTorus('glade boundary',{diameter:ARENA_RADIUS*2+4,thickness:.22,tessellation:160},scene);arenaEdge.position.y=.08;arenaEdge.rotation.x=Math.PI/2;arenaEdge.material=stoneLightMat;
 
@@ -620,7 +659,7 @@ let running=false,paused=false,elapsed=0,hp=100,maxHp=100,level=1,xp=0,xpNeed=7,
 let moveSpeed=6.2,fireDamage=12,fireRate=1.05,projectileCount=1,magnetRadius=5.5;
 let frostDamage=15,frostCooldown=8.5,frostRadius=5.5,lightningDamage=13,lightningTargets=3,lightningCooldown=5.8;
 let critChance=.08,damageReduction=0;
-let fireTimer=0,frostTimer=3,lightningTimer=5,spawnTimer=0,eliteTimer=33,invulnerability=0;
+let fireTimer=0,frostTimer=3,lightningTimer=5,spawnTimer=0,eliteTimer=33,invulnerability=0,hordeTimer=14;
 let bossSpawned=false,boss:Foe|null=null,noctisHealCounter=0,bossPhase=0,bossAttackTimer=7,bossTelegraphTimer=0,bossAttackPosition:Vector3|null=null,bossSummonTimer=10;
 let currentWave=0;
 let killBest=Number(safeGet('riftbound-best-kills','0'));
@@ -760,6 +799,31 @@ function makeEnemy(kind:EnemyKind,elite=false,spawnNear?:Vector3):Foe {
   if(elite||kind==='boss'){const aura=part(MeshBuilder.CreateTorus('rift aura',{diameter:stats.size*1.85,thickness:.2,tessellation:32},scene),new Vector3(0,.12,0),eliteMat);aura.rotation.x=Math.PI/2;auraMesh=aura;if(elite)for(let i=0;i<4;i++)part(MeshBuilder.CreateCylinder('elite crown spike',{height:.55,diameterTop:0,diameterBottom:.16,tessellation:6},scene),new Vector3(Math.cos(i*Math.PI/2)*.5,2.4,Math.sin(i*Math.PI/2)*.5),goldMat);}
   const foe:Foe={root,hp:maxHp,maxHp,speed:baseSpeed,baseSpeed,slowTime:0,slowFactor:1,stunTime:0,touch:stats.touch*(elite?1.4:1),xp:stats.xp*(elite?4:1),kind,elite,alive:true,hitCooldown:0,riftSpawn:!!spawnNear,groundShadow,aura:auraMesh};
   foes.push(foe);return foe;
+}
+function spawnHordePack(){
+ if(foes.length>=MAX_ENEMIES-4)return;
+ const directionAngle=Math.random()*Math.PI*2;
+ const forward=new Vector3(Math.cos(directionAngle),0,Math.sin(directionAngle));
+ const lateral=new Vector3(-forward.z,0,forward.x);
+ const spawnDistance=23+Math.random()*4;
+ const centre=player.position.add(forward.scale(spawnDistance));
+ if(Math.hypot(centre.x,centre.z)>ARENA_RADIUS-7)centre.copyFrom(centre.normalize().scale(ARENA_RADIUS-7));
+ const count=Math.min(5+Math.floor(elapsed/78),MAX_ENEMIES-foes.length);
+ const hordeNumber=Math.floor(elapsed/14);
+ for(let i=0;i<count;i++){
+  const row=Math.floor(i/3),column=i%3;
+  const kind=elapsed>145&&Math.random()<.22?'brute':randomEnemyKind();
+  const foe=makeEnemy(kind as EnemyKind,hordeNumber%3===2&&i===0&&elapsed>30);
+  const spread=(column-1)*2.15+(Math.random()-.5)*.55;
+  const depth=(row-1)*1.65+(Math.random()-.5)*.55;
+  foe.root.position.set(
+   centre.x+lateral.x*spread+forward.x*depth,
+   0,
+   centre.z+lateral.z*spread+forward.z*depth
+  );
+  foe.groundShadow.position.set(foe.root.position.x,.035,foe.root.position.z);
+ }
+ showToast('HORDE APPROACHING · '+count+' CREATURES');
 }
 function makeOrb(position:Vector3,value=1) {
   const mesh=MeshBuilder.CreatePolyhedron('mana shard',{type:1,size:value>1?.46:.29},scene);
@@ -913,7 +977,7 @@ function updateRiftConvergence(dt:number){
  const inside=Vector3.DistanceSquared(player.position,event.site.position)<10.3*10.3;
  if(inside)event.charge=Math.min(100,event.charge+dt*2.45);
  else event.charge=Math.max(0,event.charge-dt*.72);
- if(event.spawnTimer<=0&&foes.length<34){
+ if(event.spawnTimer<=0&&foes.length<MAX_ENEMIES-4){
   event.spawnTimer=4.2;
   const kind=elapsed>150&&Math.random()<.42?'wisp':Math.random()<.55?'runner':'crawler';
   makeEnemy(kind,false,event.site.position);
@@ -1180,8 +1244,15 @@ function gainExperience(value:number) {
   if(!paused&&pendingLevelUps>0)chooseLevelUp();
 }
 function updateHUD() {
-  $('health').textContent='HEALTH '+Math.ceil(hp)+' / '+maxHp;
+  $('hudHeroName').textContent=selectedHero.name;
+  $('hudHeroRole').textContent=selectedHero.title.toUpperCase();
+  $('hudHeroIcon').textContent=selectedHero.id==='ignis'?'🔥':selectedHero.id==='frost'?'❄️':'🌙';
+  $('heroHudBadge').className='hero-hud-badge hero-'+selectedHero.id;
+  $('missionStage').textContent=bossSpawned?'FINAL ENCOUNTER':'WAVE '+Math.min(5,Math.floor(elapsed/60)+1)+' / 5';
+  $('missionProgress').style.width=(bossSpawned?100:Math.min(100,elapsed/300*100))+'%';
+  $('health').textContent='HP '+Math.ceil(hp)+' / '+maxHp;
   $('healthFill').style.width=Math.max(0,hp/maxHp*100)+'%';
+  $('combatFooter').querySelector('.health-meter')?.classList.toggle('is-critical',hp/maxHp<=.25);
   $('level').textContent='LEVEL '+level;
   $('xpFill').style.width=Math.min(100,xp/xpNeed*100)+'%';
   $('time').textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(Math.floor(elapsed%60)).padStart(2,'0');
@@ -1216,10 +1287,10 @@ function resetRun() {
   moveSpeed=6.2;fireDamage=(selectedHero.id==='ignis'?15:12)*(1+metaLevels.power*.075);fireRate=Math.max(.55,1.05-metaLevels.haste*.035);projectileCount=1;magnetRadius=5.5;
   frostDamage=(selectedHero.id==='frost'?20:15)*(1+metaLevels.power*.075);frostCooldown=8.5;frostRadius=5.5;lightningDamage=13*(1+metaLevels.power*.075);lightningTargets=3;lightningCooldown=5.8;
   critChance=.08;damageReduction=0;
-  fireTimer=0;frostTimer=3;lightningTimer=5;spawnTimer=0;eliteTimer=33;invulnerability=0;
+  fireTimer=0;frostTimer=3;lightningTimer=5;spawnTimer=0;eliteTimer=33;invulnerability=0;hordeTimer=14;
   bossSpawned=false;boss=null;bossPhase=0;bossAttackTimer=7;bossTelegraphTimer=0;bossAttackPosition=null;bossSummonTimer=10;currentWave=0;noctisHealCounter=0;paused=false;running=true;
   $('menu').classList.add('hidden');$('result').classList.add('hidden');$('pauseScreen').classList.add('hidden');$('levelup').classList.add('hidden');$('riftReward').classList.add('hidden');$('riftEventHud').classList.add('hidden');
-  $('hud').classList.remove('hidden');$('stats').classList.remove('hidden');$('joystick').classList.remove('hidden');$('abilityBar').classList.remove('hidden');$('autoMoveButton').classList.remove('hidden');$('objective').classList.remove('hidden');$('bossHud').classList.add('hidden');
+  $('hud').classList.remove('hidden');$('stats').classList.remove('hidden');$('joystick').classList.remove('hidden');$('combatFooter').classList.remove('hidden');$('abilityBar').classList.remove('hidden');$('autoMoveButton').classList.remove('hidden');$('objective').classList.remove('hidden');$('bossHud').classList.add('hidden');
   updateAutoMoveButton();
   $('objective').textContent='THE CURSED FOREST · WAVE 1';
   updateHUD();updateSkillBuild();
@@ -1230,7 +1301,7 @@ function endRun(won:boolean) {
   if(riftEvent){disposeRiftEventVisuals(riftEvent);riftEvent=null;}
   astralOrbitShards.forEach(mesh=>mesh.dispose());astralOrbitShards.length=0;
   playHeroAction(won?'Cheer':'Death_A',true);
-  $('hud').classList.add('hidden');$('stats').classList.add('hidden');$('joystick').classList.add('hidden');$('abilityBar').classList.add('hidden');$('autoMoveButton').classList.add('hidden');$('objective').classList.add('hidden');$('bossHud').classList.add('hidden');$('riftEventHud').classList.add('hidden');$('riftReward').classList.add('hidden');
+  $('hud').classList.add('hidden');$('stats').classList.add('hidden');$('joystick').classList.add('hidden');$('combatFooter').classList.add('hidden');$('abilityBar').classList.add('hidden');$('autoMoveButton').classList.add('hidden');$('objective').classList.add('hidden');$('bossHud').classList.add('hidden');$('riftEventHud').classList.add('hidden');$('riftReward').classList.add('hidden');
   goldBank+=runGold;safeSet('riftbound-gold',String(goldBank));
   $('goldMenu').textContent=String(goldBank);$('bestMenu').textContent=String(Math.max(killBest,kills));updateShopUI();
   killBest=Math.max(killBest,kills);bestTime=Math.max(bestTime,Math.floor(elapsed));
@@ -1314,7 +1385,7 @@ engine.runRenderLoop(()=>{
   updateHeroElementFx(heroFxClock);
   updateForestVisuals(dt);
   if(running&&!paused){
-    elapsed+=dt;spawnTimer+=dt;fireTimer+=dt;frostTimer+=dt;lightningTimer+=dt;invulnerability=Math.max(0,invulnerability-dt);eliteTimer-=dt;
+    elapsed+=dt;spawnTimer+=dt;fireTimer+=dt;frostTimer+=dt;lightningTimer+=dt;invulnerability=Math.max(0,invulnerability-dt);eliteTimer-=dt;hordeTimer-=dt;
     const horizontal=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+joyX;
     const vertical=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0)+joyZ;
     const screenRight=new Vector3(-Math.sin(camera.alpha),0,Math.cos(camera.alpha));
@@ -1332,11 +1403,15 @@ engine.runRenderLoop(()=>{
     const cameraFocus=player.position.add(cameraLookAhead);
     camera.setTarget(Vector3.Lerp(camera.getTarget(),cameraFocus,Math.min(1,dt*3.25)));
 
-    const normalInterval=Math.max(.48,1.28-elapsed*.0012);
-    if(elapsed<300&&spawnTimer>=normalInterval&&foes.length<34){
+    const normalInterval=Math.max(.62,1.34-elapsed*.00125);
+    if(elapsed<300&&spawnTimer>=normalInterval&&foes.length<MAX_ENEMIES){
       spawnTimer=0;makeEnemy(randomEnemyKind());
     }
-    if(eliteTimer<=0&&elapsed<300&&foes.length<32){eliteTimer=36;makeEnemy(randomEnemyKind(),true);}
+    if(elapsed<300&&hordeTimer<=0&&foes.length<MAX_ENEMIES-5){
+      hordeTimer=Math.max(11.5,16.5-elapsed*.012);
+      spawnHordePack();
+    }
+    if(eliteTimer<=0&&elapsed<300&&foes.length<MAX_ENEMIES-2){eliteTimer=36;makeEnemy(randomEnemyKind(),true);}
     const wave=Math.min(5,Math.floor(elapsed/60)+1);
     if(wave!==currentWave&&elapsed<300){currentWave=wave;$('objective').textContent='WAVE '+wave+' / 5 · SURVIVE UNTIL 05:00';if(wave>1)showToast('WAVE '+wave);}
     if(elapsed>=300&&!bossSpawned){
@@ -1366,7 +1441,7 @@ engine.runRenderLoop(()=>{
       }
       if(bossPhase>0){
         bossSummonTimer-=dt;
-        if(bossSummonTimer<=0&&foes.length<32){
+        if(bossSummonTimer<=0&&foes.length<MAX_ENEMIES-2){
           bossSummonTimer=bossPhase>=2?8:12;makeEnemy('runner');makeEnemy('wisp');
           showToast('THE TITAN SUMMONS MINIONS');
         }
@@ -1456,7 +1531,7 @@ engine.runRenderLoop(()=>{
 window.addEventListener('resize',()=>engine.resize());
 (window as Window & { __RIFTBOUND_BOOTED__?: boolean }).__RIFTBOUND_BOOTED__ = true;
 
-const BUILD_VERSION='0.16.0';
+const BUILD_VERSION='0.17.0';
 type SettingsOrigin='menu'|'pause';
 let settingsOrigin:SettingsOrigin='menu';
 let updateAvailable=false;

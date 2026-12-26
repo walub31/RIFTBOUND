@@ -1,6 +1,6 @@
 # RIFTBOUND — Spell Survivors
 
-**Version: 0.16.0**
+**Version: 0.17.0**
 
 A single-map, stylized 3D survivors game for browser and PWA. The Cursed Forest now spans a 58-unit playable radius with a deeper outer treeline, expanded ground texture, and three outer biomes.
 
@@ -20,7 +20,10 @@ RIFTBOUND uses an original, colorful storybook-fantasy direction: oversized read
 - Upgraded the forest atmosphere, glade shadows, enemy grounding shadows, elite aura motion, layered firebolt projectiles, branching lightning, and rising frost-nova crystals.
 - Added three stackable Rift Blessings: Astral Orbit, Echo Pulse, and Soul Bloom, each with three ranks and distinct combat effects.
 - Distinct landmarks: Crystal Grove, Ruined Observatory, Moonwell, and the Ancient Rift Gate.
-- Camera-relative mobile joystick and keyboard controls.
+- Camera-relative mobile joystick and keyboard controls, with a steep top-down battlefield camera and a responsive bottom combat HUD.
+- Raised, instance-based cobblestone routes connect the central glade with the forest's major landmarks.
+- Timed horde formations now arrive from a shared direction in compact packs; enemy population is tuned per device class for mobile performance.
+- The HUD now keeps hero identity and mission progress at the top, cooldown abilities and health in the bottom combat dock, and level/XP on the lower experience rail. The layout is prepared for future party members without showing fake multiplayer players.
 - A steeper, pulled-back Spell Brigade-inspired top-down gameplay camera with smooth forward look-ahead; fixed azimuth keeps movement directions consistent.
 - Player heading follows the glTF +Z forward axis, so the mage visually faces the actual movement direction.
 - A run-based skill build with Fire, Storm, and Frost ranks, three elemental evolutions, and three dual-element synergies.
