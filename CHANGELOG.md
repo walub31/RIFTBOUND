@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0] – 2026-12-26
+- Added a live directional arrow to the active Rift Convergence HUD.
+- The arrow rotates relative to the camera's current heading, so it points toward the active portal even when the player changes direction.
+- Added a live distance readout in world units and a proximity highlight once the player enters the stabilization radius.
+- The waypoint appears only while a Rift Convergence is active and is hidden when the event ends or the run resets.
+- Updated service-worker cache, manifest, app, package, and visible version to 0.13.0.
+
 ## [0.12.0] – 2026-12-26
 - Stored all 34 verified hero, animation-donor, forest, texture, and CC0 license assets directly under public/ so clean production builds do not depend on third-party download availability; asset-sync scripts still verify every byte against its pinned Git blob hash.
 - Reworked hero auras with a brighter ground sigil, animated waist halo, and class-specific orbiting elemental fragments.

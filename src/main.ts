@@ -689,6 +689,20 @@ function makeBossTelegraph(position:Vector3) {
 function disposeRiftEventVisuals(event:RiftEventState){
  event.ring.dispose();event.outerRing.dispose();event.core.dispose();event.pedestal.dispose();event.shards.forEach(mesh=>mesh.dispose());event.light.dispose();
 }
+function updateRiftWaypoint(event:RiftEventState){
+ const dx=event.site.position.x-player.position.x;
+ const dz=event.site.position.z-player.position.z;
+ const forwardX=-Math.cos(camera.alpha),forwardZ=-Math.sin(camera.alpha);
+ const rightX=-Math.sin(camera.alpha),rightZ=Math.cos(camera.alpha);
+ const forward=dx*forwardX+dz*forwardZ;
+ const right=dx*rightX+dz*rightZ;
+ const angle=Math.atan2(right,forward)*180/Math.PI;
+ const distance=Math.hypot(dx,dz);
+ const arrow=$<HTMLElement>('riftWaypointArrow');
+ arrow.style.transform='rotate('+angle.toFixed(1)+'deg)';
+ arrow.classList.toggle('is-near',distance<10.3);
+ $('riftWaypointDistance').textContent=Math.round(distance)+' m';
+}
 function startRiftConvergence(){
  const site=riftSites[riftEventsStarted%riftSites.length];riftEventsStarted++;
  const ring=MeshBuilder.CreateTorus('rift convergence inner seal',{diameter:17,thickness:.22,tessellation:64},scene);
@@ -758,6 +772,7 @@ function updateRiftConvergence(dt:number){
   else return;
  }
  const event=riftEvent;if(!event)return;
+ updateRiftWaypoint(event);
  event.timeLeft-=dt;event.spawnTimer-=dt;
  event.core.rotation.y+=dt*.82;
  event.core.position.y=2.05+Math.sin(elapsed*2.4)*.24;
@@ -1278,7 +1293,7 @@ engine.runRenderLoop(()=>{
 window.addEventListener('resize',()=>engine.resize());
 (window as Window & { __RIFTBOUND_BOOTED__?: boolean }).__RIFTBOUND_BOOTED__ = true;
 
-const BUILD_VERSION='0.12.0';
+const BUILD_VERSION='0.13.0';
 type SettingsOrigin='menu'|'pause';
 let settingsOrigin:SettingsOrigin='menu';
 let updateAvailable=false;

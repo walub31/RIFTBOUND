@@ -51,6 +51,10 @@ window.__RIFTBOUND_BOOTED__ = false;
 <div id="objective" class="hidden">SURVIVE 05:00 · THE RIFT AWAKENS</div>
 <div id="riftEventHud" class="hidden">
   <div class="rift-event-heading"><span id="riftEventName">RIFT CONVERGENCE</span><strong id="riftEventClock">56s</strong></div>
+  <div class="rift-waypoint" aria-label="Direction to active rift">
+    <span class="rift-waypoint-arrow" id="riftWaypointArrow" aria-hidden="true">↑</span>
+    <div class="rift-waypoint-meta"><strong id="riftWaypointDistance">-- m</strong><small>FOLLOW THE ARROW</small></div>
+  </div>
   <div class="rift-event-bar"><i id="riftEventFill"></i></div>
   <small id="riftEventHint">ENTER THE RUNE CIRCLE TO STABILIZE</small>
 </div>
@@ -84,7 +88,7 @@ window.__RIFTBOUND_BOOTED__ = false;
     <div class="map-stamp">✦ THE CURSED FOREST · EXPANDED REALM ✦</div><div class="menu-meta"><span>BEST RUN <b id="bestMenu">0</b> KILLS</span><span>GOLD <b id="goldMenu">0</b></span></div>
     <footer class="game-copyright">
       <span>© 2026 RIFTBOUND · ALL RIGHTS RESERVED</span>
-      <strong>VERSION 0.12.0</strong>
+      <strong>VERSION 0.13.0</strong>
     </footer>
   </div>
 </section>
@@ -127,7 +131,7 @@ window.__RIFTBOUND_BOOTED__ = false;
     <button id="resume">RESUME RUN</button>
     <button id="pauseSettings" class="secondary">⚙ SETTINGS</button>
     <button id="quit" class="secondary">BACK TO MAIN MENU</button>
-    <footer class="game-copyright"><span>© 2026 RIFTBOUND · ALL RIGHTS RESERVED</span><strong>VERSION 0.12.0</strong></footer>
+    <footer class="game-copyright"><span>© 2026 RIFTBOUND · ALL RIGHTS RESERVED</span><strong>VERSION 0.13.0</strong></footer>
   </div>
 </section>
 <section id="settingsScreen" class="screen hidden">
@@ -137,7 +141,7 @@ window.__RIFTBOUND_BOOTED__ = false;
     <p>RIFTBOUND checks for updates on launch, whenever you return to the app, and at regular intervals.</p>
     <div class="settings-update">
       <span class="settings-kicker">APP VERSION</span>
-      <strong id="settingsVersion">VERSION 0.12.0</strong>
+      <strong id="settingsVersion">VERSION 0.13.0</strong>
       <p id="updateStatus" role="status" aria-live="polite">Automatic update checks are enabled.</p>
       <button id="checkUpdates">CHECK FOR UPDATES</button>
       <button id="reloadApp" class="secondary">RELOAD APP</button>
@@ -152,12 +156,12 @@ window.__RIFTBOUND_BOOTED__ = false;
     <button id="settingsBack" class="secondary">BACK</button>
     <footer class="game-copyright">
       <span id="settingsCopyright">© 2026 RIFTBOUND · ALL RIGHTS RESERVED</span>
-      <strong id="settingsVersionFooter">VERSION 0.12.0</strong>
+      <strong id="settingsVersionFooter">VERSION 0.13.0</strong>
     </footer>
   </div>
 </section>
 <section id="result" class="screen hidden"><div class="panel"><small>EXPEDITION COMPLETE</small><div class="sigil">✦</div><h2 id="resultTitle">THE NIGHT PREVAILS</h2><p id="resultText"></p><p id="resultBest" class="hero-passive"></p><button id="again">PLAY AGAIN →</button><button id="resultBack" class="secondary">MAIN MENU</button></div></section>
-<div id="build">RIFTBOUND · 0.12.0</div>
+<div id="build">RIFTBOUND · 0.13.0</div>
 </main>
 <script type="module" src="./src/main.ts"></script>
 </body></html>
