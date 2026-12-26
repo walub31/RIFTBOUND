@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.9.0] – 2026-12-26
+- Corrected player orientation to glTF's +Z forward axis; the mage now turns to the actual direction of travel instead of facing 180 degrees off.
+- Replaced generic level-up upgrades with an elemental skill-build draft: Fire, Storm, Frost, and Arcane utility cards.
+- Added skill ranks and build progress tracking for the current run.
+- Added four card rarities: Common, Rare, Epic, and Legendary, with distinct visual treatments and spell-family colours.
+- Added legendary evolutions: Inferno Crown, Tempest Crown, and Absolute Zero.
+- Added elemental synergies: Steam Conflux (Fire + Frost), Voltaic Ember (Fire + Storm), and Frozen Circuit (Storm + Frost).
+- Fire evolution adds impact-area explosions; Voltaic Ember chains fire impacts into nearby enemies.
+- Storm evolution increases chain jumps; Frozen Circuit applies a temporary chill.
+- Frost skills now apply timed slows; Absolute Zero briefly freezes enemies, and Steam Conflux adds a second damaging shockwave.
+- Added a run-scoped skill build display to the level-up draft and element rank labels to the in-game ability HUD.
+- Added a variable lightning cooldown to support Storm skill progression.
+- Added timed enemy slow/freeze state with proper speed restoration instead of permanently stacking slow effects.
+- Preserved AUTO MOVE, the expanded forest, hero rigs, existing gold/meta upgrades, and save data.
+- Aligned package, visible app, service worker, and PWA manifest version to 0.9.0.
+
 ## [0.8.2] – 2026-12-26
 - Fixed erratic character turning during automatic attacks by decoupling body facing from enemy target selection.
 - The full character now faces only its current movement direction, with smooth yaw interpolation instead of immediate rotation.

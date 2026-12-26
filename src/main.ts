@@ -9,7 +9,8 @@ type HeroId = 'ignis' | 'frost' | 'noctis';
 type EnemyKind = 'crawler' | 'runner' | 'brute' | 'wisp' | 'boss';
 type Hero = { id: HeroId; name: string; title: string; description: string; robe: Color3; trim: Color3; passive: string };
 type Foe = {
-  root: TransformNode; hp: number; maxHp: number; speed: number; touch: number;
+  root: TransformNode; hp: number; maxHp: number; speed: number; baseSpeed:number;
+  slowTime:number; slowFactor:number; stunTime:number; touch: number;
   xp: number; kind: EnemyKind; elite: boolean; alive: boolean; hitCooldown: number;
 };
 type Projectile = { mesh: Mesh; target: Foe; damage: number; speed: number; life: number };
@@ -438,6 +439,9 @@ const foes: Foe[] = [];
 const projectiles: Projectile[] = [];
 const orbs: Orb[] = [];
 const effects: Effect[] = [];
+let skillRanks:{fire:number;storm:number;frost:number}={fire:0,storm:0,frost:0};
+let utilityRanks:Record<string,number>={};
+let evolvedSkills={inferno:false,tempest:false,absoluteZero:false,steamConflux:false,voltaicEmber:false,frozenCircuit:false};
 let autoMoveEnabled=safeGet('riftbound-auto-move','false')==='true';
 let autoMoveVector=new Vector3(1,0,0);
 let autoMoveTargetOrb:Orb|null=null;
@@ -454,7 +458,7 @@ const metaBaseCost:Record<MetaKey,number>={power:45,vitality:55,haste:60};
 let pendingLevelUps=0;
 let running=false,paused=false,elapsed=0,hp=100,maxHp=100,level=1,xp=0,xpNeed=7,kills=0,runGold=0;
 let moveSpeed=6.2,fireDamage=12,fireRate=1.05,projectileCount=1,magnetRadius=5.5;
-let frostDamage=15,frostCooldown=8.5,frostRadius=5.5,lightningDamage=13,lightningTargets=3;
+let frostDamage=15,frostCooldown=8.5,frostRadius=5.5,lightningDamage=13,lightningTargets=3,lightningCooldown=5.8;
 let critChance=.08,damageReduction=0;
 let fireTimer=0,frostTimer=3,lightningTimer=5,spawnTimer=0,eliteTimer=33,invulnerability=0;
 let bossSpawned=false,boss:Foe|null=null,noctisHealCounter=0,bossPhase=0,bossAttackTimer=7,bossTelegraphTimer=0,bossAttackPosition:Vector3|null=null,bossSummonTimer=10;
@@ -534,7 +538,9 @@ function updatePlayerFacing(move:Vector3,dt:number){
  // The whole character faces travel direction only. Auto-attacks never turn
  // the body toward a target; projectiles continue to home in independently.
  if(move.lengthSquared()<.025)return;
- const targetYaw=Math.atan2(-move.x,-move.z);
+ // KayKit's glTF characters face +Z (glTF 2.0 forward axis).
+ // Rotate that +Z facing vector into the actual movement direction.
+ const targetYaw=Math.atan2(move.x,move.z);
  const delta=Math.atan2(Math.sin(targetYaw-player.rotation.y),Math.cos(targetYaw-player.rotation.y));
  player.rotation.y+=delta*Math.min(1,dt*6.2);
 }
@@ -583,7 +589,10 @@ function makeEnemy(kind:EnemyKind,elite=false):Foe {
   }
   if(elite||kind==='boss'){const aura=part(MeshBuilder.CreateTorus('rift aura',{diameter:stats.size*1.85,thickness:.2,tessellation:32},scene),new Vector3(0,.12,0),eliteMat);aura.rotation.x=Math.PI/2;if(elite)for(let i=0;i<4;i++)part(MeshBuilder.CreateCylinder('elite crown spike',{height:.55,diameterTop:0,diameterBottom:.16,tessellation:6},scene),new Vector3(Math.cos(i*Math.PI/2)*.5,2.4,Math.sin(i*Math.PI/2)*.5),goldMat);}
   const angle=Math.random()*Math.PI*2,distance=16+Math.random()*4;let spawn=player.position.add(new Vector3(Math.cos(angle)*distance,0,Math.sin(angle)*distance));if(spawn.length()>ARENA_RADIUS-1)spawn=spawn.normalize().scale(ARENA_RADIUS-1);
-  root.position.copyFrom(spawn);const foe:Foe={root,hp:maxHp,maxHp,speed:stats.speed*(elite?1.12:1),touch:stats.touch*(elite?1.4:1),xp:stats.xp*(elite?4:1),kind,elite,alive:true,hitCooldown:0};foes.push(foe);return foe;
+  root.position.copyFrom(spawn);
+  const baseSpeed=stats.speed*(elite?1.12:1);
+  const foe:Foe={root,hp:maxHp,maxHp,speed:baseSpeed,baseSpeed,slowTime:0,slowFactor:1,stunTime:0,touch:stats.touch*(elite?1.4:1),xp:stats.xp*(elite?4:1),kind,elite,alive:true,hitCooldown:0};
+  foes.push(foe);return foe;
 }
 function makeOrb(position:Vector3,value=1) {
   const mesh=MeshBuilder.CreatePolyhedron('mana shard',{type:1,size:value>1?.42:.27},scene);
@@ -654,6 +663,17 @@ function shoot(target:Foe) {
     projectiles.push({mesh:bolt,target,damage:fireDamage*(n===0?1:.72)*critical,speed:13,life:3.5});
   }
 }
+function makeLightningArc(from:Vector3,to:Vector3,color=new Color3(.38,.78,1)){
+  const points=[from.clone(),Vector3.Lerp(from,to,.28).add(new Vector3((Math.random()-.5)*1.2,.32,(Math.random()-.5)*1.2)),to.clone()];
+  const line=MeshBuilder.CreateLines('spell lightning arc',{points},scene);
+  line.color=color;line.alpha=.96;effects.push({mesh:line,life:.22,maxLife:.22});
+}
+function applyFrostSlow(foe:Foe,factor:number,duration:number,stun=0){
+  foe.slowFactor=Math.min(foe.slowFactor,factor);
+  foe.slowTime=Math.max(foe.slowTime,duration);
+  foe.speed=foe.baseSpeed*foe.slowFactor;
+  foe.stunTime=Math.max(foe.stunTime,stun);
+}
 function chainLightning() {
   playHeroAction('Spellcast_Shoot');
   const targets=nearestEnemies(lightningTargets);
@@ -661,11 +681,9 @@ function chainLightning() {
   let previous=player.position.add(new Vector3(0,1.2,0));
   targets.forEach((foe,index)=>{
     const end=foe.root.position.add(new Vector3(0,.65,0));
-    const points=[previous.clone(),Vector3.Lerp(previous,end,.28).add(new Vector3((Math.random()-.5)*1.2,.3,(Math.random()-.5)*1.2)),end.clone()];
-    const line=MeshBuilder.CreateLines('chain lightning',{points},scene);
-    line.color=new Color3(.38,.78,1);line.alpha=.95;
-    effects.push({mesh:line,life:.2,maxLife:.2});
+    makeLightningArc(previous,end);
     foe.hp-=lightningDamage*(index===0?1:.72);
+    if(evolvedSkills.frozenCircuit)applyFrostSlow(foe,.62,1.8);
     burst(end,iceMat,4);
     if(foe.hp<=0)killEnemy(foe);
     previous=end;
@@ -675,48 +693,110 @@ function frostNova() {
   playHeroAction('Spellcast_Raise');
   const radius=frostRadius;
   makeRing(player.position,radius*2,iceMat);
+  if(evolvedSkills.steamConflux)makeRing(player.position,radius*1.35,fireMat);
   foes.slice().forEach(foe=>{
     if(Vector3.Distance(foe.root.position,player.position)<radius){
       foe.hp-=frostDamage*(selectedHero.id==='frost'?1.35:1);
-      foe.speed*=.68;
+      applyFrostSlow(foe,evolvedSkills.absoluteZero?.18:.58,evolvedSkills.absoluteZero?3:1.8,evolvedSkills.absoluteZero?.72:0);
+      if(evolvedSkills.steamConflux){
+        foe.hp-=fireDamage*.42;
+        burst(foe.root.position.add(new Vector3(0,.8,0)),fireMat,3);
+      }
       if(foe.hp<=0)killEnemy(foe);
     }
   });
-  showToast('FROST NOVA');
+  showToast(evolvedSkills.absoluteZero?'ABSOLUTE ZERO':evolvedSkills.steamConflux?'STEAM CONFLUX':'FROST NOVA');
 }
 function showToast(message:string) {
   const node=$('toast');node.textContent=message;node.classList.add('visible');
   window.clearTimeout(Number(node.dataset.timer||0));
   node.dataset.timer=String(window.setTimeout(()=>node.classList.remove('visible'),1300));
 }
-type Upgrade={id:string;name:string;desc:string;icon:string;apply:()=>void};
-const upgrades:Upgrade[]=[
-  {id:'ember',name:'Overcharged Core',desc:'+28% Firebolt damage.',icon:'✹',apply:()=>fireDamage*=1.28},
-  {id:'haste',name:'Arcane Haste',desc:'Firebolts cast 16% faster.',icon:'⌁',apply:()=>fireRate=Math.max(.38,fireRate*.84)},
-  {id:'volley',name:'Twin Spark',desc:'Fire an additional Firebolt with each volley.',icon:'✦',apply:()=>projectileCount=Math.min(5,projectileCount+1)},
-  {id:'vitality',name:'Vitality Rune',desc:'+20 maximum Health and restore 20 Health.',icon:'♥',apply:()=>{maxHp+=20;hp=Math.min(maxHp,hp+20);}},
-  {id:'swift',name:'Windstep',desc:'+12% movement speed.',icon:'➤',apply:()=>moveSpeed*=1.12},
-  {id:'magnet',name:'Soul Magnet',desc:'Collect crystals from a greater distance.',icon:'◉',apply:()=>magnetRadius+=2.2},
-  {id:'frost',name:'Deep Freeze',desc:'+35% Frost Damage.',icon:'❄',apply:()=>frostDamage*=1.35},
-  {id:'storm',name:'Storm Conductor',desc:'+1 Chain Lightning target and +25% damage.',icon:'ϟ',apply:()=>{lightningTargets=Math.min(7,lightningTargets+1);lightningDamage*=1.25;}},
-  {id:'nova',name:'Runic Shortcut',desc:'Frost Nova cooldown reduced by 18%.',icon:'✧',apply:()=>frostCooldown=Math.max(3.2,frostCooldown*.82)},
-  {id:'ward',name:'Runic Armor',desc:'Reduce contact damage taken by 12%.',icon:'◈',apply:()=>damageReduction=Math.min(.48,damageReduction+.12)},
-  {id:'focus',name:'Arcane Focus',desc:'+6% spell critical chance.',icon:'✧',apply:()=>critChance=Math.min(.48,critChance+.06)},
-  {id:'novaRadius',name:'Frost Circle',desc:'Frost Nova affects a larger area.',icon:'❄',apply:()=>frostRadius+=1.1}
-];
-function chooseLevelUp() {
-  if(pendingLevelUps>0)pendingLevelUps--;
-  paused=true;$('levelup').classList.remove('hidden');
-  const wrap=$('upgrades');wrap.innerHTML='';
-  const pool=upgrades.slice().sort(()=>Math.random()-.5).slice(0,3);
-  pool.forEach((up,index)=>{
-    const roll=Math.random(),rarity=roll>.9?'epic':roll>.62?'rare':'common';
-    const button=document.createElement('button');button.className='upgrade upgrade-card rarity-'+rarity;
-    button.innerHTML='<span class="card-rarity">'+rarity+'</span><span class="upgrade-icon">'+up.icon+'</span><strong>'+up.name+'</strong><small>'+up.desc+'</small><em>CARD '+(index+1)+'</em>';
-    button.addEventListener('click',()=>{up.apply();showToast(up.name);updateHUD();if(pendingLevelUps>0)chooseLevelUp();else{$('levelup').classList.add('hidden');paused=false;}});
-    wrap.append(button);
-  });
+type SkillFamily='fire'|'storm'|'frost'|'arcane'|'synergy';
+type CardRarity='common'|'rare'|'epic'|'legendary';
+type Upgrade={id:string;name:string;desc:string;icon:string;family:SkillFamily;rarity:CardRarity;rankLabel:string;apply:()=>void};
+function incrementUtility(id:string){utilityRanks[id]=(utilityRanks[id]||0)+1;}
+function availableUpgrades():Upgrade[]{
+ const cards:Upgrade[]=[
+  {id:'emberheart',name:'Emberheart',desc:'+22% Firebolt damage. Each rank feeds the Inferno path.',icon:'✹',family:'fire',rarity:'common',rankLabel:'FIRE SKILL',apply:()=>{skillRanks.fire++;fireDamage*=1.22;}},
+  {id:'twinflames',name:'Twin Flames',desc:'Fire +1 additional projectile, up to 5.',icon:'✦',family:'fire',rarity:'rare',rankLabel:'FIRE SKILL',apply:()=>{skillRanks.fire++;projectileCount=Math.min(5,projectileCount+1);}},
+  {id:'cindertempo',name:'Cinder Tempo',desc:'Firebolts cast 12% faster.',icon:'⌁',family:'fire',rarity:'epic',rankLabel:'FIRE SKILL',apply:()=>{skillRanks.fire++;fireRate=Math.max(.38,fireRate*.88);}},
+  {id:'stormconduit',name:'Storm Conduit',desc:'+22% Chain Lightning damage.',icon:'ϟ',family:'storm',rarity:'common',rankLabel:'STORM SKILL',apply:()=>{skillRanks.storm++;lightningDamage*=1.22;}},
+  {id:'chainreaction',name:'Chain Reaction',desc:'Lightning jumps to +1 target, up to 7.',icon:'ϟ',family:'storm',rarity:'rare',rankLabel:'STORM SKILL',apply:()=>{skillRanks.storm++;lightningTargets=Math.min(7,lightningTargets+1);}},
+  {id:'stormcycle',name:'Storm Cycle',desc:'Chain Lightning cooldown -12%.',icon:'⚡',family:'storm',rarity:'epic',rankLabel:'STORM SKILL',apply:()=>{skillRanks.storm++;lightningCooldown=Math.max(2.4,lightningCooldown*.88);}},
+  {id:'glacialforce',name:'Glacial Force',desc:'+22% Frost Nova damage.',icon:'❄',family:'frost',rarity:'common',rankLabel:'FROST SKILL',apply:()=>{skillRanks.frost++;frostDamage*=1.22;}},
+  {id:'rimecircle',name:'Rime Circle',desc:'Frost Nova radius +0.8 and stronger slow.',icon:'❄',family:'frost',rarity:'rare',rankLabel:'FROST SKILL',apply:()=>{skillRanks.frost++;frostRadius+=.8;}},
+  {id:'wintertempo',name:'Winter Tempo',desc:'Frost Nova cooldown -12%.',icon:'✧',family:'frost',rarity:'epic',rankLabel:'FROST SKILL',apply:()=>{skillRanks.frost++;frostCooldown=Math.max(3.2,frostCooldown*.88);}},
+  {id:'vitality',name:'Vitality Rune',desc:'+16 maximum Health and restore 16 Health.',icon:'♥',family:'arcane',rarity:'common',rankLabel:'ARCANE',apply:()=>{incrementUtility('vitality');maxHp+=16;hp=Math.min(maxHp,hp+16);}},
+  {id:'swift',name:'Windstep',desc:'+10% movement speed.',icon:'➤',family:'arcane',rarity:'rare',rankLabel:'ARCANE',apply:()=>{incrementUtility('swift');moveSpeed*=1.1;}},
+  {id:'magnet',name:'Soul Magnet',desc:'Collect mana shards from +1.5 units farther away.',icon:'◉',family:'arcane',rarity:'common',rankLabel:'ARCANE',apply:()=>{incrementUtility('magnet');magnetRadius+=1.5;}},
+  {id:'ward',name:'Runic Armor',desc:'Reduce contact damage taken by 8%.',icon:'◈',family:'arcane',rarity:'rare',rankLabel:'ARCANE',apply:()=>{incrementUtility('ward');damageReduction=Math.min(.48,damageReduction+.08);}},
+  {id:'focus',name:'Arcane Focus',desc:'+5% spell critical chance.',icon:'✧',family:'arcane',rarity:'epic',rankLabel:'ARCANE',apply:()=>{incrementUtility('focus');critChance=Math.min(.48,critChance+.05);}},
+  {id:'arcanesurge',name:'Arcane Surge',desc:'+8% damage to Fire, Storm, and Frost.',icon:'✧',family:'arcane',rarity:'epic',rankLabel:'ARCANE MASTERY',apply:()=>{fireDamage*=1.08;lightningDamage*=1.08;frostDamage*=1.08;}}
+ ];
+ const available=cards.filter(card=>{
+  if(card.family==='fire')return skillRanks.fire<5&&(card.id!=='twinflames'||projectileCount<5);
+  if(card.family==='storm')return skillRanks.storm<5&&(card.id!=='chainreaction'||lightningTargets<7);
+  if(card.family==='frost')return skillRanks.frost<5;
+  if(card.id==='arcanesurge')return true;
+  return (utilityRanks[card.id]||0)<3;
+ });
+ if(skillRanks.fire>=3&&!evolvedSkills.inferno)available.push({id:'inferno',name:'INFERNO CROWN',desc:'Evolve Fire: every Firebolt impact erupts in a burning area blast.',icon:'🔥',family:'fire',rarity:'legendary',rankLabel:'FIRE EVOLUTION',apply:()=>{evolvedSkills.inferno=true;fireDamage*=1.28;}});
+ if(skillRanks.storm>=3&&!evolvedSkills.tempest)available.push({id:'tempest',name:'TEMPEST CROWN',desc:'Evolve Storm: +2 lightning jumps and a devastating damage surge.',icon:'🌩',family:'storm',rarity:'legendary',rankLabel:'STORM EVOLUTION',apply:()=>{evolvedSkills.tempest=true;lightningTargets=Math.min(9,lightningTargets+2);lightningDamage*=1.32;}});
+ if(skillRanks.frost>=3&&!evolvedSkills.absoluteZero)available.push({id:'absolutezero',name:'ABSOLUTE ZERO',desc:'Evolve Frost: Nova freezes enemies in a wider, brutal ice field.',icon:'🧊',family:'frost',rarity:'legendary',rankLabel:'FROST EVOLUTION',apply:()=>{evolvedSkills.absoluteZero=true;frostRadius+=1.35;frostDamage*=1.2;}});
+ if(skillRanks.fire>=2&&skillRanks.frost>=2&&!evolvedSkills.steamConflux)available.push({id:'steamconflux',name:'STEAM CONFLUX',desc:'Combine Fire + Frost: Nova adds a second burning shockwave.',icon:'♨',family:'synergy',rarity:'epic',rankLabel:'ELEMENTAL SYNERGY',apply:()=>{evolvedSkills.steamConflux=true;frostDamage*=1.12;}});
+ if(skillRanks.fire>=2&&skillRanks.storm>=2&&!evolvedSkills.voltaicEmber)available.push({id:'voltaicember',name:'VOLTAIC EMBER',desc:'Combine Fire + Storm: Firebolt impacts arc lightning into nearby enemies.',icon:'⚡',family:'synergy',rarity:'epic',rankLabel:'ELEMENTAL SYNERGY',apply:()=>{evolvedSkills.voltaicEmber=true;lightningDamage*=1.12;}});
+ if(skillRanks.storm>=2&&skillRanks.frost>=2&&!evolvedSkills.frozenCircuit)available.push({id:'frozencircuit',name:'FROZEN CIRCUIT',desc:'Combine Storm + Frost: every lightning hit chills its target.',icon:'❄',family:'synergy',rarity:'epic',rankLabel:'ELEMENTAL SYNERGY',apply:()=>{evolvedSkills.frozenCircuit=true;lightningTargets=Math.min(9,lightningTargets+1);}});
+ return available;
 }
+function updateSkillBuild(){
+ $('buildFireRank').textContent='LV '+skillRanks.fire;
+ $('buildStormRank').textContent='LV '+skillRanks.storm;
+ $('buildFrostRank').textContent='LV '+skillRanks.frost;
+ $('fireSkillRank').textContent='RANK '+skillRanks.fire;
+ $('stormSkillRank').textContent='RANK '+skillRanks.storm;
+ $('frostSkillRank').textContent='RANK '+skillRanks.frost;
+ $('buildFireFill').style.width=Math.min(100,skillRanks.fire/3*100)+'%';
+ $('buildStormFill').style.width=Math.min(100,skillRanks.storm/3*100)+'%';
+ $('buildFrostFill').style.width=Math.min(100,skillRanks.frost/3*100)+'%';
+ $('buildEvolutions').textContent=[
+  evolvedSkills.inferno?'INFERNO':null,evolvedSkills.tempest?'TEMPEST':null,evolvedSkills.absoluteZero?'ABSOLUTE ZERO':null,
+  evolvedSkills.steamConflux?'STEAM CONFLUX':null,evolvedSkills.voltaicEmber?'VOLTAIC EMBER':null,evolvedSkills.frozenCircuit?'FROZEN CIRCUIT':null
+ ].filter(Boolean).join(' · ')||'CHOOSE ELEMENTS · DISCOVER SYNERGIES';
+}
+function chooseLevelUp() {
+ if(pendingLevelUps>0)pendingLevelUps--;
+ paused=true;$('levelup').classList.remove('hidden');
+ const wrap=$('upgrades');wrap.innerHTML='';
+ updateSkillBuild();
+ const available=availableUpgrades();
+ const randomize=<T,>(items:T[])=>items.slice().sort(()=>Math.random()-.5);
+ const spellCards=randomize(available.filter(card=>card.family!=='arcane'));
+ const utilityCards=randomize(available.filter(card=>card.family==='arcane'));
+ const specialCards=randomize(available.filter(card=>card.rarity==='epic'||card.rarity==='legendary'));
+ const first:Upgrade|undefined=specialCards.length&&Math.random()<.62?specialCards[0]:spellCards[0]||utilityCards[0];
+ const pool:Upgrade[]=[];
+ if(first)pool.push(first);
+ for(const card of randomize(available.filter(card=>card!==first))){
+  if(pool.length>=3)break;
+  pool.push(card);
+ }
+ pool.forEach((up,index)=>{
+  const button=document.createElement('button');
+  button.className='upgrade upgrade-card rarity-'+up.rarity+' family-'+up.family;
+  const rankText=up.family==='fire'?'FIRE · LV '+skillRanks.fire:
+    up.family==='storm'?'STORM · LV '+skillRanks.storm:
+    up.family==='frost'?'FROST · LV '+skillRanks.frost:up.rankLabel;
+  button.innerHTML='<span class="card-rarity">'+up.rarity.toUpperCase()+' · '+rankText+'</span><span class="upgrade-icon">'+up.icon+'</span><strong>'+up.name+'</strong><small>'+up.desc+'</small><em>CHOOSE CARD '+(index+1)+'</em>';
+  button.addEventListener('click',()=>{
+   up.apply();updateSkillBuild();showToast(up.name);updateHUD();
+   if(pendingLevelUps>0)chooseLevelUp();
+   else{$('levelup').classList.add('hidden');paused=false;}
+  });
+  wrap.append(button);
+ });
+}
+
 function gainExperience(value:number) {
   xp+=value;
   let levelsGained=0;
@@ -733,7 +813,10 @@ function updateHUD() {
   $('kills').textContent=String(kills);$('runGold').textContent=String(runGold);
   $('goldBank').textContent=String(goldBank);
   $('fireCooldown').textContent='✹ '+Math.max(0,fireRate-fireTimer).toFixed(1)+'s';
-  $('lightningCooldown').textContent='ϟ '+Math.max(0,5.8-lightningTimer).toFixed(1)+'s';
+  $('lightningCooldown').textContent='ϟ '+Math.max(0,lightningCooldown-lightningTimer).toFixed(1)+'s';
+  $('fireSkillRank').textContent='RANK '+skillRanks.fire;
+  $('stormSkillRank').textContent='RANK '+skillRanks.storm;
+  $('frostSkillRank').textContent='RANK '+skillRanks.frost;
   $('frostCooldown').textContent='❄ '+Math.max(0,frostCooldown-frostTimer).toFixed(1)+'s';
   if(boss&&boss.alive){
     $('bossHud').classList.remove('hidden');
@@ -749,9 +832,10 @@ function clearRunObjects() {
 }
 function resetRun() {
   clearRunObjects();autoMoveTargetOrb=null;autoMoveVector.set(1,0,0);player.position.set(0,0,0);camera.setTarget(Vector3.Zero());if(activeHeroModel){activeHeroModel.animationGroups.forEach(group=>group.stop());activeHeroModel.actionPlaying=false;activeHeroModel.currentAnimation='';activeHeroModel.actionToken++;}heroIsMoving=false;playHeroLocomotion();
+  skillRanks={fire:0,storm:0,frost:0};utilityRanks={};evolvedSkills={inferno:false,tempest:false,absoluteZero:false,steamConflux:false,voltaicEmber:false,frozenCircuit:false};
   elapsed=0;maxHp=100+metaLevels.vitality*12;hp=maxHp;level=1;xp=0;xpNeed=7;kills=0;runGold=0;pendingLevelUps=0;
   moveSpeed=6.2;fireDamage=(selectedHero.id==='ignis'?15:12)*(1+metaLevels.power*.075);fireRate=Math.max(.55,1.05-metaLevels.haste*.035);projectileCount=1;magnetRadius=5.5;
-  frostDamage=(selectedHero.id==='frost'?20:15)*(1+metaLevels.power*.075);frostCooldown=8.5;frostRadius=5.5;lightningDamage=13*(1+metaLevels.power*.075);lightningTargets=3;
+  frostDamage=(selectedHero.id==='frost'?20:15)*(1+metaLevels.power*.075);frostCooldown=8.5;frostRadius=5.5;lightningDamage=13*(1+metaLevels.power*.075);lightningTargets=3;lightningCooldown=5.8;
   critChance=.08;damageReduction=0;
   fireTimer=0;frostTimer=3;lightningTimer=5;spawnTimer=0;eliteTimer=33;invulnerability=0;
   bossSpawned=false;boss=null;bossPhase=0;bossAttackTimer=7;bossTelegraphTimer=0;bossAttackPosition=null;bossSummonTimer=10;currentWave=0;noctisHealCounter=0;paused=false;running=true;
@@ -759,7 +843,7 @@ function resetRun() {
   $('hud').classList.remove('hidden');$('stats').classList.remove('hidden');$('joystick').classList.remove('hidden');$('abilityBar').classList.remove('hidden');$('autoMoveButton').classList.remove('hidden');$('objective').classList.remove('hidden');$('bossHud').classList.add('hidden');
   updateAutoMoveButton();
   $('objective').textContent='THE CURSED FOREST · WAVE 1';
-  updateHUD();
+  updateHUD();updateSkillBuild();
 }
 function endRun(won:boolean) {
   if(!running)return;
@@ -876,8 +960,8 @@ engine.runRenderLoop(()=>{
       bossSpawned=true;boss=makeEnemy('boss');$('objective').textContent='DEFEAT THE RIFT TITAN';showToast('THE RIFT TITAN AWAKENS');
     }
     if(boss&&boss.alive){
-      if(bossPhase===0&&boss.hp<=boss.maxHp*.55){bossPhase=1;boss.speed*=1.22;bossAttackTimer=2;showToast('RIFT TITAN · PHASE II');}
-      if(bossPhase===1&&boss.hp<=boss.maxHp*.25){bossPhase=2;boss.speed*=1.22;bossAttackTimer=1;showToast('RIFT TITAN · FINAL PHASE');}
+      if(bossPhase===0&&boss.hp<=boss.maxHp*.55){bossPhase=1;boss.speed*=1.22;boss.baseSpeed*=1.22;bossAttackTimer=2;showToast('RIFT TITAN · PHASE II');}
+      if(bossPhase===1&&boss.hp<=boss.maxHp*.25){bossPhase=2;boss.speed*=1.22;boss.baseSpeed*=1.22;bossAttackTimer=1;showToast('RIFT TITAN · FINAL PHASE');}
       bossAttackTimer-=dt;
       if(bossAttackTimer<=0&&bossTelegraphTimer<=0){
         bossAttackPosition=player.position.clone();bossTelegraphTimer=.95;
@@ -908,17 +992,21 @@ engine.runRenderLoop(()=>{
     if(fireTimer>=fireRate&&foes.length){
       fireTimer=0;const target=nearestEnemies(1)[0];if(target)shoot(target);
     }
-    if(lightningTimer>=5.8){lightningTimer=0;chainLightning();}
+    if(lightningTimer>=lightningCooldown){lightningTimer=0;chainLightning();}
     if(frostTimer>=frostCooldown){frostTimer=0;frostNova();}
 
     for(const foe of foes.slice()){
       if(!foe.alive)continue;
       foe.root.position.y=Math.sin(elapsed*(foe.kind==='wisp'?4.2:3)+foe.root.position.x)* (foe.kind==='wisp'?.16:.065);
       foe.hitCooldown=Math.max(0,foe.hitCooldown-dt);
+      foe.slowTime=Math.max(0,foe.slowTime-dt);
+      foe.stunTime=Math.max(0,foe.stunTime-dt);
+      if(foe.slowTime<=0&&foe.slowFactor!==1){foe.slowFactor=1;foe.speed=foe.baseSpeed;}
       const delta=player.position.subtract(foe.root.position);delta.y=0;
       const distance=delta.length();
-      if(distance>1.45){delta.normalize();foe.root.position.addInPlace(delta.scale(foe.speed*dt));foe.root.rotation.y=Math.atan2(-delta.x,-delta.z);}
-      else if(foe.hitCooldown<=0&&invulnerability<=0){
+      if(distance>1.45){
+        if(foe.stunTime<=0){delta.normalize();foe.root.position.addInPlace(delta.scale(foe.speed*dt));foe.root.rotation.y=Math.atan2(-delta.x,-delta.z);}
+      }else if(foe.hitCooldown<=0&&invulnerability<=0){
         hp-=Math.max(3,foe.touch*(1-damageReduction));foe.hitCooldown=.9;invulnerability=.68;
         burst(player.position.add(new Vector3(0,1,0)),eyeMat,5);
         if(hp<=0){hp=0;updateHUD();endRun(false);break;}
@@ -930,8 +1018,27 @@ engine.runRenderLoop(()=>{
       const destination=p.target.root.position.add(new Vector3(0,.65,0));
       const direction=destination.subtract(p.mesh.position);
       if(direction.length()<.58){
-        p.target.hp-=p.damage;burst(destination,fireMat,3);p.mesh.dispose();projectiles.splice(i,1);
-        if(p.target.hp<=0)killEnemy(p.target);
+        const hitTarget=p.target;
+        hitTarget.hp-=p.damage;burst(destination,fireMat,3);p.mesh.dispose();projectiles.splice(i,1);
+        if(evolvedSkills.inferno){
+          makeRing(destination,4.2,fireMat);
+          foes.slice().forEach(other=>{
+            if(other!==hitTarget&&Vector3.Distance(other.root.position,destination)<2.8){
+              other.hp-=p.damage*.42;burst(other.root.position.add(new Vector3(0,.65,0)),fireMat,2);
+              if(other.hp<=0)killEnemy(other);
+            }
+          });
+        }
+        if(evolvedSkills.voltaicEmber){
+          const chained=foes.filter(other=>other!==hitTarget&&other.alive&&Vector3.DistanceSquared(other.root.position,destination)<5.2*5.2)
+            .sort((a,b)=>Vector3.DistanceSquared(a.root.position,destination)-Vector3.DistanceSquared(b.root.position,destination))[0];
+          if(chained){
+            makeLightningArc(destination,chained.root.position.add(new Vector3(0,.65,0)),new Color3(1,.58,.22));
+            chained.hp-=lightningDamage*.58;burst(chained.root.position.add(new Vector3(0,.65,0)),fireMat,3);
+            if(chained.hp<=0)killEnemy(chained);
+          }
+        }
+        if(hitTarget.hp<=0)killEnemy(hitTarget);
       }else p.mesh.position.addInPlace(direction.normalize().scale(p.speed*dt));
     }
     for(let i=orbs.length-1;i>=0;i--){
@@ -958,7 +1065,7 @@ engine.runRenderLoop(()=>{
 window.addEventListener('resize',()=>engine.resize());
 (window as Window & { __RIFTBOUND_BOOTED__?: boolean }).__RIFTBOUND_BOOTED__ = true;
 
-const BUILD_VERSION='0.8.2';
+const BUILD_VERSION='0.9.0';
 type SettingsOrigin='menu'|'pause';
 let settingsOrigin:SettingsOrigin='menu';
 let updateAvailable=false;

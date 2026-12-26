@@ -152,3 +152,46 @@ h1{font:clamp(42px,8vw,60px)/.95 Marcellus,serif;letter-spacing:.04em;margin:8px
  .auto-move-button .auto-move-label{font-size:7px;letter-spacing:.08em}
  .auto-move-button strong{font-size:7px;padding:2px 6px}
 }
+
+/* RIFTBOUND 0.9.0 — elemental spell-build draft */
+.ability small{display:block;margin-top:3px;color:#aab8b8;font-size:7px;letter-spacing:.14em;font-weight:900}
+.skill-draft-panel{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+.skill-build{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 7px}
+.skill-track{position:relative;min-width:0;padding:9px 10px 11px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff08;text-align:left}
+.skill-track span{display:block;font-size:8px;font-weight:900;letter-spacing:.13em;color:#d4d9d4}
+.skill-track strong{display:block;margin-top:5px;font:16px Marcellus,serif;color:#fff4db}
+.skill-track i{display:block;height:4px;margin-top:8px;border-radius:8px;background:#ffffff1a;overflow:hidden}
+.skill-track i b{display:block;width:0;height:100%;border-radius:8px;transition:width .2s}
+.skill-track.fire{border-color:#e98a4a55}.skill-track.fire i b{background:linear-gradient(90deg,#d94e30,#ffbf65)}
+.skill-track.storm{border-color:#75b9ed55}.skill-track.storm i b{background:linear-gradient(90deg,#438fe4,#b9e8ff)}
+.skill-track.frost{border-color:#82d8e855}.skill-track.frost i b{background:linear-gradient(90deg,#39a9c5,#c6f7ff)}
+.build-evolutions{min-height:17px;margin:4px 0 10px;color:#c5b283;font-size:7px;font-weight:900;letter-spacing:.12em;text-align:center}
+#upgrades .upgrade-card .card-rarity{display:flex;align-items:center;gap:5px}
+#upgrades .upgrade-card .card-rarity::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 9px currentColor}
+#upgrades .family-fire{border-color:#e88a4b99!important;background:linear-gradient(155deg,#63351f,#241b20)!important}
+#upgrades .family-fire .upgrade-icon{color:#ffb36b;border-color:#f59b4f66;background:radial-gradient(circle,#f59b4f4d,#f59b4f08)}
+#upgrades .family-storm{border-color:#79bdf0a0!important;background:linear-gradient(155deg,#26466d,#172334)!important}
+#upgrades .family-storm .upgrade-icon{color:#a7dcff;border-color:#79bdf066;background:radial-gradient(circle,#79bdf044,#79bdf008)}
+#upgrades .family-frost{border-color:#83d9e8a0!important;background:linear-gradient(155deg,#205663,#142c38)!important}
+#upgrades .family-frost .upgrade-icon{color:#bdf8ff;border-color:#83d9e866;background:radial-gradient(circle,#83d9e844,#83d9e808)}
+#upgrades .family-arcane{border-color:#c3a97866!important}
+#upgrades .family-synergy{border-color:#d4a0f0!important;background:linear-gradient(155deg,#583568,#241a36)!important;box-shadow:0 0 22px #bb7fe52b,inset 0 1px 0 #ffffff22!important}
+#upgrades .rarity-legendary{border-color:#f0cb70!important;background:linear-gradient(155deg,#66491f,#302117)!important;box-shadow:0 0 26px #e6b64d40,inset 0 1px 0 #fff4d033!important}
+#upgrades .rarity-legendary .card-rarity{color:#ffe49a}
+#upgrades .rarity-legendary .upgrade-icon{color:#ffe49a;background:radial-gradient(circle,#ffd66b66,#eab94e0b);border-color:#f5d47d}
+#upgrades .rarity-epic .card-rarity{color:#e8c1ff}
+@media(max-width:620px){
+ .skill-draft-panel{padding:16px 13px}
+ .skill-draft-panel h2{margin:8px 0}
+ .skill-draft-panel>p{font-size:10px;line-height:1.35;margin-bottom:8px}
+ .skill-build{gap:5px;margin:8px 0 4px}
+ .skill-track{padding:6px 7px 8px;border-radius:9px}
+ .skill-track span{font-size:7px;letter-spacing:.08em}
+ .skill-track strong{font-size:14px;margin-top:3px}
+ .skill-track i{margin-top:5px}
+ .build-evolutions{font-size:6px;margin:3px 0 7px}
+ #upgrades .upgrade-card{min-height:74px;padding:8px 10px}
+ #upgrades .upgrade-card .card-rarity{font-size:7px}
+ #upgrades .upgrade-card strong{font-size:15px}
+ #upgrades .upgrade-card small{font-size:9px;line-height:1.25}
+}
