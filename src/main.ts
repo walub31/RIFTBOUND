@@ -1,5 +1,5 @@
 import {
-  AnimationGroup, ArcRotateCamera, Color3, Color4, DirectionalLight, DynamicTexture, Engine, GlowLayer, HemisphericLight, PointLight,
+  AnimationGroup, AnimationGroupMask, ArcRotateCamera, Color3, Color4, DirectionalLight, DynamicTexture, Engine, GlowLayer, HemisphericLight, PointLight,
   Mesh, MeshBuilder, Scene, SceneLoader, StandardMaterial, TransformNode, Vector3
 } from '@babylonjs/core';
 import '@babylonjs/loaders/glTF';
@@ -316,38 +316,60 @@ function updateHeroElementFx(time:number){
     mesh.rotation.set(time*.35+index,time*.62+index*.8,time*.48);
   });
 }
-function playHeroLocomotion(){
-  const loaded=activeHeroModel;
-  if(!loaded)return;
-  if(loaded.actionPlaying){
-    if(!heroIsMoving)return;
-    loaded.actionToken++;
-    loaded.actionPlaying=false;
+const lowerBodyJointNames=["hips","upperleg.l","lowerleg.l","foot.l","toes.l","upperleg.r","lowerleg.r","foot.r","toes.r","kneeIK.l","control-toe-roll.l","control-heel-roll.l","control-foot-roll.l","heelIK.l","IK-foot.l","IK-toe.l","kneeIK.r","control-toe-roll.r","control-heel-roll.r","control-foot-roll.r","heelIK.r","IK-foot.r","IK-toe.r"];
+const upperBodyJointNames=["spine","chest","upperarm.l","lowerarm.l","wrist.l","hand.l","handslot.l","upperarm.r","lowerarm.r","wrist.r","hand.r","handslot.r","head","elbowIK.l","handIK.l","elbowIK.r","handIK.r"];
+const attackAnimationNames=new Set(['Spellcast_Shoot','Spellcast_Raise']);
+function configureHeroAnimationLayers(groups:AnimationGroup[]){
+ const lowerMask=new AnimationGroupMask(lowerBodyJointNames);
+ const upperMask=new AnimationGroupMask(upperBodyJointNames);
+ for(const group of groups){
+  group.enableBlending=true;
+  group.blendingSpeed=.16;
+  if(group.name==='Running_A'||group.name==='Idle'){
+   group.mask=lowerMask;
+   const lowerTargets=group.targetedAnimations.filter(item=>lowerMask.retainsTarget((item.target as {name?:string}).name||''));
+   if(lowerTargets.length<10)throw new Error('The imported '+group.name+' clip is missing lower-body rig targets.');
+  }else if(attackAnimationNames.has(group.name)){
+   group.mask=upperMask;
+   const upperTargets=group.targetedAnimations.filter(item=>upperMask.retainsTarget((item.target as {name?:string}).name||''));
+   if(upperTargets.length<8)throw new Error('The imported '+group.name+' clip is missing upper-body rig targets.');
   }
-  const name=heroIsMoving?'Running_A':'Idle';
-  if(loaded.currentAnimation===name)return;
-  const selected=loaded.animationGroups.find(group=>group.name===name);
-  if(!selected)return;
-  loaded.animationGroups.forEach(group=>group.stop());
-  selected.start(true,1,selected.from,selected.to);
-  loaded.currentAnimation=name;
+ }
 }
-function playHeroAction(name:string){
-  const loaded=activeHeroModel;
-  if(!loaded||loaded.actionPlaying||heroIsMoving)return;
-  const selected=loaded.animationGroups.find(group=>group.name===name);
-  if(!selected){playHeroLocomotion();return;}
-  loaded.animationGroups.forEach(group=>group.stop());
-  const token=++loaded.actionToken;
-  loaded.actionPlaying=true;
-  loaded.currentAnimation=name;
-  selected.onAnimationGroupEndObservable.addOnce(()=>{
-    if(loaded.actionToken!==token||activeHeroModel!==loaded)return;
-    loaded.actionPlaying=false;
-    loaded.currentAnimation='';
-    playHeroLocomotion();
-  });
-  selected.start(false,1,selected.from,selected.to);
+function playHeroLocomotion(){
+ const loaded=activeHeroModel;
+ if(!loaded)return;
+ const name=heroIsMoving?'Running_A':'Idle';
+ const selected=loaded.animationGroups.find(group=>group.name===name);
+ if(!selected)return;
+ if(loaded.currentAnimation===name&&selected.isPlaying)return;
+ loaded.animationGroups
+  .filter(group=>group.name==='Running_A'||group.name==='Idle')
+  .forEach(group=>{if(group!==selected)group.stop();});
+ selected.start(true,heroIsMoving?1.08:1,selected.from,selected.to);
+ loaded.currentAnimation=name;
+}
+function playHeroAction(name:string,fullBody=false){
+ const loaded=activeHeroModel;
+ if(!loaded||(!fullBody&&loaded.actionPlaying))return;
+ const selected=loaded.animationGroups.find(group=>group.name===name);
+ if(!selected){if(!fullBody)playHeroLocomotion();return;}
+ const token=++loaded.actionToken;
+ if(fullBody){
+  loaded.animationGroups.forEach(group=>{if(group!==selected)group.stop();});
+  loaded.currentAnimation='';
+ }else{
+  loaded.animationGroups
+   .filter(group=>attackAnimationNames.has(group.name)&&group!==selected)
+   .forEach(group=>group.stop());
+ }
+ loaded.actionPlaying=true;
+ selected.onAnimationGroupEndObservable.addOnce(()=>{
+  if(loaded.actionToken!==token||activeHeroModel!==loaded)return;
+  loaded.actionPlaying=false;
+  if(fullBody)return;
+ });
+ selected.start(false,1,selected.from,selected.to);
 }
 async function buildPlayer():Promise<void>{
   const requestedHero=selectedHero.id;
@@ -368,6 +390,7 @@ async function buildPlayer():Promise<void>{
         else mesh.setEnabled(true);
       });
       imported.animationGroups.forEach(group=>group.stop());
+      configureHeroAnimationLayers(imported.animationGroups);
       root.parent=player;
       root.scaling.setAll(1.45);
       root.position.set(0,0,0);
@@ -723,7 +746,7 @@ function resetRun() {
 function endRun(won:boolean) {
   if(!running)return;
   running=false;paused=true;
-  playHeroAction(won?'Cheer':'Death_A');
+  playHeroAction(won?'Cheer':'Death_A',true);
   $('hud').classList.add('hidden');$('stats').classList.add('hidden');$('joystick').classList.add('hidden');$('abilityBar').classList.add('hidden');$('autoMoveButton').classList.add('hidden');$('objective').classList.add('hidden');$('bossHud').classList.add('hidden');
   goldBank+=runGold;safeSet('riftbound-gold',String(goldBank));
   $('goldMenu').textContent=String(goldBank);$('bestMenu').textContent=String(Math.max(killBest,kills));updateShopUI();
@@ -917,7 +940,7 @@ engine.runRenderLoop(()=>{
 window.addEventListener('resize',()=>engine.resize());
 (window as Window & { __RIFTBOUND_BOOTED__?: boolean }).__RIFTBOUND_BOOTED__ = true;
 
-const BUILD_VERSION='0.8.0';
+const BUILD_VERSION='0.8.1';
 type SettingsOrigin='menu'|'pause';
 let settingsOrigin:SettingsOrigin='menu';
 let updateAvailable=false;

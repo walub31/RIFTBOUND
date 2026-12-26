@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.8.1] – 2026-12-26
+- Fixed the attack/movement animation conflict with real skeleton-layer masks rather than suppressing spell animations while moving.
+- Idle and Running_A clips now animate the lower-body rig only; Spellcast_Shoot and Spellcast_Raise animate the upper-body rig only.
+- Both animation layers can play simultaneously, so legs keep running while the mage aims and casts.
+- Added blended animation transitions and a slightly faster run-cycle playback for the actual movement speed.
+- Kept victory and defeat animations full-body and mutually exclusive with locomotion.
+- Added import-time validation that the expected upper- and lower-body animation targets exist in each GLB.
+- Preserved AUTO MOVE, combat, map assets, upgrades, progression, existing saves, and both PWA entry paths.
+- Aligned app, package, manifest, and service-worker versions to 0.8.1.
+
 ## [0.8.0] – 2026-12-26
 - Added a persistent AUTO MOVE toggle to the in-game HUD. When enabled, the mage automatically seeks nearby experience crystals, patrols when none are nearby, and steers away from approaching enemies and the arena boundary.
 - Manual joystick and keyboard input temporarily override AUTO MOVE without switching the mode off.

@@ -1,6 +1,6 @@
 # RIFTBOUND — Spell Survivors
 
-**Version: 0.8.0**
+**Version: 0.8.1**
 
 A single-map, stylized 3D survivors game for browser and PWA. The Cursed Forest is now a much larger playable realm with several distinct landmarks.
 
@@ -16,7 +16,8 @@ RIFTBOUND uses an original, colorful storybook-fantasy direction: oversized read
 - Distinct landmarks: Crystal Grove, Ruined Observatory, Moonwell, and the Ancient Rift Gate.
 - Camera-relative mobile joystick and keyboard controls.
 - Optional AUTO MOVE mode that steers toward nearby experience crystals while avoiding nearby enemies; manual joystick or keyboard input can override it at any time.
-- Rigged character locomotion continues while automatic projectile attacks and spells execute.
+- Rigged character locomotion and upper-body spellcasting are layered on separate skeleton masks, allowing leg movement to continue during fire, lightning, and frost attacks.
+- Attack clips are filtered to upper-body joints; Idle and Running_A are filtered to lower-body joints.
 - Procedural forest arena, stylized mage and enemy models, glowing spell effects, and card-based level-ups.
 - Persistent Runegold shop, enemy waves, and a multi-phase boss battle.
 - English-only game interface, menus, upgrade cards, notifications, and settings.
