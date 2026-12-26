@@ -34,13 +34,13 @@ const scene = new Scene(engine);
 scene.clearColor = new Color4(.035,.065,.067,1);
 scene.fogMode = Scene.FOGMODE_EXP;
 scene.fogColor = new Color3(.055,.105,.09);
-scene.fogDensity = .0046;
-const camera = new ArcRotateCamera('camera', -Math.PI/2, .92, 36, Vector3.Zero(), scene);
-camera.lowerRadiusLimit = 33;camera.upperRadiusLimit = 41;
+scene.fogDensity = .0038;
+const camera = new ArcRotateCamera('camera', -Math.PI/2, .92, 32, Vector3.Zero(), scene);
+camera.lowerRadiusLimit = 29;camera.upperRadiusLimit = 37;
 camera.inputs.clear();
 const ambient = new HemisphericLight('forest-ambient', new Vector3(0,1,0), scene);
-ambient.intensity=1.12;ambient.diffuse=new Color3(.88,.94,1);ambient.groundColor=new Color3(.23,.25,.29);
-const moon = new DirectionalLight('storybook key light',new Vector3(-.4,-1,.3),scene);moon.position.set(12,24,-9);moon.intensity=1.45;moon.diffuse=new Color3(1,.91,.77);
+ambient.intensity=1.2;ambient.diffuse=new Color3(.94,.97,1);ambient.groundColor=new Color3(.27,.31,.29);
+const moon = new DirectionalLight('storybook key light',new Vector3(-.4,-1,.3),scene);moon.position.set(12,24,-9);moon.intensity=1.62;moon.diffuse=new Color3(1,.94,.82);
 const fillLight = new DirectionalLight('soft forest fill',new Vector3(.5,-.7,-.4),scene);fillLight.intensity=.38;fillLight.diffuse=new Color3(.55,.72,1);
 const altarLight = new PointLight('rift altar glow',new Vector3(0,4,31),scene);altarLight.diffuse=new Color3(.38,1,.76);altarLight.intensity=2.1;altarLight.range=28;
 const spellGlow=new GlowLayer('spell glow',scene,{blurKernelSize:28});spellGlow.intensity=.94;
@@ -54,7 +54,7 @@ function material(name: string, color: Color3, emissive = Color3.Black(), alpha 
   m.specularPower = 56;
   return m;
 }
-const groundMat=material('storybook moss',new Color3(.47,.56,.37));
+const groundMat=material('storybook moss',new Color3(.5,.59,.39));
 const barkMat=material('warm storybook bark',new Color3(.29,.19,.12));
 const leafMat=material('emerald canopy',new Color3(.09,.25,.17));
 const leafLightMat=material('jade canopy',new Color3(.17,.39,.25));
@@ -84,7 +84,19 @@ const ctx=groundTexture.getContext() as unknown as CanvasRenderingContext2D,grad
 grad.addColorStop(0,'#91aa68');grad.addColorStop(.28,'#78985a');grad.addColorStop(.62,'#587b4d');grad.addColorStop(1,'#36584a');
 ctx.fillStyle=grad;ctx.fillRect(0,0,1024,1024);
 for(let i=0;i<3600;i++){const x=Math.random()*1024,y=Math.random()*1024,r=1+Math.random()*8;ctx.fillStyle=Math.random()>.5?'rgba(177,190,113,.14)':'rgba(9,24,18,.17)';ctx.beginPath();ctx.ellipse(x,y,r*1.7,r,Math.random()*Math.PI,0,Math.PI*2);ctx.fill();}
-for(let i=0;i<1200;i++){const x=Math.random()*1024,y=Math.random()*1024;ctx.strokeStyle=Math.random()>.5?'rgba(213,205,136,.12)':'rgba(17,45,31,.14)';ctx.lineWidth=1+Math.random()*2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+2+Math.random()*9,y-3-Math.random()*8);ctx.stroke();}
+for(let i=0;i<1200;i++){const x=Math.random()*1024,y=Math.random()*1024;ctx.strokeStyle=Math.random()>.5?'rgba(213,205,136,.17)':'rgba(17,45,31,.16)';ctx.lineWidth=1+Math.random()*2.2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+2+Math.random()*11,y-3-Math.random()*10);ctx.stroke();}
+for(let i=0;i<58;i++){
+ const x=Math.random()*1024,y=Math.random()*1024,r=22+Math.random()*90;
+ const patch=ctx.createRadialGradient(x,y,1,x,y,r);
+ const tone=i%4;
+ patch.addColorStop(0,tone===0?'rgba(183,204,115,.2)':tone===1?'rgba(77,131,76,.17)':tone===2?'rgba(173,135,86,.12)':'rgba(104,156,104,.14)');
+ patch.addColorStop(1,'rgba(70,110,66,0)');
+ ctx.fillStyle=patch;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+}
+ctx.strokeStyle='rgba(200,158,103,.22)';ctx.lineWidth=54;ctx.lineCap='round';
+ctx.beginPath();ctx.moveTo(500,520);ctx.bezierCurveTo(340,470,250,560,60,650);ctx.stroke();
+ctx.beginPath();ctx.moveTo(510,525);ctx.bezierCurveTo(670,460,760,350,930,270);ctx.stroke();
+ctx.beginPath();ctx.moveTo(510,525);ctx.bezierCurveTo(460,700,600,830,670,1040);ctx.stroke();
 ctx.strokeStyle='rgba(180,151,105,.34)';ctx.lineWidth=92;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(500,1040);ctx.bezierCurveTo(435,800,600,710,510,520);ctx.bezierCurveTo(420,340,585,240,540,-30);ctx.stroke();
 groundTexture.update(false);groundMat.diffuseTexture=groundTexture;groundMat.diffuseColor=Color3.White();groundMat.specularColor=new Color3(.045,.06,.035);
 const floor=MeshBuilder.CreateGround('cursed-forest',{width:120,height:120,subdivisions:3},scene);floor.material=groundMat;
@@ -102,21 +114,17 @@ function createTree(x:number,z:number,scale:number,variant:number){
  }
  const knot=MeshBuilder.CreateSphere('glowing tree knot',{diameter:.32,segments:7},scene);knot.parent=tree;knot.position.set(0,2.18,-.53);knot.material=variant===2?violetMat:flowerMat;
 }
-for(let i=0;i<42;i++){const a=i*2.399+(Math.random()-.5)*.16,r=49+Math.random()*5.5;createTree(Math.cos(a)*r,Math.sin(a)*r,1.02+Math.random()*.52,i%3);}
-for(let i=0;i<12;i++){const a=i*2.399+.35,r=29+Math.random()*9;createTree(Math.cos(a)*r,Math.sin(a)*r,.68+Math.random()*.36,(i+1)%3);}
+for(let i=0;i<28;i++){const a=i*2.399+(Math.random()-.5)*.16,r=49+Math.random()*5.5;createTree(Math.cos(a)*r,Math.sin(a)*r,1.02+Math.random()*.52,i%3);}
+for(let i=0;i<7;i++){const a=i*2.399+.35,r=36+Math.random()*5;createTree(Math.cos(a)*r,Math.sin(a)*r,.7+Math.random()*.3,(i+1)%3);}
 function createFern(x:number,z:number,scale=1){const fern=new TransformNode('fern cluster',scene);fern.position.set(x,.04,z);fern.scaling.setAll(scale);for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const leaf=MeshBuilder.CreateCylinder('fern frond',{height:1.48,diameterTop:.015,diameterBottom:.24,tessellation:5},scene);leaf.parent=fern;leaf.position.set(Math.cos(a)*.46,.46,Math.sin(a)*.46);leaf.rotation.z=-Math.cos(a)*.7;leaf.rotation.x=Math.sin(a)*.7;leaf.material=fernMat;}}
-for(let i=0;i<24;i++){const a=i*2.4+.2,r=19+Math.random()*23;createFern(Math.cos(a)*r,Math.sin(a)*r,.72+Math.random()*.62);}
-for(let i=0;i<32;i++){
+for(let i=0;i<14;i++){const a=i*2.4+.2,r=20+Math.random()*20;createFern(Math.cos(a)*r,Math.sin(a)*r,.72+Math.random()*.62);}
+for(let i=0;i<20;i++){
  const a=i*2.1+.4,r=17+Math.random()*25,x=Math.cos(a)*r,z=Math.sin(a)*r;
  const rock=MeshBuilder.CreatePolyhedron('scattered moss boulder',{type:1,size:.72+Math.random()*.95},scene);
  rock.position.set(x,.34,z);rock.scaling.set(1,.55+Math.random()*.35,.86);rock.rotation.set(Math.random()*.4,Math.random()*Math.PI,Math.random()*.3);rock.material=i%4===0?stoneLightMat:stoneMat;
  if(i%4===0){const stem=MeshBuilder.CreateCylinder('glow mushroom stem',{height:.5,diameter:.13},scene);stem.position.set(x+.82,.24,z+.4);stem.material=stoneLightMat;const cap=MeshBuilder.CreateSphere('glow mushroom cap',{diameter:.56,segments:8},scene);cap.position.set(x+.82,.51,z+.4);cap.scaling.y=.48;cap.material=violetMat;}
 }
-for(let i=0;i<22;i++){
- const a=i*Math.PI*2/22,r=7.1+(i%3)*.18;
- const stone=MeshBuilder.CreateBox('broken central circle stone',{width:.95+Math.random()*.45,height:.28,depth:.7},scene);
- stone.position.set(Math.cos(a)*r,.13,Math.sin(a)*r);stone.rotation.y=-a;stone.rotation.z=(Math.random()-.5)*.12;stone.material=i%4===0?stoneLightMat:stoneMat;
-}
+// The central rune-circle stones use the textured Forest Nature Pack rocks below.
 for(let i=0;i<10;i++){const a=i*Math.PI/5,r=5.1;const rune=MeshBuilder.CreateTorus('central ancient rune',{diameter:.9,thickness:.075,tessellation:16},scene);rune.position.set(Math.cos(a)*r,.12,Math.sin(a)*r);rune.rotation.x=Math.PI/2;rune.material=i%2===0?goldMat:flowerMat;}
 
 // Western landmark: a ring of oversized elemental crystals in a mossy glade.
@@ -153,6 +161,102 @@ for(const side of [-1,1]){const pillar=MeshBuilder.CreateCylinder('portal stone 
 const arenaEdge=MeshBuilder.CreateTorus('glade boundary',{diameter:ARENA_RADIUS*2+4,thickness:.22,tessellation:128},scene);arenaEdge.position.y=.08;arenaEdge.rotation.x=Math.PI/2;arenaEdge.material=stoneLightMat;
 
 const player = new TransformNode('spellbound mage', scene);
+type ForestModel = { source: Mesh; parent: TransformNode|null; placed: number };
+const forestModels=new Map<string,ForestModel>();
+const forestTreeNames=['Tree_1_A_Color1','Tree_2_A_Color1','Tree_3_A_Color1','Tree_5_A_Color1'];
+const forestBushNames=['Bush_1_A_Color1','Bush_2_A_Color1','Bush_3_A_Color1'];
+const forestGrassNames=['Grass_1_A_Color1','Grass_2_A_Color1'];
+const forestRockNames=['Rock_1_A_Color1','Rock_2_A_Color1','Rock_3_A_Color1','Rock_4_A_Color1'];
+
+async function getForestModel(name:string):Promise<ForestModel>{
+ const cached=forestModels.get(name);if(cached)return cached;
+ const imported=await SceneLoader.ImportMeshAsync('', './models/forest/', name+'.gltf', scene);
+ const source=imported.meshes.find((mesh):mesh is Mesh=>mesh instanceof Mesh&&!!mesh.geometry);
+ if(!source)throw new Error('Forest GLTF has no renderable mesh: '+name);
+ source.isPickable=false;
+ if(source.material)source.material.backFaceCulling=false;
+ if(source.material instanceof StandardMaterial){
+   source.material.backFaceCulling=false;
+   source.material.specularColor=new Color3(.08,.1,.07);
+   source.material.specularPower=24;
+ }
+ const model:ForestModel={source,parent:source.parent instanceof TransformNode?source.parent:null,placed:0};
+ forestModels.set(name,model);
+ return model;
+}
+function placeForestModel(model:ForestModel,name:string,x:number,z:number,scale:number,rotation:number){
+ const mesh=model.placed===0?model.source:model.source.createInstance(name);
+ model.placed++;
+ if(model.parent)mesh.parent=model.parent;
+ mesh.name=name;mesh.position.set(x,0,z);mesh.scaling.setAll(scale);mesh.rotation.set(0,rotation,0);
+ mesh.isPickable=false;mesh.receiveShadows=true;
+ return mesh;
+}
+function isLandmarkClear(x:number,z:number,padding:number){
+ const landmarks=[
+  {x:0,z:0,r:10.5},{x:-29,z:5,r:9.5},{x:29,z:5,r:9.5},
+  {x:0,z:-32,r:8.5},{x:0,z:32,r:10.5}
+ ];
+ return landmarks.every(point=>Math.hypot(x-point.x,z-point.z)>point.r+padding);
+}
+function randomForestPoint(minRadius:number,maxRadius:number,clearance=0){
+ for(let attempt=0;attempt<120;attempt++){
+  const angle=Math.random()*Math.PI*2,radius=minRadius+Math.random()*(maxRadius-minRadius);
+  const x=Math.cos(angle)*radius,z=Math.sin(angle)*radius;
+  if(isLandmarkClear(x,z,clearance))return {x,z};
+ }
+ const angle=Math.random()*Math.PI*2,radius=maxRadius;
+ return {x:Math.cos(angle)*radius,z:Math.sin(angle)*radius};
+}
+async function buildForestDecorations(){
+ try{
+  const treeModels=await Promise.all(forestTreeNames.map(getForestModel));
+  const bushModels=await Promise.all(forestBushNames.map(getForestModel));
+  const grassModels=await Promise.all(forestGrassNames.map(getForestModel));
+  const rockModels=await Promise.all(forestRockNames.map(getForestModel));
+
+  // A layered natural treeline, with clear pockets around each landmark.
+  for(let i=0;i<54;i++){
+   const point=randomForestPoint(19,41,3.8);
+   const variant=i%treeModels.length;
+   placeForestModel(treeModels[variant],'forest canopy tree '+i,point.x,point.z,1.18+Math.random()*.72,Math.random()*Math.PI*2);
+  }
+  // Bushes gather around tree trunks and form colourful islands around paths.
+  for(let i=0;i<58;i++){
+   const point=randomForestPoint(12,40,1.8);
+   const variant=i%bushModels.length;
+   const scale=variant===0?4.6+Math.random()*1.8:variant===1?2.1+Math.random()*.9:1.55+Math.random()*.75;
+   placeForestModel(bushModels[variant],'forest bush '+i,point.x,point.z,scale,Math.random()*Math.PI*2);
+  }
+  // Tall grass is scattered in readable clumps instead of a uniform carpet.
+  for(let i=0;i<145;i++){
+   const point=randomForestPoint(8,41,.8);
+   const variant=i%grassModels.length;
+   const scale=variant===0?1.35+Math.random()*.95:.82+Math.random()*.62;
+   placeForestModel(grassModels[variant],'forest grass '+i,point.x,point.z,scale,Math.random()*Math.PI*2);
+  }
+  // Natural rocks also replace the old pale square stones in the central rune ring.
+  for(let i=0;i<48;i++){
+   const point=randomForestPoint(10,40,1.2);
+   const variant=i%rockModels.length;
+   const scale=variant===0?1.8+Math.random()*.75:variant===1?3.0+Math.random()*1.0:variant===2?1.25+Math.random()*.85:1.1+Math.random()*.75;
+   placeForestModel(rockModels[variant],'forest rock '+i,point.x,point.z,scale,Math.random()*Math.PI*2);
+  }
+  for(let i=0;i<22;i++){
+   const angle=i*Math.PI*2/22,radius=7.15+(i%3)*.16;
+   const point={x:Math.cos(angle)*radius,z:Math.sin(angle)*radius};
+   const model=rockModels[i%rockModels.length];
+   const scale=i%4===0?1.8:i%4===1?2.5:1.5;
+   placeForestModel(model,'ancient circle stone '+i,point.x,point.z,scale,angle+(Math.random()-.5)*.25);
+  }
+ }catch(error){
+  console.error('RIFTBOUND forest asset load failed:',error);
+  showToast('FOREST ASSETS ARE NOT AVAILABLE');
+ }
+}
+void buildForestDecorations();
+
+
 function outlineMesh(mesh:Mesh,width=1.25){
   mesh.enableEdgesRendering();
   mesh.edgesWidth=width;
@@ -214,7 +318,12 @@ function updateHeroElementFx(time:number){
 }
 function playHeroLocomotion(){
   const loaded=activeHeroModel;
-  if(!loaded||loaded.actionPlaying)return;
+  if(!loaded)return;
+  if(loaded.actionPlaying){
+    if(!heroIsMoving)return;
+    loaded.actionToken++;
+    loaded.actionPlaying=false;
+  }
   const name=heroIsMoving?'Running_A':'Idle';
   if(loaded.currentAnimation===name)return;
   const selected=loaded.animationGroups.find(group=>group.name===name);
@@ -225,7 +334,7 @@ function playHeroLocomotion(){
 }
 function playHeroAction(name:string){
   const loaded=activeHeroModel;
-  if(!loaded||loaded.actionPlaying)return;
+  if(!loaded||loaded.actionPlaying||heroIsMoving)return;
   const selected=loaded.animationGroups.find(group=>group.name===name);
   if(!selected){playHeroLocomotion();return;}
   loaded.animationGroups.forEach(group=>group.stop());
@@ -306,6 +415,8 @@ const foes: Foe[] = [];
 const projectiles: Projectile[] = [];
 const orbs: Orb[] = [];
 const effects: Effect[] = [];
+let autoMoveEnabled=safeGet('riftbound-auto-move','false')==='true';
+let autoMoveVector=new Vector3(1,0,0);
 type MetaKey='power'|'vitality'|'haste';
 type MetaLevels={power:number;vitality:number;haste:number};
 function loadMeta():MetaLevels {
@@ -349,6 +460,50 @@ joystick.addEventListener('pointerdown',e=>{e.preventDefault();pointerId=e.point
 joystick.addEventListener('pointermove',e=>{if(pointerId===e.pointerId)updateJoystick(e);});
 joystick.addEventListener('pointerup',stopJoystick);joystick.addEventListener('pointercancel',stopJoystick);joystick.addEventListener('lostpointercapture',stopJoystick);
 window.addEventListener('blur',stopJoystick);
+
+function getAutoMoveDirection(dt:number):Vector3{
+ const position=new Vector3(player.position.x,0,player.position.z);
+ let closestOrb:Orb|null=null,closestDistance=Infinity;
+ for(const orb of orbs){
+  const distance=Vector3.DistanceSquared(position,new Vector3(orb.mesh.position.x,0,orb.mesh.position.z));
+  if(distance<closestDistance){closestDistance=distance;closestOrb=orb;}
+ }
+ const desired=new Vector3();
+ if(closestOrb&&closestDistance<36*36){
+  const toOrb=new Vector3(closestOrb.mesh.position.x-position.x,0,closestOrb.mesh.position.z-position.z);
+  if(toOrb.lengthSquared()>1.4)desired.addInPlace(toOrb.normalize().scale(1.15));
+ }
+ const radius=position.length();
+ const radial=radius>1?position.clone().normalize():new Vector3(Math.cos(elapsed*.22),0,Math.sin(elapsed*.22));
+ const tangent=new Vector3(radial.z,0,-radial.x);
+ desired.addInPlace(tangent.scale(.32));
+ desired.addInPlace(radial.scale(-.14));
+ for(const foe of foes){
+  if(!foe.alive)continue;
+  const away=new Vector3(position.x-foe.root.position.x,0,position.z-foe.root.position.z);
+  const distance=away.length();
+  if(distance<9&&distance>.001){
+   const danger=(9-distance)/9;
+   desired.addInPlace(away.scale((1/distance)*danger*danger*5.2));
+  }
+ }
+ if(radius>34){
+  const inward=position.clone().scale(-1).normalize();
+  desired.addInPlace(inward.scale(Math.min(3,(radius-34)*.42)));
+ }
+ if(desired.lengthSquared()<.025)desired.addInPlace(tangent);
+ desired.normalize();
+ autoMoveVector=Vector3.Lerp(autoMoveVector,desired,Math.min(1,dt*3.8));
+ if(autoMoveVector.lengthSquared()<.01)autoMoveVector.copyFrom(desired);
+ return autoMoveVector.normalize();
+}
+function updateAutoMoveButton(){
+ const button=$<HTMLButtonElement>('autoMoveButton');
+ const state=$('autoMoveState');
+ button.classList.toggle('is-active',autoMoveEnabled);
+ button.setAttribute('aria-pressed',String(autoMoveEnabled));
+ state.textContent=autoMoveEnabled?'ON':'OFF';
+}
 
 function randomEnemyKind():EnemyKind {
   const r=Math.random();
@@ -560,7 +715,8 @@ function resetRun() {
   fireTimer=0;frostTimer=3;lightningTimer=5;spawnTimer=0;eliteTimer=33;invulnerability=0;
   bossSpawned=false;boss=null;bossPhase=0;bossAttackTimer=7;bossTelegraphTimer=0;bossAttackPosition=null;bossSummonTimer=10;currentWave=0;noctisHealCounter=0;paused=false;running=true;
   $('menu').classList.add('hidden');$('result').classList.add('hidden');$('pauseScreen').classList.add('hidden');$('levelup').classList.add('hidden');
-  $('hud').classList.remove('hidden');$('stats').classList.remove('hidden');$('joystick').classList.remove('hidden');$('abilityBar').classList.remove('hidden');$('objective').classList.remove('hidden');$('bossHud').classList.add('hidden');
+  $('hud').classList.remove('hidden');$('stats').classList.remove('hidden');$('joystick').classList.remove('hidden');$('abilityBar').classList.remove('hidden');$('autoMoveButton').classList.remove('hidden');$('objective').classList.remove('hidden');$('bossHud').classList.add('hidden');
+  updateAutoMoveButton();
   $('objective').textContent='THE CURSED FOREST · WAVE 1';
   updateHUD();
 }
@@ -568,7 +724,7 @@ function endRun(won:boolean) {
   if(!running)return;
   running=false;paused=true;
   playHeroAction(won?'Cheer':'Death_A');
-  $('hud').classList.add('hidden');$('stats').classList.add('hidden');$('joystick').classList.add('hidden');$('abilityBar').classList.add('hidden');$('objective').classList.add('hidden');$('bossHud').classList.add('hidden');
+  $('hud').classList.add('hidden');$('stats').classList.add('hidden');$('joystick').classList.add('hidden');$('abilityBar').classList.add('hidden');$('autoMoveButton').classList.add('hidden');$('objective').classList.add('hidden');$('bossHud').classList.add('hidden');
   goldBank+=runGold;safeSet('riftbound-gold',String(goldBank));
   $('goldMenu').textContent=String(goldBank);$('bestMenu').textContent=String(Math.max(killBest,kills));updateShopUI();
   killBest=Math.max(killBest,kills);bestTime=Math.max(bestTime,Math.floor(elapsed));
@@ -591,8 +747,14 @@ $('start').addEventListener('click',()=>{
 });
 $('again').addEventListener('click',resetRun);
 $('pause').addEventListener('click',togglePause);
+$('autoMoveButton').addEventListener('click',()=>{
+ autoMoveEnabled=!autoMoveEnabled;
+ safeSet('riftbound-auto-move',String(autoMoveEnabled));
+ updateAutoMoveButton();
+ showToast(autoMoveEnabled?'AUTO MOVE ENABLED':'AUTO MOVE DISABLED');
+});
 $('resume').addEventListener('click',()=>{paused=false;$('pauseScreen').classList.add('hidden');});
-$('quit').addEventListener('click',()=>{running=false;paused=false;heroIsMoving=false;playHeroLocomotion();$('pauseScreen').classList.add('hidden');$('hud').classList.add('hidden');$('stats').classList.add('hidden');$('joystick').classList.add('hidden');$('abilityBar').classList.add('hidden');$('objective').classList.add('hidden');$('menu').classList.remove('hidden');});
+$('quit').addEventListener('click',()=>{running=false;paused=false;heroIsMoving=false;playHeroLocomotion();$('pauseScreen').classList.add('hidden');$('hud').classList.add('hidden');$('stats').classList.add('hidden');$('joystick').classList.add('hidden');$('abilityBar').classList.add('hidden');$('autoMoveButton').classList.add('hidden');$('objective').classList.add('hidden');$('menu').classList.remove('hidden');});
 $('openSettings').addEventListener('click',()=>openSettings('menu'));
 $('pauseSettings').addEventListener('click',()=>openSettings('pause'));
 $('settingsBack').addEventListener('click',closeSettings);
@@ -650,7 +812,9 @@ engine.runRenderLoop(()=>{
     const vertical=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0)+joyZ;
     const screenRight=new Vector3(-Math.sin(camera.alpha),0,Math.cos(camera.alpha));
     const screenUp=new Vector3(-Math.cos(camera.alpha),0,-Math.sin(camera.alpha));
-    const move=screenRight.scale(horizontal).addInPlace(screenUp.scale(-vertical));if(move.length()>1)move.normalize();
+    let move=screenRight.scale(horizontal).addInPlace(screenUp.scale(-vertical));
+    if(move.lengthSquared()<.005&&autoMoveEnabled)move=getAutoMoveDirection(dt);
+    if(move.length()>1)move.normalize();
     player.position.addInPlace(move.scale(moveSpeed*dt));
     const radial=Math.hypot(player.position.x,player.position.z);
     if(radial>ARENA_RADIUS-1.2){const edge=player.position.normalize().scale(ARENA_RADIUS-1.2);player.position.x=edge.x;player.position.z=edge.z;}
@@ -753,7 +917,7 @@ engine.runRenderLoop(()=>{
 window.addEventListener('resize',()=>engine.resize());
 (window as Window & { __RIFTBOUND_BOOTED__?: boolean }).__RIFTBOUND_BOOTED__ = true;
 
-const BUILD_VERSION='0.7.0';
+const BUILD_VERSION='0.8.0';
 type SettingsOrigin='menu'|'pause';
 let settingsOrigin:SettingsOrigin='menu';
 let updateAvailable=false;

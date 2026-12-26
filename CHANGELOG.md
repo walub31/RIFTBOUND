@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.8.0] – 2026-12-26
+- Added a persistent AUTO MOVE toggle to the in-game HUD. When enabled, the mage automatically seeks nearby experience crystals, patrols when none are nearby, and steers away from approaching enemies and the arena boundary.
+- Manual joystick and keyboard input temporarily override AUTO MOVE without switching the mode off.
+- Fixed the movement/casting animation conflict: running can interrupt a cast animation, and automatic attacks no longer freeze the character's locomotion.
+- Added a richer forest asset layer using textured KayKit Forest Nature Pack tree, bush, grass, and rock models.
+- Added clustered vegetation, more natural rock silhouettes, and additional painted terrain variation and path detail.
+- Replaced the bright square stones around the central rune circle with irregular, darker rock forms.
+- Pulled the camera closer and increased key and ambient lighting for a more readable mobile play view.
+- Added a pinned CC0 asset-sync script with Git blob SHA verification and service-worker caching for glTF, geometry buffers, and textures.
+- Aligned package, visible app, service worker, and PWA manifest version to 0.8.0.
+
 ## [0.7.0] – 2026-12-26
 - Replaced the three procedural player figures with three authored, skinned GLB characters: Knight (Ignis), Mage (Frost), and Hooded Rogue (Noctis).
 - Confirmed each imported model contains a 41-joint humanoid rig and animation clips including Idle, Running_A, Spellcast_Raise, Spellcast_Shoot, Hit_A, Cheer, and Death_A.

@@ -1,6 +1,6 @@
 # RIFTBOUND — Spell Survivors
 
-**Version: 0.7.0**
+**Version: 0.8.0**
 
 A single-map, stylized 3D survivors game for browser and PWA. The Cursed Forest is now a much larger playable realm with several distinct landmarks.
 
@@ -15,13 +15,16 @@ RIFTBOUND uses an original, colorful storybook-fantasy direction: oversized read
 - Expanded Cursed Forest arena with roughly twice the previous playable diameter.
 - Distinct landmarks: Crystal Grove, Ruined Observatory, Moonwell, and the Ancient Rift Gate.
 - Camera-relative mobile joystick and keyboard controls.
+- Optional AUTO MOVE mode that steers toward nearby experience crystals while avoiding nearby enemies; manual joystick or keyboard input can override it at any time.
+- Rigged character locomotion continues while automatic projectile attacks and spells execute.
 - Procedural forest arena, stylized mage and enemy models, glowing spell effects, and card-based level-ups.
 - Persistent Runegold shop, enemy waves, and a multi-phase boss battle.
 - English-only game interface, menus, upgrade cards, notifications, and settings.
 - PWA update checks on launch, every 15 minutes, and when the app returns to the foreground.
 - Manual update check and reload controls in Settings, accessible from the main menu and pause screen.
 - KayKit Adventurers GLBs are downloaded from a pinned CC0 source revision and SHA-verified by scripts/sync-hero-assets.mjs before development and production builds.
-- The service worker caches GLB files after they are downloaded, allowing already loaded heroes to be reused offline.
+- The service worker caches GLB files and forest glTF, binary geometry, and texture assets after download.
+- The Cursed Forest uses CC0 KayKit Forest Nature Pack tree, bush, grass, and rock models with a pinned, hash-verified asset-sync build step.
 - Production app is published at the project root and mirrored under /dist/ to preserve existing iPhone Home Screen installations.
 
 ## Copyright and third-party licenses
@@ -37,4 +40,4 @@ RIFTBOUND is an independent project. It is not affiliated with The Spell Brigade
     npm run build
     npm run preview
 
-The playable mage characters use externally authored, CC0-licensed, rigged KayKit GLB assets. The forest, enemy models, spell effects, and other remaining game visuals are still generated procedurally with Babylon.js. Bespoke hero models, enemy animation, audio, and online co-op remain future work.
+The playable mages use rigged KayKit GLB assets. The forest is enhanced with authored, textured KayKit tree, bush, grass, and rock models; remaining landmarks, enemy models, and spell effects use a mix of original procedural Babylon.js geometry and original effects. Custom hero and enemy models, audio, and online co-op remain future work.

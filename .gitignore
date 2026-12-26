@@ -5,3 +5,8 @@ dist/
 public/models/heroes/*.glb
 public/models/heroes/PROVENANCE.md
 public/licenses/KayKit-Adventurers-1.0-LICENSE.txt
+public/models/forest/*.gltf
+public/models/forest/*.bin
+public/models/forest/forest_texture.png
+public/models/forest/PROVENANCE.md
+public/licenses/KayKit-Forest-Nature-Pack-1.0-LICENSE.txt

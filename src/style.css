@@ -125,3 +125,30 @@ h1{font:clamp(42px,8vw,60px)/.95 Marcellus,serif;letter-spacing:.04em;margin:8px
 /* RIFTBOUND 0.7.0 — GLB hero loading state */
 #heroLoading{min-height:14px;margin:0 0 12px;color:#d4e5d7;font-size:8px;font-weight:900;letter-spacing:.13em;line-height:1.5}
 .panel button:disabled{opacity:.58;cursor:wait;filter:saturate(.65)}
+
+/* RIFTBOUND 0.8.0 — optional hands-free movement */
+.auto-move-button{
+ position:absolute;z-index:5;right:max(14px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));
+ min-width:124px;min-height:44px;padding:8px 13px;border:1px solid #f0c46d66;border-radius:14px;
+ display:flex;align-items:center;justify-content:center;gap:7px;
+ background:linear-gradient(145deg,#182c34ed,#101b26ed);color:#e9dfc9;
+ box-shadow:0 6px 20px #0006,inset 0 1px 0 #ffffff20;backdrop-filter:blur(10px);
+ font:900 9px 'DM Sans';letter-spacing:.11em;touch-action:manipulation;
+}
+.auto-move-button .auto-move-glyph{font-size:15px;color:#d4bd85}
+.auto-move-button strong{font-size:8px;padding:4px 6px;border-radius:6px;background:#ffffff14;color:#adb8bf}
+.auto-move-button.is-active{border-color:#6fe6c1;background:linear-gradient(145deg,#174a43f2,#102b32f2);box-shadow:0 0 0 1px #63e3bd33,0 6px 24px #0008,0 0 20px #42d9b540}
+.auto-move-button.is-active .auto-move-glyph{color:#8effd7}
+.auto-move-button.is-active strong{background:#56ddb833;color:#9bffe1}
+.auto-move-button:active{transform:translateY(1px) scale(.98)}
+@media(max-width:620px){
+ .auto-move-button{
+  right:max(10px,env(safe-area-inset-right));
+  bottom:calc(max(16px,env(safe-area-inset-bottom)) + 224px);
+  min-width:82px;width:82px;min-height:40px;padding:6px 5px;
+  flex-direction:column;gap:1px;border-radius:11px;
+ }
+ .auto-move-button .auto-move-glyph{font-size:12px;line-height:12px}
+ .auto-move-button .auto-move-label{font-size:7px;letter-spacing:.08em}
+ .auto-move-button strong{font-size:7px;padding:2px 6px}
+}
