@@ -24,21 +24,30 @@ window.__RIFTBOUND_BOOTED__ = false;
 })();
 </script>
 <title>RIFTBOUND – Spell Survivors</title>
-  <script type="module" crossorigin src="./assets/app-hqs6W6hQ.js"></script>
+  <script type="module" crossorigin src="./assets/app-CqvPNQdK.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-P3Pd_6ND.js">
-  <link rel="stylesheet" crossorigin href="./assets/app-BhfAxATb.css">
+  <link rel="stylesheet" crossorigin href="./assets/app-YmXrlJwN.css">
 </head>
 <body>
 <main id="game">
 <canvas id="renderCanvas" aria-label="RIFTBOUND 3D game field"></canvas>
 <div id="bootError" class="hidden"><strong>RIFTBOUND could not start correctly.</strong><div id="bootErrorDetail">Please reload the page.</div><button type="button" onclick="location.replace(location.pathname+'?refresh='+Date.now())">RELOAD GAME</button></div>
 <header id="hud" class="hidden">
-  <div class="vitals"><b id="health">HEALTH 100 / 100</b><div class="bar"><i id="healthFill"></i></div><b id="level">LEVEL 1</b><div class="bar xp"><i id="xpFill"></i></div></div>
-  <div class="timer"><b id="time">00:00</b><small>THE CURSED FOREST</small></div>
-  <button id="pause" aria-label="Pause game">Ⅱ</button>
+  <div id="heroHudBadge" class="hero-hud-badge hero-ignis">
+    <span class="hero-hud-portrait" id="hudHeroIcon">🔥</span>
+    <span class="hero-hud-copy"><b id="hudHeroName">IGNIS</b><small id="hudHeroRole">EMBER KNIGHT</small><em>SOLO EXPEDITION</em></span>
+  </div>
+  <div class="mission-hud">
+    <div class="mission-overline"><span>EXPEDITION · THE CURSED FOREST</span><strong id="missionStage">WAVE 1 / 5</strong></div>
+    <div class="mission-objective"><i></i><b id="objective">SURVIVE 05:00 · THE RIFT AWAKENS</b></div>
+    <div class="mission-progress"><i id="missionProgress"></i></div>
+  </div>
+  <div class="hud-tools">
+    <div class="timer"><b id="time">00:00</b><small>RUN TIME</small></div>
+    <button id="pause" aria-label="Pause game">Ⅱ</button>
+  </div>
 </header>
 <div id="stats" class="hidden"><div class="stats-card">☠ <b id="kills">0</b></div><div class="stats-card">✦ <b id="runGold">0</b></div><div class="stats-card">◈ <b id="goldBank">0</b></div></div>
-<div id="objective" class="hidden">SURVIVE 05:00 · THE RIFT AWAKENS</div>
 <div id="riftEventHud" class="hidden">
   <div class="rift-event-heading"><span id="riftEventName">RIFT CONVERGENCE</span><strong id="riftEventClock">56s</strong></div>
   <div class="rift-waypoint" aria-label="Direction to active rift">
@@ -50,10 +59,22 @@ window.__RIFTBOUND_BOOTED__ = false;
 </div>
 <div id="bossHud" class="hidden"><div id="bossLabel">RIFT TITAN</div><div class="bar"><i id="bossHealth"></i></div></div>
 <div id="joystick" class="hidden" aria-label="Movement control"><div id="knob"></div><span class="stick-label">MOVE</span></div>
-<div id="abilityBar" class="hidden">
-  <div class="ability">🔥<b id="fireCooldown">✹ 1.0s</b><small id="fireSkillRank">RANK 0</small></div>
-  <div class="ability">⚡<b id="lightningCooldown">ϟ 5.8s</b><small id="stormSkillRank">RANK 0</small></div>
-  <div class="ability">❄️<b id="frostCooldown">❄ 8.5s</b><small id="frostSkillRank">RANK 0</small></div>
+<div id="combatFooter" class="combat-footer hidden">
+  <div class="combat-center">
+    <div id="abilityBar" class="hidden">
+      <div class="ability ability-fire"><span class="ability-sigil">🔥</span><b id="fireCooldown">1.0s</b><small id="fireSkillRank">RANK 0</small></div>
+      <div class="ability ability-storm"><span class="ability-sigil">⚡</span><b id="lightningCooldown">5.8s</b><small id="stormSkillRank">RANK 0</small></div>
+      <div class="ability ability-frost"><span class="ability-sigil">❄️</span><b id="frostCooldown">8.5s</b><small id="frostSkillRank">RANK 0</small></div>
+    </div>
+    <div class="health-meter">
+      <div class="health-heading"><span>VITALITY</span><b id="health">HP 100 / 100</b></div>
+      <div class="bar health"><i id="healthFill"></i></div>
+    </div>
+  </div>
+  <div class="xp-rail">
+    <div class="xp-level-orb"><small>LVL</small><b id="level">LEVEL 1</b></div>
+    <div class="bar xp"><i id="xpFill"></i></div>
+  </div>
 </div>
 <button id="autoMoveButton" class="auto-move-button hidden" type="button" aria-pressed="false">
   <span class="auto-move-glyph">✦</span><span class="auto-move-label">AUTO MOVE</span><strong id="autoMoveState">OFF</strong>
@@ -101,7 +122,7 @@ window.__RIFTBOUND_BOOTED__ = false;
     </div>
     <footer class="game-copyright">
       <span>© 2026 RIFTBOUND · ALL RIGHTS RESERVED</span>
-      <strong>VERSION 0.16.0</strong>
+      <strong>VERSION 0.17.0</strong>
     </footer>
   </div>
 </section>
@@ -144,7 +165,7 @@ window.__RIFTBOUND_BOOTED__ = false;
     <button id="resume">RESUME RUN</button>
     <button id="pauseSettings" class="secondary">⚙ SETTINGS</button>
     <button id="quit" class="secondary">BACK TO MAIN MENU</button>
-    <footer class="game-copyright"><span>© 2026 RIFTBOUND · ALL RIGHTS RESERVED</span><strong>VERSION 0.16.0</strong></footer>
+    <footer class="game-copyright"><span>© 2026 RIFTBOUND · ALL RIGHTS RESERVED</span><strong>VERSION 0.17.0</strong></footer>
   </div>
 </section>
 <section id="settingsScreen" class="screen hidden">
@@ -154,7 +175,7 @@ window.__RIFTBOUND_BOOTED__ = false;
     <p>RIFTBOUND checks for updates on launch, whenever you return to the app, and at regular intervals.</p>
     <div class="settings-update">
       <span class="settings-kicker">APP VERSION</span>
-      <strong id="settingsVersion">VERSION 0.16.0</strong>
+      <strong id="settingsVersion">VERSION 0.17.0</strong>
       <p id="updateStatus" role="status" aria-live="polite">Automatic update checks are enabled.</p>
       <button id="checkUpdates">CHECK FOR UPDATES</button>
       <button id="reloadApp" class="secondary">RELOAD APP</button>
@@ -169,11 +190,11 @@ window.__RIFTBOUND_BOOTED__ = false;
     <button id="settingsBack" class="secondary">BACK</button>
     <footer class="game-copyright">
       <span id="settingsCopyright">© 2026 RIFTBOUND · ALL RIGHTS RESERVED</span>
-      <strong id="settingsVersionFooter">VERSION 0.16.0</strong>
+      <strong id="settingsVersionFooter">VERSION 0.17.0</strong>
     </footer>
   </div>
 </section>
 <section id="result" class="screen hidden"><div class="panel result-panel"><small>EXPEDITION COMPLETE</small><div class="sigil">✦</div><h2 id="resultTitle">THE NIGHT PREVAILS</h2><p id="resultText"></p><p id="resultBest" class="hero-passive"></p><button id="again">PLAY AGAIN →</button><button id="resultBack" class="secondary">MAIN MENU</button></div></section>
-<div id="build">RIFTBOUND · 0.16.0</div>
+<div id="build">RIFTBOUND · 0.17.0</div>
 </main>
 </body></html>
