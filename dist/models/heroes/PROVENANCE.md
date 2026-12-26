@@ -1,15 +1,1 @@
-# Hero model provenance
-
-All three playable character models in RIFTBOUND are from **KayKit: Adventurers Character Pack 1.0**, created and distributed by Kay Lousberg (KayKit).
-
-- Ignis uses the Knight model, with the Knight helmet, cape, sword, and round shield.
-- Frost uses the Mage model, with the mage hat, cape, two-handed staff, and spellbook.
-- Noctis uses the hooded Rogue model, with the rogue cape and paired knives.
-
-Each GLB contains a skinned character rig with 41 joints and animation clips including Idle, Running_A, Spellcast_Raise, Spellcast_Shoot, Hit_A, and Death_A.
-
-**License:** Creative Commons Zero (CC0 1.0). The pack permits use in personal, educational, and commercial projects. Attribution is not mandatory; RIFTBOUND includes the original license and source credit for clarity.
-
-**Pinned source revision:** 672074b73ba276876a19e8816ecdc5241817ab47
-**Source repository:** https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0
-**Creator:** https://kaylousberg.com/
+# Hero model provenance\n\n## Visible hero models\n\nThe three playable character models are from KayKit: Adventurers Character Pack 2.0, created and distributed by Kay Lousberg (KayKit).\n\n- Ignis uses Characters/gltf/Knight.glb: armored knight, helmet, and red cape.\n- Frost uses Characters/gltf/Mage.glb: mage hat, blue robe, and cape.\n- Noctis uses Characters/gltf/Rogue_Hooded.glb: hooded rogue, face mask, and dark cape.\n\nEach model is a textured, skinned GLB with the 23-joint Rig_Medium skeleton. All visible meshes come from these three Adventurers 2.0 files.\n\n## Animation compatibility\n\nThe hidden animation-donor.glb is the Mage from KayKit: Adventurers Character Pack 1.0. Its 41-joint rig supplies the Idle, Running_A, Spellcast_Shoot, Spellcast_Raise, Cheer, and Death_A animation clips. RIFTBOUND maps clips to matching named joints on each Adventurers 2.0 Rig_Medium skeleton at runtime. The donor character meshes remain disabled and are never shown.\n\n## Licences and pinned sources\n\nBoth packs are released under Creative Commons Zero (CC0 1.0). Their original license texts are included in public/licenses/.\n\n- Adventurers 2.0 source snapshot: 3b648428a8f2e2b292ad7eef1f58c3a0374ae2c7\n- Adventurers 2.0 repository mirror: https://github.com/rcbiscuitsbelfast-prog/viber3d/tree/3b648428a8f2e2b292ad7eef1f58c3a0374ae2c7/Assets/KayKit_Adventurers_2.0_FREE\n- Adventurers 1.0 animation source revision: 672074b73ba276876a19e8816ecdc5241817ab47\n- Adventurers 1.0 source: https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0\n- Creator: https://kaylousberg.com/\n\nAttribution is not mandatory under CC0; RIFTBOUND records the source and credits for clarity.\n

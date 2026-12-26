@@ -64,14 +64,22 @@ The listed third-party components retain their respective copyrights
 and licenses. RIFTBOUND's project notice does not replace those licenses.
 
 
-KAYKIT — ADVENTURERS CHARACTER PACK 1.0
+KAYKIT — ADVENTURERS CHARACTER PACK 2.0
 Created and distributed by Kay Lousberg (KayKit).
-Source: https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0
+Source: KayKit Adventurers 2.0 FREE, pinned source snapshot:
+https://github.com/rcbiscuitsbelfast-prog/viber3d/tree/3b648428a8f2e2b292ad7eef1f58c3a0374ae2c7/Assets/KayKit_Adventurers_2.0_FREE
 Models used: Knight.glb, Mage.glb, Rogue_Hooded.glb.
 License: Creative Commons Zero (CC0 1.0).
+The original pack license is included as ./licenses/KayKit-Adventurers-2.0-LICENSE.txt.
+Model mapping and source revision are documented in ./models/heroes/PROVENANCE.md.
+
+KAYKIT — ADVENTURERS CHARACTER PACK 1.0 (ANIMATION DONOR ONLY)
+Created and distributed by Kay Lousberg (KayKit).
+Source: https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0
+Model used: Mage.glb, imported as a hidden animation donor; the visible hero meshes are from Adventurers 2.0.
+License: Creative Commons Zero (CC0 1.0).
 The original pack license is included as ./licenses/KayKit-Adventurers-1.0-LICENSE.txt.
-Model-to-character mapping and pinned source revision are documented in
-./models/heroes/PROVENANCE.md.
+The donor rig and clip mapping are documented in ./models/heroes/PROVENANCE.md.
 
 
 KAYKIT — FOREST NATURE PACK 1.0
